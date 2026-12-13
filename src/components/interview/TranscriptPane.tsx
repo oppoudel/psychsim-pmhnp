@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertOctagon,
   ArrowRight,
@@ -24,6 +24,7 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
   onConcludeInterview,
 }) => {
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const timeExpired = isTimeExpired(session);
   const isOsce = session.mode === 'osce';
   const latestTurn = session.transcript[session.transcript.length - 1];
@@ -230,6 +231,34 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
             </span>
           </div>
         )}
+        {confirmExitOpen && isOsce && !timeExpired && (
+          <div className="mb-3 rounded-lg border border-[var(--exam-border)] bg-[var(--exam-soft)] p-3.5 text-clinical-sm space-y-2.5">
+            <p className="font-semibold text-[var(--text-primary)]">
+              Step out of the interview room? In OSCE exam mode, you cannot
+              return to question the patient after opening the diagnostic
+              formulation and workup sheet.
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmExitOpen(false)}
+                className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Stay in interview
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmExitOpen(false);
+                  onConcludeInterview();
+                }}
+                className="rounded-lg bg-[var(--exam)] px-3.5 py-1.5 font-semibold text-white hover:bg-[var(--exam-hover)]"
+              >
+                Confirm and exit room
+              </button>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical">
             {session.discoveredClues.length} clue
@@ -238,7 +267,13 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
           </div>
           <button
             type="button"
-            onClick={onConcludeInterview}
+            onClick={() => {
+              if (isOsce && !timeExpired && !confirmExitOpen) {
+                setConfirmExitOpen(true);
+                return;
+              }
+              onConcludeInterview();
+            }}
             disabled={session.transcript.length === 0}
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
           >

@@ -869,4 +869,41 @@ export const case05PanicAgoraphobia: ClinicalCase = {
         'Addresses somatic medication sensitivity ("start low, go slow") and secures buy-in for exposure-based CBT.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Addressing medication sensitivity and exposure therapy hesitancy',
+    patientPushback:
+      '"Honestly, the thought of taking a daily pill that makes me feel jittery—or forcing myself back onto a crowded train—terrifies me. Why cannot I just carry Ativan or Xanax in my pocket for when I have to ride the subway?"',
+    options: [
+      {
+        id: 'close-c05-therapeutic',
+        text: '"After two terrifying ER visits, it makes complete sense that you dread feeling trapped or jittery. We can start a daily medication at a gentle half-dose so it stays smooth, while practicing gradual step-by-step train trips so your body relearns safety."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Starting at a half-dose and taking small, planned steps on the train instead of throwing myself in the deep end actually sounds manageable. I just want my life back."',
+        feedback:
+          'Validates fear of bodily activation, uses "start low, go slow" SSRI education, and frames graded CBT exposure to break the Panic Disorder and Agoraphobia avoidance loop.',
+      },
+      {
+        id: 'close-c05-jargon',
+        text: '"PRN benzodiazepines act as counterproductive safety behaviors that block interoceptive fear extinction during cognitive behavioral exposure and create interdose rebound autonomic arousal, whereas slow SSRI up-titration stabilizes brainstem sensitivity over several weeks."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"I am an architect, not a neuroscientist—all I heard is that you will not give me anything that works when I am actually stuck on a train."',
+        feedback:
+          'Academic terms like "interoceptive fear extinction" confuse the patient and fail to address his fear of somatic jitteriness.',
+      },
+      {
+        id: 'close-c05-acquiescent',
+        text: '"Since getting back to the office before October matters so much, I can prescribe Xanax to keep in your pocket for subway rides and crowded stores so you do not have to push through those sensations unmedicated."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thank you, carrying a backup pill feels way safer than trying to ride the train without it." (Reinforces avoidance safety behaviors and risks rebound surges and sedative dependence.)',
+        feedback:
+          'Benzodiazepine monotherapy reinforces the belief that survival depends on the pill, blocking CBT exposure learning and risking rebound symptoms and dependence.',
+      },
+    ],
+  },
 };

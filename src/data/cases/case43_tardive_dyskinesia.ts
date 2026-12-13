@@ -98,7 +98,7 @@ export const case43TardiveDyskinesia: ClinicalCase = {
     options: [
       {
         id: 'close-c43-therapeutic',
-        text: 'Empathize warmly with how humiliating the staring feels, explain clearly in plain language why Cogentin actually makes tardive dyskinesia worse and why stopping risperidone overnight can trigger rebound movements or symptom relapse, and partner on adding a targeted VMAT2 medication while safely reviewing her risperidone dose.',
+        text: '"I hear how humiliating those staring moments feel, and why stopping everything tonight feels so tempting. Actually, Cogentin makes these involuntary mouth movements worse, and stopping risperidone overnight can trigger rebound movements or bring symptoms back—so let\'s keep your risperidone steady tonight while we safely review your dose and start a targeted VMAT2 treatment."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -122,7 +122,7 @@ export const case43TardiveDyskinesia: ClinicalCase = {
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:
-          '"Okay, I will stop the risperidone tonight and try the Cogentin." (Risks severe TD worsening, withdrawal dyskinesia, and psychotic relapse.)',
+          '"Okay, I will stop the risperidone tonight and try the Cogentin." (Risks severe involuntary movement worsening, withdrawal dyskinesia, and psychotic relapse.)',
         feedback:
           'Prescribing benztropine and endorsing abrupt antipsychotic cessation violates evidence-based TD management and jeopardizes psychiatric stability.',
       },

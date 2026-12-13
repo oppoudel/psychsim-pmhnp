@@ -901,8 +901,8 @@ export const case47HoardingDisorder: ClinicalCase = {
       '"If I sign releases for my caseworker and daughter, are they going to show up on Friday with a dumpster and throw my whole life away?"',
     options: [
       {
-        id: 'close-therapeutic',
-        text: 'Reassure her clearly that forced cleanouts backfire and will not be ordered behind her back; propose writing a shared harm-reduction agreement focused solely on clearing the stove and a 3-foot hallway exit first, paired with specialized CBT for hoarding.',
+        id: 'close-c47-therapeutic',
+        text: '"I promise you that forced cleanouts backfire and I will not order anything behind your back. Instead, let us write a shared safety agreement right now focused only on clearing your stove and a three-foot hallway exit path first, while we pair that with specialized therapy where your hands stay in charge of every item."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -911,7 +911,7 @@ export const case47HoardingDisorder: ClinicalCase = {
           'Balances autonomy and alliance with concrete fire/egress harm-reduction safety milestones.',
       },
       {
-        id: 'close-dismissive',
+        id: 'close-c47-dismissive',
         text: '"Your landlord holds all the legal cards here, so you really cannot set conditions—if you want to stay housed, you have to let your daughter clear it out this weekend."',
         style: 'dismissive',
         isRecommended: false,
@@ -921,7 +921,7 @@ export const case47HoardingDisorder: ClinicalCase = {
           'Coercive ultimatums replicate the trauma of forced cleanouts and drive treatment dropout.',
       },
       {
-        id: 'close-acquiescent',
+        id: 'close-c47-acquiescent',
         text: '"Okay, we will hold off on involving the caseworker or touching the stove and hallway for a few months until you feel completely relaxed about sorting."',
         style: 'acquiescent',
         isRecommended: false,

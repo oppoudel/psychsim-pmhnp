@@ -960,4 +960,41 @@ export const case20InsomniaDisorder: ClinicalCase = {
         'Assesses readiness for first-line CBT-I and distinguishes evidence-based stimulus control/sleep restriction from generic sleep hygiene.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Addressing sleeping pill expectations and introducing behavioral sleep therapy',
+    patientPushback:
+      '"Look, I have barely slept in seven months and I have a demanding logistics job. Why cannot you just prescribe Ambien for a few months instead of sending me to talk therapy about sleep hygiene?"',
+    options: [
+      {
+        id: 'close-c20-therapeutic',
+        text: '"I hear how exhausting seven months of broken sleep has been, David. Nightly sleeping pills like Ambien build tolerance and cause next-day grogginess, whereas structured behavioral sleep therapy goes beyond basic hygiene to directly retrain your brain for steady, natural rest."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay, knowing it actually retrains the brain and is not just generic chamomile tea tips makes a huge difference. I would rather fix the cycle than rely on Ambien every night."',
+        feedback:
+          'Validates chronic fatigue while distinguishing first-line CBT-I (stimulus control, sleep restriction, cognitive restructuring) from basic sleep hygiene and explaining why chronic zolpidem monotherapy risks tolerance, dependence, and drowsy driving.',
+      },
+      {
+        id: 'close-c20-jargon',
+        text: '"Chronic non-benzodiazepine GABA-A positive allosteric modulators carry risks of receptor tolerance, rebound sleep fragmentation, and complex parasomnias, whereas clinical guidelines designate structured stimulus control, circadian consolidation, and cognitive restructuring as first-line intervention for conditioned hyperarousal."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"That sounds like a textbook lecture, honestly. I just want to know whether I am going to actually sleep this week."',
+        feedback:
+          'Pharmacologic jargon fails to address his skepticism about non-medication therapy or explain what CBT-I practically involves.',
+      },
+      {
+        id: 'close-c20-acquiescent',
+        text: '"Given how demanding your logistics schedule is and how long you have been exhausted, we can start Ambien nightly with three refills right away so you finally get consistent rest, and revisit behavioral strategies later if needed."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Great, thank you. Picking up a prescription on the way home is way easier than starting weekly sessions." (Reinforces hypnotic dependence and leaves conditioned arousal untreated.)',
+        feedback:
+          'Prescribing chronic standalone zolpidem for persistent Insomnia Disorder violates AASM/ACP guidelines (which mandate CBT-I first-line) and increases tolerance, rebound wakefulness, and morning driving risk.',
+      },
+    ],
+  },
 };

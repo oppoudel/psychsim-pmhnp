@@ -47,6 +47,7 @@ interface PsychSimState {
   setPreferredMode: (mode: InterviewMode) => void;
   setRecallMode: (enabled: boolean) => void;
   rateReviewItem: (itemId: string, rating: ReviewRating) => void;
+  enqueueReviewItems: (items: ReviewQueueItem[]) => void;
   dismissReviewItem: (itemId: string) => void;
   ensureCaseLoaded: (caseId: string) => Promise<ClinicalCase | undefined>;
   startCase: (caseId: string, mode?: InterviewMode) => Promise<void>;
@@ -97,6 +98,14 @@ export const usePsychSimStore = create<PsychSimState>()(
           reviewQueue: state.reviewQueue.map((item) =>
             item.id === itemId ? scheduleReviewItem(item, rating, now) : item,
           ),
+        }));
+      },
+
+      enqueueReviewItems: (items) => {
+        if (items.length === 0) return;
+        const now = new Date().toISOString();
+        set((state) => ({
+          reviewQueue: mergeReviewQueue(state.reviewQueue, items, now),
         }));
       },
 
@@ -300,10 +309,7 @@ export const usePsychSimStore = create<PsychSimState>()(
       returnToInterview: () => {
         const { activeSession } = get();
         if (!activeSession) return;
-        if (
-          activeSession.mode === 'osce' &&
-          activeSession.timeElapsed >= activeSession.timeBudget
-        ) {
+        if (activeSession.mode === 'osce') {
           return;
         }
         set({

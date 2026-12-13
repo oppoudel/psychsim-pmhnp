@@ -240,13 +240,13 @@ export const case39ProlongedGriefDisorder: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'De-stigmatizing Prolonged Grief Disorder and addressing medication expectations',
+    contextLabel: 'De-stigmatizing persistent bereavement distress and addressing medication expectations',
     patientPushback:
       '"Calling this a \'disorder\' makes it sound like loving Arthur for thirty-six years was a mistake—or that you expect me to forget him. Why can\'t I just take a stronger nerve pill to sleep?"',
     options: [
       {
         id: 'close-c39-therapeutic',
-        text: 'Acknowledge her deep 36-year love for Arthur warmly, clarify that Prolonged Grief Disorder never means forgetting him—it simply means her grief got stuck in painful overdrive—explain why daily nerve pills slow healing and raise fall risks at 63, and introduce Prolonged Grief Therapy as a way to carry his memory without daily agony.',
+        text: '"Loving Arthur for thirty-six years is something to honor, never a mistake, and getting support never means forgetting him—it just means your grief has gotten stuck in painful overdrive. Daily nerve pills can actually slow healing and increase fall risk at sixty-three, whereas targeted grief therapy helps you carry his memory without this daily agony."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -256,7 +256,7 @@ export const case39ProlongedGriefDisorder: ClinicalCase = {
       },
       {
         id: 'close-c39-jargon',
-        text: '"F43.81 is simply the DSM-5-TR diagnosis when bereavement persists past 12 months, and benzodiazepines are Beers Criteria inappropriate in adults over 60."',
+        text: '"Clinical grief criteria simply apply when intense bereavement symptoms persist past 12 months with functional impairment, and benzodiazepines are Beers Criteria inappropriate in adults over 60."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -270,7 +270,7 @@ export const case39ProlongedGriefDisorder: ClinicalCase = {
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:
-          '"Thank you, I will just keep taking them and stay home." (Leaves PGD untreated and exposes an older adult to benzodiazepine fall/dependence risk.)',
+          '"Thank you, I will just keep taking them and stay home." (Leaves persistent impairing grief untreated and exposes an older adult to benzodiazepine fall/dependence risk.)',
         feedback:
           'Defaulting to daily benzodiazepines ignores Beers Criteria safety risks and withholds effective PGDT.',
       },

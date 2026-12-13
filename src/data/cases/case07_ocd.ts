@@ -843,4 +843,41 @@ export const case07Ocd: ClinicalCase = {
         'De-stigmatizing OCD psychoeducation builds immediate alliance for CBT-ERP and SSRI initiation.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'De-stigmatizing intrusive thoughts and aligning on exposure therapy',
+    patientPushback:
+      '"Honestly, those flashes of fire harming my roommate terrify me—what if they mean I am secretly dangerous or losing my mind? Wouldn\'t an antipsychotic stop the images faster than forcing myself not to check the stove?"',
+    options: [
+      {
+        id: 'close-c07-therapeutic',
+        text: '"Having unwanted images that go against everything you value is terrifying, and knowing they disgust you actually shows you are not dangerous or out of touch with reality. Specialized exposure therapy and a targeted daily medication retrain those false alarms safely."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing that having those scary thoughts disgust me is proof I am safe—and that they are just false brain alarms—is such a relief. I am ready to try exposure therapy."',
+        feedback:
+          'Normalizes ego-dystonic intrusive obsessions without invalidation, explains clearly why intact insight rules out psychosis, and secures buy-in for CBT-ERP and OCD-target-dose SSRI therapy.',
+      },
+      {
+        id: 'close-c07-dismissive',
+        text: '"You are definitely not crazy, so stop worrying about harming anyone and just lock your door once in the morning without filming the stove, because letting yourself run late for work is only making these habits worse."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          '"If I could just lock the door once and walk away, I would not be here—it feels like you do not understand how real the dread feels."',
+        feedback:
+          'Minimizing compulsive checking as a simple habit ignores intense anxiety distress and ruptures therapeutic trust.',
+      },
+      {
+        id: 'close-c07-acquiescent',
+        text: '"Since those scary fire images are frightening you so much right now, we can start a low-dose antipsychotic to quiet your mind down quickly, and you can keep taking stove photos so you make it to work on time."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, thank you—having something to knock out the thoughts and keeping my photo routine feels safer right now." (Reinforces checking compulsions and exposes patient to unnecessary antipsychotic side effects.)',
+        feedback:
+          'Antipsychotic monotherapy is contraindicated for OCD with good insight, and encouraging stove photos reinforces reassurance compulsions.',
+      },
+    ],
+  },
 };

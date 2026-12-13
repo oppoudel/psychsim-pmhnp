@@ -936,4 +936,41 @@ export const case27SomaticSymptomDisorder: ClinicalCase = {
         'Bargaining with unnecessary diagnostic imaging reinforces the reassurance-seeking loop and undermines evidence-based SSD care.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Validating physical pain while breaking the repeat-scan reassurance loop',
+    patientPushback:
+      '"Every doctor waves my normal scans in my face and tries to ship me off to therapy. If you will not order one more abdominal PET scan or repeat CT to prove they did not miss cancer, why am I even here?"',
+    options: [
+      {
+        id: 'close-c27-therapeutic',
+        text: '"Sandra, your stomach pain is completely real, and I am not dismissing it. Repeating scans after clean tests brings radiation without lasting peace, so pairing regular scheduled medical checkups with targeted therapy and pain-calming medication helps your gut-brain system actually heal."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Nobody has ever actually said my pain is real before... I guess the last two CT scans only calmed me down for a day anyway. Having regular scheduled visits with my primary doctor alongside therapy feels fairer than being brushed off."',
+        feedback:
+          'Validates genuine physical pain (avoiding therapeutic rupture) while gently declining iatrogenic repeat imaging. Aligns with Somatic Symptom Disorder (F45.1) best practices: scheduled time-contingent PCP visits, CBT for health anxiety/checking, and visceral pain modulation (SNRI/SSRI).',
+      },
+      {
+        id: 'close-c27-dismissive',
+        text: '"Multiple normal endoscopies and contrast CTs have already ruled out cancer, so demanding more scans is simply health anxiety talking. Until you accept that this pain is stress-related rather than a missed tumor, another imaging study would be a waste."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          '"You sound just like every other doctor who does not listen—forget it, I will find someone at urgent care who takes my pain seriously!"',
+        feedback:
+          'Invalidating somatic pain as "just anxiety" causes immediate therapeutic rupture and fuels doctor-shopping in Somatic Symptom Disorder (F45.1).',
+      },
+      {
+        id: 'close-c27-acquiescent',
+        text: '"I hear how terrified you are of missing something serious like your uncle had. To give you peace of mind today, I can ask your doctor to order one repeat abdominal CT and PET scan before we start any therapy."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, thank you—maybe this scan will finally prove what is wrong." (Reinforces reassurance-seeking loop and exposes patient to unnecessary radiation.)',
+        feedback:
+          'Ordering duplicate CT/PET imaging after thorough negative GI workups is contraindicated in Somatic Symptom Disorder (F45.1); reassurance lasts only hours before catastrophic checking rebounds.',
+      },
+    ],
+  },
 };

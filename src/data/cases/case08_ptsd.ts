@@ -945,4 +945,41 @@ export const case08Ptsd: ClinicalCase = {
         'Assesses readiness and frames evidence-based trauma-focused therapy (CPT/PE) in practical, skill-oriented language.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Recovery therapy readiness, alcohol tapering, and sleep safety',
+    patientPushback:
+      '"Look, I am an EMT—I do not want to sit in a chair reliving that highway wreck every week. Why cannot you just prescribe Xanax for the siren triggers so I can sleep without touching the whiskey?"',
+    options: [
+      {
+        id: 'close-c08-therapeutic',
+        text: '"You have carried a heavy load since that wreck, and dreading reliving it makes sense. Quick sedatives can lock alarm triggers in place and mix dangerously with whiskey, whereas targeted nightmare medication and structured recovery skills help your nervous system reset."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay, knowing those sedatives actually keep the alarm stuck—and that there is a medication just for the nightmares plus practical skills—makes me way more open to trying this without the whiskey."',
+        feedback:
+          'Respects his occupational identity, explains why benzodiazepines undermine PTSD fear extinction and pose overdose risk with alcohol, and aligns on SSRI/prazosin, CPT/PE, alcohol taper, and firearm safety.',
+      },
+      {
+        id: 'close-c08-jargon',
+        text: '"Benzodiazepines impair fear-extinction learning across amygdala-prefrontal circuitry and worsen long-term hyperarousal trajectories, while combining GABAergic sedatives with evening ethanol risks respiratory depression, making alpha-one adrenergic blockade and cognitive processing protocols clinically mandatory."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Doc, I run medical calls, not brain labs—you are throwing big words at me instead of telling me how I am supposed to sleep tonight."',
+        feedback:
+          'Neurobiological jargon alienates a distressed first responder and fails to build practical buy-in for trauma-focused care.',
+      },
+      {
+        id: 'close-c08-acquiescent',
+        text: '"Because keeping your job and getting off desk duty matters most right now, I can prescribe a small supply of Xanax for siren shifts and bad nights as long as you promise to pour out the whiskey first."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Alright, thanks—having Xanax on standby will at least knock me out tonight." (Risks lethal CNS depression with whiskey and worsens long-term hyperarousal avoidance.)',
+        feedback:
+          'Prescribing benzodiazepines in PTSD with evening whiskey self-medication impairs fear extinction, worsens long-term symptoms, and creates serious respiratory depression risk.',
+      },
+    ],
+  },
 };

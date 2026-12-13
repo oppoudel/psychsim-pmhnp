@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Download,
+  Play,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -10,8 +11,14 @@ import {
   createCaseTemplate,
   validateClinicalCase,
 } from '../engine/caseValidator';
+import { SCREENING_TOOL_CATALOG } from '../engine/screeningCatalog';
+import {
+  proveCaseOsceWinnability,
+  WinnabilityReport,
+} from '../engine/winnabilityProver';
 import {
   ClinicalCase,
+  ClosingStyle,
   Difficulty,
   QUESTION_CATEGORIES,
   QuestionCategory,
@@ -19,6 +26,9 @@ import {
   QuestionStyle,
   RiskLevel,
   RubricWeight,
+  ScreeningAvailability,
+  ScreeningStatus,
+  WorkupCategory,
 } from '../types/clinical';
 
 interface CaseBuilderTabProps {
@@ -39,6 +49,18 @@ const WEIGHTS: RubricWeight[] = [
   'low-yield',
   'counterproductive',
 ];
+const WORKUP_CATS: WorkupCategory[] = [
+  'Labs & Medical',
+  'Safety & Disposition',
+  'Pharmacotherapy & Planning',
+  'Collateral & Assessment',
+];
+const CLOSING_STYLES: ClosingStyle[] = [
+  'therapeutic',
+  'jargon',
+  'dismissive',
+  'acquiescent',
+];
 
 export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
   onSaveCase,
@@ -49,11 +71,59 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
       ...base,
       id: `custom-${Date.now().toString().slice(-6)}`,
       title: '"New custom psychiatric interview case"',
+      closingPrompt: base.closingPrompt ?? {
+        contextLabel: 'Diagnostic workup and treatment safety alignment',
+        patientPushback:
+          '"Wait, why are we waiting on labs instead of just starting medication right away today?"',
+        options: [
+          {
+            id: 'close-custom-1',
+            text: '"I completely understand wanting relief today, and we are not trying to delay your care. Because your symptoms could have a medical trigger that changes which treatment is safe, checking these baseline labs first protects you from side effects while we build a clear plan together."',
+            style: 'therapeutic',
+            isRecommended: true,
+            patientReaction:
+              '"Okay, checking to make sure the medicine is actually safe for me makes a lot more sense."',
+            feedback:
+              'Transparent shared decision-making around medical rule-outs and treatment safety.',
+          },
+          {
+            id: 'close-custom-2',
+            text: '"Standard clinical protocols and guideline algorithms require metabolic and endocrine exclusions before we can prescribe any psychiatric agent here."',
+            style: 'jargon',
+            isRecommended: false,
+            patientReaction: '"Uh... okay, I guess you are the doctor."',
+            feedback:
+              'Unexplained jargon reduces patient engagement and informed consent.',
+          },
+          {
+            id: 'close-custom-3',
+            text: '"If you prefer skipping the labs and just trying a quick prescription today, I can send one over now and we can check labs later if anything happens."',
+            style: 'acquiescent',
+            isRecommended: false,
+            patientReaction: '"Great, thank you for making that quick."',
+            feedback:
+              'Yielding to unsafe shortcuts compromises diagnostic safety.',
+          },
+        ],
+      },
     };
   });
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [proofReport, setProofReport] = useState<WinnabilityReport | null>(
+    null,
+  );
+  const [expandedQIds, setExpandedQIds] = useState<Set<string>>(new Set());
 
   const validation = useMemo(() => validateClinicalCase(draft), [draft]);
+
+  const toggleExpandQ = (id: string) => {
+    setExpandedQIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const updateQuestion = (index: number, patch: Partial<QuestionNode>) => {
     setDraft((prev) => ({
@@ -105,6 +175,25 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
     }));
   };
 
+  const addClueToQuestion = (qIndex: number) => {
+    const q = draft.questions[qIndex];
+    if (!q) return;
+    const clueId = `clue-${q.id}-${q.revealedClues.length + 1}`;
+    updateQuestion(qIndex, {
+      revealedClues: [
+        ...q.revealedClues,
+        {
+          id: clueId,
+          label: 'New clinical finding',
+          domain: q.category,
+          supportsDiagnoses: [draft.hiddenDiagnosis.primaryDiagnosisId],
+          rulesOutDiagnoses: [],
+          isRedFlag: false,
+        },
+      ],
+    });
+  };
+
   const addDiagnosis = () => {
     const id = `dx-custom-${draft.possibleDiagnoses.length + 1}`;
     setDraft((prev) => ({
@@ -119,6 +208,75 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
         },
       ],
     }));
+  };
+
+  const addWorkupOption = () => {
+    const id = `wu-custom-${draft.workupOptions.length + 1}`;
+    setDraft((prev) => ({
+      ...prev,
+      workupOptions: [
+        ...prev.workupOptions,
+        {
+          id,
+          label: 'New workup or management step',
+          category: 'Labs & Medical',
+          isRecommended: false,
+          isContraindicated: false,
+          rationale: 'Explain why this order is indicated or contraindicated.',
+        },
+      ],
+    }));
+  };
+
+  const syncWorkupPatch = (
+    idx: number,
+    patch: Partial<ClinicalCase['workupOptions'][number]>,
+  ) => {
+    setDraft((prev) => {
+      const nextWorkups = prev.workupOptions.map((w, i) =>
+        i === idx ? { ...w, ...patch } : w,
+      );
+      return {
+        ...prev,
+        workupOptions: nextWorkups,
+        hiddenDiagnosis: {
+          ...prev.hiddenDiagnosis,
+          recommendedWorkupIds: nextWorkups
+            .filter((w) => w.isRecommended)
+            .map((w) => w.id),
+        },
+      };
+    });
+  };
+
+  const addScreeningTool = () => {
+    const existingAbbr = new Set(
+      (draft.screeningTools ?? []).map((s) => s.abbreviation),
+    );
+    const catalogPick =
+      SCREENING_TOOL_CATALOG.find((c) => !existingAbbr.has(c.abbreviation)) ??
+      SCREENING_TOOL_CATALOG[0];
+    setDraft((prev) => ({
+      ...prev,
+      screeningTools: [
+        ...(prev.screeningTools ?? []),
+        {
+          id: `scr-custom-${(prev.screeningTools?.length ?? 0) + 1}`,
+          abbreviation: catalogPick.abbreviation,
+          toolName: catalogPick.toolName,
+          score: catalogPick.defaultScore,
+          severity: catalogPick.defaultSeverity,
+          status: 'positive',
+          availability: 'orderable',
+          keyFindings: [catalogPick.defaultFinding],
+          clinicalSignificance: catalogPick.defaultSignificance,
+        },
+      ],
+    }));
+  };
+
+  const handleRunProof = () => {
+    setProofReport(proveCaseOsceWinnability(draft));
   };
 
   const handleSave = () => {
@@ -143,7 +301,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Live Validation Banner */}
+      {/* Live Validation & Winnability Prover Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
         <div className="flex items-center gap-2 text-clinical-sm">
           {validation.valid ? (
@@ -157,12 +315,20 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
             }`}
           >
             {validation.valid
-              ? `Valid case (${validation.reachableCount}/${validation.totalQuestions} questions reachable)`
+              ? `Schema valid (${validation.reachableCount}/${validation.totalQuestions} questions reachable)`
               : `${validation.errors.length} validation issue(s)`}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleRunProof}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--exam-border)] bg-[var(--exam-soft)] px-3 py-1.5 text-clinical-sm font-semibold text-[var(--exam)] hover:border-[var(--exam)]"
+          >
+            <Play className="h-3.5 w-3.5" />
+            Run OSCE winnability proof
+          </button>
           <button
             type="button"
             onClick={handleExport}
@@ -181,6 +347,29 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
           </button>
         </div>
       </div>
+
+      {proofReport && (
+        <div
+          className={`rounded-lg border p-3.5 text-clinical-sm space-y-1 ${
+            proofReport.passedOsce && proofReport.totalScore >= 90
+              ? 'border-[var(--ok-border)] bg-[var(--ok-soft)] text-[var(--ok)]'
+              : 'border-[var(--warn-border)] bg-[var(--warn-soft)] text-[var(--warn)]'
+          }`}
+        >
+          <div className="font-bold tabular-nums-clinical">
+            OSCE Winnability Proof: {proofReport.totalScore}/100 (
+            {proofReport.passedOsce ? 'OSCE Pass' : 'Needs Calibration'}) ·{' '}
+            {proofReport.turnsUsed} turns · {proofReport.timeUsed}/
+            {proofReport.timeBudget} min · Reachable{' '}
+            {proofReport.reachableCount}/{proofReport.totalQuestions}
+          </div>
+          {proofReport.warnings.length > 0 && (
+            <div className="text-[var(--text-secondary)]">
+              Notes: {proofReport.warnings.join(' | ')}
+            </div>
+          )}
+        </div>
+      )}
 
       {savedNotice && (
         <div className="rounded-lg border border-[var(--ok-border)] bg-[var(--ok-soft)] p-3 text-clinical-sm font-medium text-[var(--ok)]">
@@ -206,7 +395,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
             type="text"
             value={draft.id}
             onChange={(e) => setDraft({ ...draft, id: e.target.value })}
-            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm text-[var(--text-primary)]"
           />
         </label>
         <label className="space-y-1 text-clinical-sm">
@@ -217,7 +406,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
             type="text"
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm text-[var(--text-primary)]"
           />
         </label>
         <label className="space-y-1 text-clinical-sm">
@@ -251,7 +440,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                 timeBudgetMinutes: Number(e.target.value) || 20,
               })
             }
-            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm text-[var(--text-primary)]"
           />
         </label>
         <label className="space-y-1 text-clinical-sm sm:col-span-2">
@@ -264,7 +453,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
             onChange={(e) =>
               setDraft({ ...draft, chiefComplaint: e.target.value })
             }
-            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm text-[var(--text-primary)]"
           />
         </label>
         <label className="space-y-1 text-clinical-sm">
@@ -283,7 +472,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                 },
               })
             }
-            className="w-full rounded-lg border border-[var(--border-strong)] px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm text-[var(--text-primary)]"
           />
         </label>
         <label className="space-y-1 text-clinical-sm">
@@ -343,7 +532,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                     ),
                   }))
                 }
-                className="rounded border border-[var(--border-strong)] px-2.5 py-1.5 text-clinical-sm"
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-clinical-sm text-[var(--text-primary)]"
               />
               <input
                 type="text"
@@ -356,7 +545,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                     ),
                   }))
                 }
-                className="rounded border border-[var(--border-strong)] px-2.5 py-1.5 text-clinical-sm"
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-clinical-sm text-[var(--text-primary)]"
               />
               <label className="inline-flex items-center gap-1.5 text-clinical-sm font-medium">
                 <input
@@ -380,6 +569,205 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
         </div>
       </div>
 
+      {/* Screening Tools */}
+      <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+            Screening tools ({draft.screeningTools?.length ?? 0})
+          </h3>
+          <button
+            type="button"
+            onClick={addScreeningTool}
+            className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add scale
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {(draft.screeningTools ?? []).map((tool, idx) => (
+            <div
+              key={tool.id}
+              className="grid gap-2 sm:grid-cols-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-clinical-sm"
+            >
+              <select
+                value={tool.abbreviation}
+                onChange={(e) => {
+                  const found = SCREENING_TOOL_CATALOG.find(
+                    (c) => c.abbreviation === e.target.value,
+                  );
+                  setDraft((prev) => ({
+                    ...prev,
+                    screeningTools: (prev.screeningTools ?? []).map((s, i) =>
+                      i === idx
+                        ? {
+                            ...s,
+                            abbreviation: e.target.value,
+                            toolName: found?.toolName ?? s.toolName,
+                          }
+                        : s,
+                    ),
+                  }));
+                }}
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+              >
+                {SCREENING_TOOL_CATALOG.map((c) => (
+                  <option key={c.abbreviation} value={c.abbreviation}>
+                    {c.abbreviation}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={tool.availability ?? 'orderable'}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    screeningTools: (prev.screeningTools ?? []).map((s, i) =>
+                      i === idx
+                        ? {
+                            ...s,
+                            availability: e.target
+                              .value as ScreeningAvailability,
+                          }
+                        : s,
+                    ),
+                  }))
+                }
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+              >
+                <option value="intake">intake</option>
+                <option value="orderable">orderable</option>
+              </select>
+              <input
+                type="text"
+                value={tool.score}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    screeningTools: (prev.screeningTools ?? []).map((s, i) =>
+                      i === idx ? { ...s, score: e.target.value } : s,
+                    ),
+                  }))
+                }
+                placeholder="Score (e.g. 16 / 21)"
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+              />
+              <select
+                value={tool.status}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    screeningTools: (prev.screeningTools ?? []).map((s, i) =>
+                      i === idx
+                        ? { ...s, status: e.target.value as ScreeningStatus }
+                        : s,
+                    ),
+                  }))
+                }
+                className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+              >
+                <option value="positive">positive</option>
+                <option value="elevated">elevated</option>
+                <option value="borderline">borderline</option>
+                <option value="negative">negative</option>
+              </select>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Workup & Safety Traps */}
+      <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+            Workup & pharmacotherapy options ({draft.workupOptions.length})
+          </h3>
+          <button
+            type="button"
+            onClick={addWorkupOption}
+            className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add order
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {draft.workupOptions.map((w, idx) => (
+            <div
+              key={w.id}
+              className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-clinical-sm"
+            >
+              <div className="grid gap-2 sm:grid-cols-[1fr_200px_auto_auto] items-center">
+                <input
+                  type="text"
+                  value={w.label}
+                  onChange={(e) =>
+                    syncWorkupPatch(idx, { label: e.target.value })
+                  }
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                />
+                <select
+                  value={w.category}
+                  onChange={(e) =>
+                    syncWorkupPatch(idx, {
+                      category: e.target.value as WorkupCategory,
+                    })
+                  }
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                >
+                  {WORKUP_CATS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <label className="inline-flex items-center gap-1 font-medium text-[var(--ok)]">
+                  <input
+                    type="checkbox"
+                    checked={w.isRecommended}
+                    onChange={(e) =>
+                      syncWorkupPatch(idx, {
+                        isRecommended: e.target.checked,
+                        isContraindicated: e.target.checked
+                          ? false
+                          : w.isContraindicated,
+                      })
+                    }
+                  />
+                  Recommended
+                </label>
+                <label className="inline-flex items-center gap-1 font-medium text-[var(--danger)]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(w.isContraindicated)}
+                    onChange={(e) =>
+                      syncWorkupPatch(idx, {
+                        isContraindicated: e.target.checked,
+                        isRecommended: e.target.checked
+                          ? false
+                          : w.isRecommended,
+                      })
+                    }
+                  />
+                  Contraindicated
+                </label>
+              </div>
+              <input
+                type="text"
+                value={w.rationale}
+                onChange={(e) =>
+                  syncWorkupPatch(idx, { rationale: e.target.value })
+                }
+                placeholder="Workup rationale"
+                className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Question Nodes */}
       <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
         <div className="flex items-center justify-between">
@@ -397,124 +785,433 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
         </div>
 
         <div className="space-y-3">
-          {draft.questions.map((q, idx) => (
-            <div
-              key={q.id}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                  Question {idx + 1} ({q.id})
-                </span>
-                {draft.questions.length > 2 && (
-                  <button
-                    type="button"
-                    onClick={() => removeQuestion(idx)}
-                    className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--danger)] hover:underline"
+          {draft.questions.map((q, idx) => {
+            const isAdvancedOpen = expandedQIds.has(q.id);
+            const otherQuestions = draft.questions.filter(
+              (other) => other.id !== q.id,
+            );
+
+            return (
+              <div
+                key={q.id}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
+                    Question {idx + 1} ({q.id})
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpandQ(q.id)}
+                      className="text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+                    >
+                      {isAdvancedOpen
+                        ? 'Hide unlock, clues & MSE'
+                        : 'Edit unlock, clues & MSE'}
+                    </button>
+                    {draft.questions.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => removeQuestion(idx)}
+                        className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--danger)] hover:underline"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-5">
+                  <select
+                    value={q.category}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        category: e.target.value as QuestionCategory,
+                      })
+                    }
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
+                    {QUESTION_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={q.style}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        style: e.target.value as QuestionStyle,
+                      })
+                    }
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  >
+                    {STYLES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={q.rubricWeight}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        rubricWeight: e.target.value as RubricWeight,
+                      })
+                    }
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  >
+                    {WEIGHTS.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    value={q.rapportDelta}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        rapportDelta: Number(e.target.value) || 0,
+                      })
+                    }
+                    aria-label="Rapport delta"
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={5}
+                    value={q.turnCost}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        turnCost: Math.max(1, Number(e.target.value) || 1),
+                      })
+                    }
+                    aria-label="Turn cost minutes"
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  value={q.promptText}
+                  onChange={(e) =>
+                    updateQuestion(idx, { promptText: e.target.value })
+                  }
+                  placeholder="Clinician prompt"
+                  className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                />
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={q.responses.guarded}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        responses: { ...q.responses, guarded: e.target.value },
+                      })
+                    }
+                    placeholder="Guarded patient response"
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  />
+                  <input
+                    type="text"
+                    value={q.responses.open}
+                    onChange={(e) =>
+                      updateQuestion(idx, {
+                        responses: { ...q.responses, open: e.target.value },
+                      })
+                    }
+                    placeholder="Open disclosure response"
+                    className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  />
+                </div>
+
+                {isAdvancedOpen && (
+                  <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-2.5 text-clinical-sm">
+                    <div className="flex flex-wrap items-center gap-4">
+                      <label className="inline-flex items-center gap-1.5 font-medium">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(q.isPivotQuestion)}
+                          onChange={(e) =>
+                            updateQuestion(idx, {
+                              isPivotQuestion: e.target.checked,
+                            })
+                          }
+                        />
+                        Diagnostic pivot question
+                      </label>
+                      <input
+                        type="text"
+                        value={q.pivotTitle ?? ''}
+                        onChange={(e) =>
+                          updateQuestion(idx, { pivotTitle: e.target.value })
+                        }
+                        placeholder="Non-spoiler pivot title"
+                        className="flex-1 min-w-[200px] rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[var(--text-primary)]"
+                      />
+                    </div>
+
+                    <input
+                      type="text"
+                      value={q.clinicalRationale}
+                      onChange={(e) =>
+                        updateQuestion(idx, {
+                          clinicalRationale: e.target.value,
+                        })
+                      }
+                      placeholder="Clinical rationale (debrief)"
+                      className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                    />
+
+                    <input
+                      type="text"
+                      value={q.mseUpdate ?? ''}
+                      onChange={(e) =>
+                        updateQuestion(idx, {
+                          mseUpdate: e.target.value || undefined,
+                        })
+                      }
+                      placeholder="Optional dynamic MSE observation"
+                      className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                    />
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={q.unlockConditions?.minRapport ?? 0}
+                        onChange={(e) =>
+                          updateQuestion(idx, {
+                            unlockConditions: {
+                              ...q.unlockConditions,
+                              minRapport: Number(e.target.value) || undefined,
+                            },
+                          })
+                        }
+                        placeholder="Min rapport unlock (0 = immediate)"
+                        className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                      />
+                      <input
+                        type="text"
+                        value={q.unlockConditions?.hint ?? ''}
+                        onChange={(e) =>
+                          updateQuestion(idx, {
+                            unlockConditions: {
+                              ...q.unlockConditions,
+                              hint: e.target.value || undefined,
+                            },
+                          })
+                        }
+                        placeholder="Coach mode unlock hint"
+                        className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                      />
+                    </div>
+
+                    {otherQuestions.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="font-semibold text-[var(--text-muted)]">
+                          Prerequisite questions:
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {otherQuestions.map((other) => {
+                            const checked =
+                              q.unlockConditions?.requiredQuestionIds?.includes(
+                                other.id,
+                              ) ?? false;
+                            return (
+                              <label
+                                key={other.id}
+                                className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    const current =
+                                      q.unlockConditions?.requiredQuestionIds ??
+                                      [];
+                                    const nextIds = e.target.checked
+                                      ? [...current, other.id]
+                                      : current.filter((x) => x !== other.id);
+                                    updateQuestion(idx, {
+                                      unlockConditions: {
+                                        ...q.unlockConditions,
+                                        requiredQuestionIds:
+                                          nextIds.length > 0
+                                            ? nextIds
+                                            : undefined,
+                                      },
+                                    });
+                                  }}
+                                />
+                                <span>{other.id}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-[var(--text-muted)]">
+                          Revealed clues ({q.revealedClues.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addClueToQuestion(idx)}
+                          className="text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          + Add clue
+                        </button>
+                      </div>
+                      {q.revealedClues.map((clue, cIdx) => (
+                        <div
+                          key={clue.id}
+                          className="flex flex-wrap items-center gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2"
+                        >
+                          <input
+                            type="text"
+                            value={clue.label}
+                            onChange={(e) => {
+                              const next = q.revealedClues.map((c, ci) =>
+                                ci === cIdx
+                                  ? { ...c, label: e.target.value }
+                                  : c,
+                              );
+                              updateQuestion(idx, { revealedClues: next });
+                            }}
+                            className="flex-1 min-w-[180px] rounded border border-[var(--border-strong)] px-2 py-1 text-[var(--text-primary)]"
+                          />
+                          <label className="inline-flex items-center gap-1 text-[var(--danger)] font-medium">
+                            <input
+                              type="checkbox"
+                              checked={clue.isRedFlag}
+                              onChange={(e) => {
+                                const next = q.revealedClues.map((c, ci) =>
+                                  ci === cIdx
+                                    ? { ...c, isRedFlag: e.target.checked }
+                                    : c,
+                                );
+                                updateQuestion(idx, { revealedClues: next });
+                              }}
+                            />
+                            Red flag
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
+            );
+          })}
+        </div>
+      </div>
 
-              <div className="grid gap-2 sm:grid-cols-4">
+      {/* Closing Communication Prompt */}
+      {draft.closingPrompt && (
+        <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4 text-clinical-sm">
+          <h3 className="font-bold text-[var(--text-primary)]">
+            Closing communication scenario
+          </h3>
+          <input
+            type="text"
+            value={draft.closingPrompt.contextLabel}
+            onChange={(e) =>
+              setDraft((prev) => ({
+                ...prev,
+                closingPrompt: prev.closingPrompt
+                  ? { ...prev.closingPrompt, contextLabel: e.target.value }
+                  : undefined,
+              }))
+            }
+            placeholder="Non-spoiler closing context label"
+            className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+          />
+          <input
+            type="text"
+            value={draft.closingPrompt.patientPushback}
+            onChange={(e) =>
+              setDraft((prev) => ({
+                ...prev,
+                closingPrompt: prev.closingPrompt
+                  ? { ...prev.closingPrompt, patientPushback: e.target.value }
+                  : undefined,
+              }))
+            }
+            placeholder="Patient pushback quote"
+            className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--text-primary)]"
+          />
+          {draft.closingPrompt.options.map((opt, idx) => (
+            <div
+              key={opt.id}
+              className="space-y-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
                 <select
-                  value={q.category}
+                  value={opt.style}
                   onChange={(e) =>
-                    updateQuestion(idx, {
-                      category: e.target.value as QuestionCategory,
-                    })
+                    setDraft((prev) => ({
+                      ...prev,
+                      closingPrompt: prev.closingPrompt
+                        ? {
+                            ...prev.closingPrompt,
+                            options: prev.closingPrompt.options.map((o, i) =>
+                              i === idx
+                                ? {
+                                    ...o,
+                                    style: e.target.value as ClosingStyle,
+                                    isRecommended:
+                                      e.target.value === 'therapeutic',
+                                  }
+                                : o,
+                            ),
+                          }
+                        : undefined,
+                    }))
                   }
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--text-primary)]"
                 >
-                  {QUESTION_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={q.style}
-                  onChange={(e) =>
-                    updateQuestion(idx, {
-                      style: e.target.value as QuestionStyle,
-                    })
-                  }
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
-                >
-                  {STYLES.map((st) => (
+                  {CLOSING_STYLES.map((st) => (
                     <option key={st} value={st}>
                       {st}
                     </option>
                   ))}
                 </select>
-                <select
-                  value={q.rubricWeight}
-                  onChange={(e) =>
-                    updateQuestion(idx, {
-                      rubricWeight: e.target.value as RubricWeight,
-                    })
-                  }
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
-                >
-                  {WEIGHTS.map((w) => (
-                    <option key={w} value={w}>
-                      {w}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  value={q.rapportDelta}
-                  onChange={(e) =>
-                    updateQuestion(idx, {
-                      rapportDelta: Number(e.target.value) || 0,
-                    })
-                  }
-                  aria-label="Rapport delta"
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
-                />
+                <span className="font-semibold text-[var(--text-muted)]">
+                  {opt.isRecommended ? 'Recommended choice' : 'Distractor'}
+                </span>
               </div>
-
               <input
                 type="text"
-                value={q.promptText}
+                value={opt.text}
                 onChange={(e) =>
-                  updateQuestion(idx, { promptText: e.target.value })
+                  setDraft((prev) => ({
+                    ...prev,
+                    closingPrompt: prev.closingPrompt
+                      ? {
+                          ...prev.closingPrompt,
+                          options: prev.closingPrompt.options.map((o, i) =>
+                            i === idx ? { ...o, text: e.target.value } : o,
+                          ),
+                        }
+                      : undefined,
+                  }))
                 }
-                placeholder="Clinician prompt"
-                className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
+                placeholder='Verbatim spoken clinician reply wrapped in "..."'
+                className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[var(--text-primary)]"
               />
-
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={q.responses.guarded}
-                  onChange={(e) =>
-                    updateQuestion(idx, {
-                      responses: { ...q.responses, guarded: e.target.value },
-                    })
-                  }
-                  placeholder="Guarded patient response"
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
-                />
-                <input
-                  type="text"
-                  value={q.responses.open}
-                  onChange={(e) =>
-                    updateQuestion(idx, {
-                      responses: { ...q.responses, open: e.target.value },
-                    })
-                  }
-                  placeholder="Open disclosure response"
-                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
-                />
-              </div>
             </div>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 };

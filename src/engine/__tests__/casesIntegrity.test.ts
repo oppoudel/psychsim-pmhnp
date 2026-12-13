@@ -1,22 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_CASES } from '../../data/cases';
 import { BUILT_IN_CASE_MANIFEST } from '../../data/cases/manifest';
-import { validateClinicalCase } from '../caseValidator';
-import { getClosingPromptForCase } from '../closingCommunication';
-import { scoreInterview } from '../scoringEngine';
 import {
   getScreeningAvailability,
   SCREENING_TOOL_CATALOG,
 } from '../screeningCatalog';
-import {
-  administerScreeningTool,
-  askQuestion,
-  createInitialSession,
-  getQuestionPartitions,
-  selectClosingOption,
-} from '../simulationEngine';
+import { proveCaseOsceWinnability } from '../winnabilityProver';
 
-describe('BUILT_IN_CASES integrity, manifest parity & OSCE winnability (60 DSM-5-TR cases)', () => {
+describe('BUILT_IN_CASES integrity, manifest parity, closing rigor & OSCE winnability (60 DSM-5-TR cases)', () => {
   it('contains all 60 unique clinical cases balanced across Foundational, Intermediate, and Complex', () => {
     expect(BUILT_IN_CASES).toHaveLength(60);
     expect(BUILT_IN_CASE_MANIFEST).toHaveLength(60);
@@ -41,14 +32,14 @@ describe('BUILT_IN_CASES integrity, manifest parity & OSCE winnability (60 DSM-5
   });
 
   it.each(BUILT_IN_CASES.map((c) => [c.id, c]))(
-    'validates case "%s" schema, reachability, screeningTools, and >= 90/100 OSCE winnability',
+    'validates case "%s" schema, reachability, screeningTools, bespoke verbatim closingPrompt, and >= 90/100 OSCE winnability',
     (_id, clinicalCase) => {
-      const result = validateClinicalCase(clinicalCase);
-      expect(result.errors).toEqual([]);
-      expect(result.valid).toBe(true);
+      const report = proveCaseOsceWinnability(clinicalCase);
+      expect(report.errors).toEqual([]);
+      expect(report.valid).toBe(true);
       expect(clinicalCase.questions.length).toBeGreaterThanOrEqual(25);
       expect(clinicalCase.questions.length).toBeLessThanOrEqual(35);
-      expect(result.reachableCount).toBe(clinicalCase.questions.length);
+      expect(report.reachableCount).toBe(clinicalCase.questions.length);
 
       const pivots = clinicalCase.questions.filter((q) => q.isPivotQuestion);
       expect(pivots.length).toBeGreaterThanOrEqual(3);
@@ -79,81 +70,36 @@ describe('BUILT_IN_CASES integrity, manifest parity & OSCE winnability (60 DSM-5
         expect(q.responses.guarded.trim()).not.toBe(q.responses.open.trim());
       }
 
-      // Automated OSCE winnability proof within timeBudgetMinutes
-      let session = createInitialSession(clinicalCase, 'osce');
-      const orderableTools = (clinicalCase.screeningTools ?? []).filter(
-        (t) => getScreeningAvailability(t) === 'orderable',
-      );
-      for (const tool of orderableTools) {
-        const cost = tool.turnCost ?? 1;
-        if (session.timeElapsed + cost <= session.timeBudget) {
-          session = administerScreeningTool(
-            clinicalCase,
-            session,
-            tool.abbreviation,
-          );
+      // Bespoke verbatim spoiler-free closingPrompt parity across all 60 cases
+      expect(clinicalCase.closingPrompt).toBeDefined();
+      const closing = clinicalCase.closingPrompt!;
+      expect(closing.options.length).toBeGreaterThanOrEqual(3);
+      expect(closing.options.filter((o) => o.isRecommended)).toHaveLength(1);
+
+      const primaryDx = clinicalCase.possibleDiagnoses.find(
+        (d) => d.id === clinicalCase.hiddenDiagnosis.primaryDiagnosisId,
+      )!;
+      const baseDxName = primaryDx.name.split('(')[0].trim().toLowerCase();
+      const dsmCode = primaryDx.dsmCode.trim().toLowerCase();
+
+      expect(closing.contextLabel.toLowerCase()).not.toContain(baseDxName);
+      expect(closing.patientPushback.toLowerCase()).not.toContain(baseDxName);
+
+      for (const opt of closing.options) {
+        const trimmed = opt.text.trim();
+        expect(trimmed.startsWith('"')).toBe(true);
+        expect(trimmed.endsWith('"')).toBe(true);
+        expect(trimmed.toLowerCase()).not.toContain(baseDxName);
+        if (dsmCode.length >= 3) {
+          expect(trimmed.toLowerCase()).not.toContain(dsmCode);
         }
       }
 
-      const weightOrder = {
-        critical: 0,
-        high: 1,
-        standard: 2,
-        'low-yield': 3,
-        counterproductive: 4,
-      };
-
-      for (let i = 0; i < 35; i += 1) {
-        const { available } = getQuestionPartitions(clinicalCase, session);
-        const candidates = available.filter(
-          (q) =>
-            q.rubricWeight !== 'counterproductive' &&
-            q.rubricWeight !== 'low-yield' &&
-            session.timeElapsed + q.turnCost <= session.timeBudget,
-        );
-        if (candidates.length === 0) break;
-
-        // Open-ended / empathetic first in early 5 turns if critical/high
-        candidates.sort((a, b) => {
-          const aEarlyBonus =
-            session.transcript.length < 5 &&
-            (a.style === 'open-ended' || a.style === 'empathetic') &&
-            (a.rubricWeight === 'critical' || a.rubricWeight === 'high')
-              ? -1
-              : 0;
-          const bEarlyBonus =
-            session.transcript.length < 5 &&
-            (b.style === 'open-ended' || b.style === 'empathetic') &&
-            (b.rubricWeight === 'critical' || b.rubricWeight === 'high')
-              ? -1
-              : 0;
-          if (aEarlyBonus !== bEarlyBonus) return aEarlyBonus - bEarlyBonus;
-          return (
-            weightOrder[a.rubricWeight] - weightOrder[b.rubricWeight] ||
-            b.rapportDelta - a.rapportDelta
-          );
-        });
-
-        session = askQuestion(clinicalCase, session, candidates[0].id);
-      }
-
-      const closingPrompt = getClosingPromptForCase(clinicalCase);
-      const recommendedClosing = closingPrompt.options.find(
-        (o) => o.isRecommended,
-      )!;
-      session = selectClosingOption(session, recommendedClosing.id);
-
-      const debrief = scoreInterview(clinicalCase, session, {
-        primaryDiagnosisId: clinicalCase.hiddenDiagnosis.primaryDiagnosisId,
-        ruleOutIds: clinicalCase.hiddenDiagnosis.keyRuleOutIds,
-        riskLevel: clinicalCase.hiddenDiagnosis.riskLevel,
-        riskFactors: clinicalCase.hiddenDiagnosis.expectedRiskFactors,
-        workupIds: clinicalCase.hiddenDiagnosis.recommendedWorkupIds,
-      });
-
-      expect(debrief.criticalSafetyOmission).toBe(false);
-      expect(debrief.passedOsce).toBe(true);
-      expect(debrief.totalScore).toBeGreaterThanOrEqual(90);
+      // Automated OSCE winnability proof within timeBudgetMinutes
+      expect(report.criticalSafetyOmission).toBe(false);
+      expect(report.criticalContraindicationSelected).toBe(false);
+      expect(report.passedOsce).toBe(true);
+      expect(report.totalScore).toBeGreaterThanOrEqual(90);
     },
   );
 });

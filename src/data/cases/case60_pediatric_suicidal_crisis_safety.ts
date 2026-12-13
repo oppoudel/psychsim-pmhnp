@@ -894,7 +894,7 @@ export const case60PediatricSuicidalCrisisSafety: ClinicalCase = {
     options: [
       {
         id: 'close-c60-therapeutic',
-        text: 'Speak calmly and transparently: validate how terrified she feels, explain honestly that by law and ethics privacy ends when a teen\'s life is in danger tonight, reassure her you will stay beside her to talk with her mom without shaming her about the sextortion, and begin immediate firearm removal and inpatient crisis stabilization.',
+        text: '"I hear how terrified you are right now, Zoe, and I am not going to ambush you or shame you. By law and ethics, privacy has to pause when your life is in immediate danger tonight, so I will stay right beside you while we talk with your mom without blaming you for the photos, make sure the firearm is removed immediately, and get you into safe crisis care tonight."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

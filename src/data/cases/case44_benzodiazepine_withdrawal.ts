@@ -96,7 +96,7 @@ export const case44BenzodiazepineWithdrawal: ClinicalCase = {
     options: [
       {
         id: 'close-c44-therapeutic',
-        text: 'Validate how exhausting and frightening the past 72 hours have been and his wish to get home, explain clearly that stopping 6 mg/day of alprazolam abruptly puts his brain at immediate risk of seizures and delirium tonight—which an SSRI cannot prevent—and collaborate on supervised long-acting benzodiazepine stabilization.',
+        text: '"I hear how exhausted you are after seventy-two hours like this and how badly you want to sleep in your own bed. Stopping six milligrams of alprazolam cold turkey puts you at immediate risk of seizures and delirium tonight, which an antidepressant cannot stop—so staying for supervised stabilization with a longer-acting medicine is the safest way to get you home well."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

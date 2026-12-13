@@ -851,4 +851,41 @@ export const case12AdhdCombined: ClinicalCase = {
         'Establishes collaborative expectations around multimodal ADHD management and safety monitoring.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Diagnostic verification, pre-treatment safety screening, and multimodal planning',
+    patientPushback:
+      '"I am on clinical probation right now and could get dismissed if I mess up another med pass. Can we just skip digging up old elementary report cards and start a fast-acting focus pill today?"',
+    options: [
+      {
+        id: 'close-c12-therapeutic',
+        text: '"I hear how urgent clinical probation feels right now, Jordan, and I want to help you succeed safely. Reviewing your childhood school records, checking baseline heart and substance screens, and pairing an extended-release option with executive coaching gives us the safest, strongest long-term plan."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay, that makes sense, especially since I know cardiac checks matter before starting stimulants. I actually still have my second-grade report cards at home and I am ready to try coaching too."',
+        feedback:
+          'Empathizes with acute academic pressure while upholding DSM-5-TR childhood-onset verification, mandatory pre-stimulant cardiac/UDS screening, and multimodal care (extended-release stimulant + executive-function CBT/coaching).',
+      },
+      {
+        id: 'close-c12-jargon',
+        text: '"Strict diagnostic guidelines mandate documented symptom onset prior to age twelve across two functional settings before initiating catecholaminergic pharmacotherapy, alongside mandatory hemodynamic clearance and toxicology screening to exclude structural cardiac vulnerability and short-acting diversion liability."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Uh, okay, I guess that sounds like standard policy, though it feels like you are mainly worried I am trying to misuse pills."',
+        feedback:
+          'Overly technical phrasing sounds defensive and suspicious rather than partnering with the student around safe, thorough evaluation.',
+      },
+      {
+        id: 'close-c12-acquiescent',
+        text: '"Since your nursing probation deadline is this close and you clearly know medications as a pharmacy tech, we can skip the school records and baseline screening today and start a high-dose immediate-release focus pill so you can get through clinicals."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thank you so much, I will pick that up after clinic." (Bypasses essential ADHD onset verification, cardiac/UDS safety clearance, and diversion safeguards.)',
+        feedback:
+          'Prescribing high-dose immediate-release stimulants without childhood onset verification, cardiovascular screening, or UDS violates safe prescribing standards for adult ADHD.',
+      },
+    ],
+  },
 };

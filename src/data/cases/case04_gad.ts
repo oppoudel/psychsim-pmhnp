@@ -860,4 +860,41 @@ export const case04Gad: ClinicalCase = {
         'Collaborative treatment planning aligns patient motivation around CBT, caffeine reduction, and safe first-line pharmacotherapy.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Treatment alignment on persistent worry and stimulant taper',
+    patientPushback:
+      '"I barely survive twelve-hour clinicals on iced coffee and Celsius as it is. Cannot you just give me something fast-acting like Xanax for exam days instead of making me give up caffeine and wait weeks for therapy?"',
+    options: [
+      {
+        id: 'close-c04-therapeutic',
+        text: '"Balancing grad school and ICU shifts is exhausting, and wanting fast relief makes sense. Quick sedatives can fog your clinical focus and rebound later, so let us gradually taper caffeine while starting CBT skills and a steady daily option if needed."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay, thinking about staying sharp during ICU shifts makes a lot of sense. Trimming the Celsius slowly instead of quitting cold turkey feels way more doable."',
+        feedback:
+          'Empathizes with academic/clinical strain, explains benzodiazepine risks in practical safety terms, and partners on gradual caffeine tapering, CBT, and first-line SSRI options for GAD.',
+      },
+      {
+        id: 'close-c04-dismissive',
+        text: '"Four hundred milligrams of caffeine is causing half your problem, and as a nursing student you should already know we do not hand out Xanax for school stress, so you need to quit energy drinks and stick to therapy."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Chloe looks stung and pulls back: "I came here for help, not to be scolded about what a nursing student ought to know."',
+        feedback:
+          'Shaming a nursing student for caffeine use and dismissing her request damages therapeutic alliance and reduces adherence.',
+      },
+      {
+        id: 'close-c04-acquiescent',
+        text: '"Since your clinical schedule is so intense right now, I can write a small prescription for Xanax to take on tough exam and hospital days, and you can keep your current caffeine routine until semester break."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thanks, having Xanax in my bag for clinicals will definitely take the edge off." (Reinforces dependence risk and cognitive sedation without addressing chronic worry or 400+ mg caffeine.)',
+        feedback:
+          'Prescribing benzodiazepines for daytime GAD worry introduces tolerance, dependence, and cognitive impairment while leaving underlying generalized anxiety untreated.',
+      },
+    ],
+  },
 };

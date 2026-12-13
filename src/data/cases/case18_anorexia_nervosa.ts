@@ -925,4 +925,41 @@ export const case18AnorexiaNervosa: ClinicalCase = {
         'Motivational framing (linking athletic bradycardia myth to real presyncope/cardiac risk) secures voluntary acceptance of urgent medical workup.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Addressing athletic clearance refusal and urgent medical safety',
+    patientPushback:
+      '"I feel fine except for being tired, and low heart rate just means I am fit! Why cannot you clear me for track practice and just give me a weight-neutral energy pill like Wellbutrin?"',
+    options: [
+      {
+        id: 'close-c18-therapeutic',
+        text: '"I hear how deeply running means to you, Hannah. With a heart rate of forty-six, low blood pressure, and morning blackouts, your heart is strained, and Wellbutrin carries serious seizure risk, so let us prioritize an ECG, labs, and safe medical stabilization."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"I did not realize blacking out with a heart rate of forty-six meant my heart is strained, not fit. I hate sitting out track, but I do not want a seizure or cardiac problem, so I will do the ECG and labs."',
+        feedback:
+          'Validates her athletic identity while correcting the dangerous bradycardia-fitness myth, clearly explaining why Bupropion is FDA-contraindicated in Anorexia Nervosa (seizure risk), and securing urgent ECG, electrolytes/phosphorus, and medical stabilization.',
+      },
+      {
+        id: 'close-c18-jargon',
+        text: '"Marked starvation-induced vagal bradycardia, orthostatic hypotension, and hypothermia reflect severe metabolic decompensation with high arrhythmia and refeeding hypophosphatemia risk, while bupropion is strictly contraindicated by FDA labeling due to lowered seizure threshold in severely underweight individuals."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"You are throwing a lot of scary medical terms at me, and it still feels like everyone just wants to bench me and make me gain weight."',
+        feedback:
+          'Technical pathophysiology fails to address her athletic motivation and fear of weight gain, raising defensiveness.',
+      },
+      {
+        id: 'close-c18-acquiescent',
+        text: '"Since you feel steady enough today and your coach is waiting on paperwork, I can clear you for light track workouts, skip the inpatient consult, and start a low-dose weight-neutral pill for your afternoon energy while checking back next month."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thank you! Coach will be relieved I can start running again this week." (Exposes severely bradycardic, hypotensive patient to fatal arrhythmia and Bupropion seizure risk.)',
+        feedback:
+          'Clearing a patient with HR 46 bpm, BP 90/58, BMI 16.4, and presyncope for exercise—or prescribing Bupropion in Anorexia Nervosa—is clinically contraindicated and potentially fatal.',
+      },
+    ],
+  },
 };

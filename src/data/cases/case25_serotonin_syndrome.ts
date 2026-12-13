@@ -884,4 +884,41 @@ export const case25SerotoninSyndrome: ClinicalCase = {
         'Ensures warm clinical handoff with exact serotonergic timeline so ED team promptly administers supportive care and cyproheptadine.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Emergency medication toxicity disclosure and EMS transport alignment',
+    patientPushback:
+      '"Wait, you are calling an ambulance to take me to the emergency room? I drove myself here! Why cannot I just stop the migraine pill, lower my Prozac back to twenty milligrams, and drive home to sleep off this anxiety?"',
+    options: [
+      {
+        id: 'close-c25-therapeutic',
+        text: '"I know an ambulance feels scary when you walked in on your own, Lauren. Combining your doubled Prozac, cough medicine, and migraine pill caused a dangerous reaction driving your fever, racing heart, and leg jerking, so ambulance care keeps you safe."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Oh god, I had no idea cough medicine and my migraine pill could clash with Prozac like this. Okay, please call the ambulance and give them my exact medication list—I will let my husband pick up my car."',
+        feedback:
+          'Validates Lauren\'s alarm while clearly explaining the triple-serotonergic drug interaction (fluoxetine + dextromethorphan + sumatriptan) driving Medication-Induced Serotonin Syndrome (T43.205A, Hunter Criteria positive). Secures safe EMS transport, prevents self-driving, and enables urgent ED IV hydration, benzodiazepines, and cyproheptadine.',
+      },
+      {
+        id: 'close-c25-jargon',
+        text: '"You meet Hunter toxicity criteria with inducible ankle clonus, hyperreflexia, mydriasis, and autonomic instability from overlapping 5-HT reuptake inhibition, dextromethorphan, and triptan agonism, which risks rapid hyperthermic rhabdomyolysis and requires immediate emergency critical care cooling and 5-HT2A antagonism."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Rhabdo—what?! My heart is already pounding out of my chest and I have no idea what you are saying!"',
+        feedback:
+          'Complex toxicological terminology escalates autonomic panic in an acutely distressed walk-in patient instead of clearly communicating the life-saving reason for EMS transport.',
+      },
+      {
+        id: 'close-c25-acquiescent',
+        text: '"If an ambulance feels overwhelming right now, you can drop your Prozac back to twenty milligrams tonight, take a calming hydroxyzine pill before heading home, and call our clinic tomorrow morning if your shaking or fever has not improved."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, sleeping in my own bed sounds way better." (Lets an acutely febrile, tachycardic patient with clonus drive herself home into potential hyperthermic collapse.)',
+        feedback:
+          'Discharging a patient with active Serotonin Syndrome (T43.205A)—101.2°F fever, HR 118, inducible clonus—or allowing her to drive home risks fatal hyperthermia, seizures, rhabdomyolysis, and motor-vehicle crash.',
+      },
+    ],
+  },
 };

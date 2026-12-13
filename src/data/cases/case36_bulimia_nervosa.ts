@@ -251,7 +251,7 @@ export const case36BulimiaNervosa: ClinicalCase = {
     options: [
       {
         id: 'close-c36-therapeutic',
-        text: 'Validate her fear of weight gain, explain clearly in plain language why bupropion raises seizure risk when someone is vomiting regularly, and walk through checking her electrolytes/heart tracing today alongside CBT-E and weight-neutral medical safety.',
+        text: '"I hear how scary the thought of weight gain feels, especially when you feel mostly okay day to day. Because regular vomiting shifts your electrolytes, Wellbutrin significantly raises the risk of a dangerous seizure—so today I would like to check a quick blood panel and heart tracing to make sure you are medically safe while we build a weight-neutral recovery plan together."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -261,7 +261,7 @@ export const case36BulimiaNervosa: ClinicalCase = {
       },
       {
         id: 'close-c36-jargon',
-        text: '"Per FDA black-box contraindications, bupropion lowers the epileptogenic threshold in bulimic patients secondary to hypokalemic alkalosis, so fluoxetine 60 mg and CBT-E are guideline-mandated."',
+        text: '"Per FDA black-box contraindications, bupropion lowers the epileptogenic threshold in patients with frequent purging secondary to hypokalemic alkalosis, so fluoxetine 60 mg and CBT-E are guideline-mandated."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

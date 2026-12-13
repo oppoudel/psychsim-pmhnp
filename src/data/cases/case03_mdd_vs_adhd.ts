@@ -938,4 +938,41 @@ export const case03MddVsAdhd: ClinicalCase = {
         'Collaborative psychoeducation aligns the patient around SSRI + CBT + alcohol reduction rather than inappropriate stimulant prescribing.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Shared decision-making on concentration complaints and alcohol use',
+    patientPushback:
+      '"Honestly, I just need to keep up with my spreadsheets before the next layoff review. Why not try a low dose of Adderall so I can actually focus at work while we sort out the sleep stuff?"',
+    options: [
+      {
+        id: 'close-c03-therapeutic',
+        text: '"I hear how much pressure you feel at work right now. Since your focus was sharp until four months ago, a stimulant could worsen your sleep and tension, so let us target your mood, sleep, and evening drinking safely first."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing that a stimulant could actually wreck my sleep more makes sense. I want my focus back, and if fixing my sleep and mood gets me there safely, I am ready to try it."',
+        feedback:
+          'Validates work stress, explains clearly why subacute executive dysfunction with intact childhood history contraindicates stimulants (ruling out Adult ADHD in favor of MDD with Anxious Distress), and aligns care on SSRI, CBT, alcohol reduction, and safety planning.',
+      },
+      {
+        id: 'close-c03-jargon',
+        text: '"Absent childhood onset prior to age twelve, you do not meet Criterion B for neurodevelopmental executive dysfunction, and sympathomimetic dopamine agonists will exacerbate anxious distress and create pharmacokinetic risks alongside heavy nightly ethanol."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"That sounds like a textbook lecture—I do not care about Criterion B, I just need to know how I am going to get through Monday morning."',
+        feedback:
+          'Clinical diagnostic criteria and pharmacological jargon alienate the patient and fail to build collaborative buy-in.',
+      },
+      {
+        id: 'close-c03-acquiescent',
+        text: '"Since protecting your job during restructuring is your top priority right now, we can try a small morning dose of Adderall to get your spreadsheets done as long as you promise to cut back on the bourbon."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, thanks—I just really need to stay sharp at work right now." (Exposes patient with low mood, sleep disruption, and heavy evening drinking to stimulant worsening.)',
+        feedback:
+          'Prescribing Adderall for secondary concentration deficits in MDD with anxious distress and heavy alcohol use violates safety standards and worsens insomnia and anxiety.',
+      },
+    ],
+  },
 };

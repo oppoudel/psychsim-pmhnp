@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   Download,
   Printer,
   RotateCcw,
   ShieldAlert,
+  TrendingUp,
   XCircle,
 } from 'lucide-react';
 import {
@@ -18,29 +17,21 @@ import {
 import { buildExpertReplay } from '../engine/expertPath';
 import {
   buildDraftSoapNote,
-  buildSbarReference,
-  buildSbarTemplate,
   buildScaffoldedOsceSoapTemplate,
-  buildStanleyBrownReference,
-  buildStanleyBrownTemplate,
-  evaluateActiveSoapNote,
-  evaluateSbarHandoff,
-  evaluateSoapCompleteness,
-  evaluateStanleyBrownPlan,
-  formatSbarMarkdown,
-  formatSoapNoteMarkdown,
-  formatStanleyBrownMarkdown,
-  SbarHandoffDraft,
-  shouldShowSbarHandoff,
-  shouldShowStanleyBrown,
   SoapNoteDraft,
-  StanleyBrownPlanDraft,
 } from '../engine/soapNoteBuilder';
 import {
   ClinicalCase,
   DebriefReport,
   InterviewSessionState,
 } from '../types/clinical';
+import {
+  CognitiveBiasAuditSection,
+  DifferentialEvidenceMatrixTable,
+} from './debrief/BiasAndEvidencePanel';
+import { ContinuityOutcomePanel } from './debrief/ContinuityOutcomePanel';
+import { DocumentationSuitePanel } from './debrief/DocumentationSuitePanel';
+import { ExpertReplayPanel } from './debrief/ExpertReplayPanel';
 
 interface DebriefScreenProps {
   clinicalCase: ClinicalCase;
@@ -62,83 +53,32 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
   onReturnToCircuit,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'pivots' | 'missed' | 'replay' | 'transcript' | 'soap'
+    'pivots' | 'missed' | 'replay' | 'visit2' | 'transcript' | 'soap'
   >('pivots');
-  const [docSubTab, setDocSubTab] = useState<'soap' | 'stanley' | 'sbar'>(
-    'soap',
-  );
   const [expandedMissedIds, setExpandedMissedIds] = useState<Set<string>>(
     new Set(),
   );
 
-  const fallbackFormulation = session.formulation ?? {
-    primaryDiagnosisId: '',
-    ruleOutIds: [],
-    riskLevel: 'Low' as const,
-    riskFactors: [],
-    workupIds: [],
-  };
-
-  const referenceSoap = useMemo(
-    () => buildDraftSoapNote(clinicalCase, session, fallbackFormulation),
-    [clinicalCase, session],
+  const fallbackFormulation = useMemo(
+    () =>
+      session.formulation ?? {
+        primaryDiagnosisId: '',
+        ruleOutIds: [],
+        riskLevel: 'Low' as const,
+        riskFactors: [],
+        workupIds: [],
+      },
+    [session.formulation],
   );
+
   const initialSoap = useMemo(
     () =>
       session.mode === 'osce'
         ? buildScaffoldedOsceSoapTemplate(clinicalCase, session)
-        : referenceSoap,
-    [clinicalCase, session, referenceSoap],
+        : buildDraftSoapNote(clinicalCase, session, fallbackFormulation),
+    [clinicalCase, session, fallbackFormulation],
   );
   const [soapDraft, setSoapDraft] = useState<SoapNoteDraft>(initialSoap);
-  const [showRefSoap, setShowRefSoap] = useState(false);
-  const [copiedSoap, setCopiedSoap] = useState(false);
-
-  const showStanley = useMemo(
-    () => shouldShowStanleyBrown(clinicalCase, session),
-    [clinicalCase, session],
-  );
-  const showSbar = useMemo(
-    () => shouldShowSbarHandoff(clinicalCase),
-    [clinicalCase],
-  );
-
-  const referenceStanley = useMemo(
-    () => buildStanleyBrownReference(clinicalCase, session),
-    [clinicalCase, session],
-  );
-  const [stanleyDraft, setStanleyDraft] = useState<StanleyBrownPlanDraft>(
-    () =>
-      session.mode === 'osce'
-        ? buildStanleyBrownTemplate()
-        : referenceStanley,
-  );
-  const [showRefStanley, setShowRefStanley] = useState(false);
-
-  const referenceSbar = useMemo(
-    () => buildSbarReference(clinicalCase, session, fallbackFormulation),
-    [clinicalCase, session],
-  );
-  const [sbarDraft, setSbarDraft] = useState<SbarHandoffDraft>(() =>
-    session.mode === 'osce' ? buildSbarTemplate() : referenceSbar,
-  );
-  const [showRefSbar, setShowRefSbar] = useState(false);
-
-  const soapChecklist = useMemo(
-    () =>
-      session.mode === 'osce'
-        ? evaluateActiveSoapNote(clinicalCase, session, soapDraft)
-        : evaluateSoapCompleteness(soapDraft),
-    [clinicalCase, session, soapDraft],
-  );
-  const stanleyChecklist = useMemo(
-    () => evaluateStanleyBrownPlan(stanleyDraft),
-    [stanleyDraft],
-  );
-  const sbarChecklist = useMemo(
-    () => evaluateSbarHandoff(sbarDraft),
-    [sbarDraft],
-  );
 
   const expertReplay = useMemo(
     () => buildExpertReplay(clinicalCase, session),
@@ -160,16 +100,10 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
       detectCognitiveBiases(
         clinicalCase,
         session,
-        session.formulation ?? {
-          primaryDiagnosisId: '',
-          ruleOutIds: [],
-          riskLevel: 'Low',
-          riskFactors: [],
-          workupIds: [],
-        },
+        fallbackFormulation,
         debrief,
       ),
-    [clinicalCase, session, debrief],
+    [clinicalCase, session, fallbackFormulation, debrief],
   );
 
   const selectedContraindicatedWorkups = useMemo(
@@ -177,7 +111,10 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
       clinicalCase.workupOptions.filter((w) =>
         debrief.formulationReview.contraindicatedWorkupIds.includes(w.id),
       ),
-    [clinicalCase.workupOptions, debrief.formulationReview.contraindicatedWorkupIds],
+    [
+      clinicalCase.workupOptions,
+      debrief.formulationReview.contraindicatedWorkupIds,
+    ],
   );
 
   const toggleRevealMissed = (id: string) => {
@@ -210,38 +147,6 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
     const a = document.createElement('a');
     a.href = url;
     a.download = `${clinicalCase.id}-osce-report.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const activeDocMarkdown = useMemo(() => {
-    if (docSubTab === 'stanley') {
-      return formatStanleyBrownMarkdown(clinicalCase, stanleyDraft);
-    }
-    if (docSubTab === 'sbar') {
-      return formatSbarMarkdown(clinicalCase, sbarDraft);
-    }
-    return formatSoapNoteMarkdown(clinicalCase, soapDraft);
-  }, [docSubTab, clinicalCase, soapDraft, stanleyDraft, sbarDraft]);
-
-  const handleCopySoap = async () => {
-    await navigator.clipboard.writeText(activeDocMarkdown);
-    setCopiedSoap(true);
-    setTimeout(() => setCopiedSoap(false), 1800);
-  };
-
-  const handleDownloadSoap = () => {
-    const suffix =
-      docSubTab === 'stanley'
-        ? 'safety-plan'
-        : docSubTab === 'sbar'
-          ? 'sbar-handoff'
-          : 'soap-note';
-    const blob = new Blob([activeDocMarkdown], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${clinicalCase.id}-${suffix}.md`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -350,6 +255,14 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             </div>
 
             <div className="no-print flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('visit2')}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--exam-border)] bg-[var(--exam-soft)] px-4 py-2 text-clinical-sm font-semibold text-[var(--exam)] transition-[background-color,border-color] duration-150 ease-clinical hover:border-[var(--exam)]"
+              >
+                <TrendingUp className="h-4 w-4" />
+                Simulate Visit 2 follow-up
+              </button>
               {circuitReviewMode && onReturnToCircuit ? (
                 <button
                   type="button"
@@ -461,7 +374,9 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             </div>
             <div className="mt-2 text-clinical-sm space-y-1">
               <div>
-                <span className="text-[var(--text-muted)]">Your selection: </span>
+                <span className="text-[var(--text-muted)]">
+                  Your selection:{' '}
+                </span>
                 <strong className="text-[var(--text-primary)]">
                   {debrief.formulationReview.selectedPrimaryDiagnosisName}
                 </strong>
@@ -492,7 +407,9 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             </div>
             <div className="mt-2 text-clinical-sm space-y-1">
               <div>
-                <span className="text-[var(--text-muted)]">Your risk level: </span>
+                <span className="text-[var(--text-muted)]">
+                  Your risk level:{' '}
+                </span>
                 <strong className="text-[var(--text-primary)]">
                   {debrief.formulationReview.selectedRiskLevel}
                 </strong>
@@ -612,7 +529,10 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                         : 'text-[var(--ok)]';
 
                 return (
-                  <div key={tool.id} className="p-3.5 text-clinical-sm space-y-1.5">
+                  <div
+                    key={tool.id}
+                    className="p-3.5 text-clinical-sm space-y-1.5"
+                  >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-semibold text-[var(--text-primary)]">
                         {tool.abbreviation} ({tool.toolName})
@@ -647,62 +567,10 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
           </p>
         </div>
 
-        {/* Deterministic Cognitive Reasoning & Bias Audit */}
-        <div className="border-t border-[var(--border-subtle)] pt-5 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-              Cognitive reasoning and bias audit
-            </h3>
-            <span
-              className={`text-clinical-sm font-semibold ${
-                cognitiveBiases.length === 0
-                  ? 'text-[var(--ok)]'
-                  : 'text-[var(--warn)]'
-              }`}
-            >
-              {cognitiveBiases.length === 0
-                ? 'No cognitive bias patterns triggered'
-                : `${cognitiveBiases.length} reasoning pattern${cognitiveBiases.length === 1 ? '' : 's'} flagged`}
-            </span>
-          </div>
-
-          {cognitiveBiases.length === 0 ? (
-            <p className="text-clinical-sm text-[var(--text-secondary)]">
-              Your diagnostic hypotheses, pivot coverage, and workup specificity
-              remained aligned with the clinical evidence gathered.
-            </p>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {cognitiveBiases.map((bias) => (
-                <div
-                  key={bias.id}
-                  className="rounded-lg border border-[var(--warn-border)] bg-[var(--warn-soft)] p-4 space-y-2"
-                >
-                  <div className="text-clinical-sm font-bold text-[var(--warn)]">
-                    {bias.title}
-                  </div>
-                  <p className="text-clinical-sm text-[var(--text-primary)]">
-                    {bias.explanation}
-                  </p>
-                  {bias.evidenceLabels.length > 0 && (
-                    <ul className="list-disc pl-4 space-y-0.5 text-clinical-sm text-[var(--text-secondary)]">
-                      {bias.evidenceLabels.map((lbl, idx) => (
-                        <li key={idx}>{lbl}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="border-l-2 border-[var(--warn)] pl-2.5 text-clinical-sm text-[var(--text-secondary)]">
-                    <strong>Debiasing strategy:</strong>{' '}
-                    {bias.debiasingStrategy}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <CognitiveBiasAuditSection cognitiveBiases={cognitiveBiases} />
       </section>
 
-      {/* Deep-Dive Audit & SOAP Note Panels */}
+      {/* Deep-Dive Audit, Visit-2 Continuity & Documentation Suite */}
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="no-print flex flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
           <button
@@ -714,7 +582,8 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            Clinical pivot map ({debrief.pivotMap.filter((p) => p.uncovered).length}/
+            Clinical pivot map (
+            {debrief.pivotMap.filter((p) => p.uncovered).length}/
             {debrief.pivotMap.length})
           </button>
           <button
@@ -739,6 +608,17 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             }`}
           >
             Expert replay ({expertReplay.expertTotalTurns} turns)
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('visit2')}
+            className={`border-b-2 px-4 py-3 text-clinical-sm font-semibold transition-[border-color,color] duration-150 ease-clinical ${
+              activeTab === 'visit2'
+                ? 'border-[var(--accent)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Visit 2: Follow-up outcome
           </button>
           <button
             type="button"
@@ -806,105 +686,9 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                 ))}
               </div>
 
-              {/* Differential Evidence Matrix */}
-              <div className="space-y-2.5">
-                <div>
-                  <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                    Differential evidence matrix
-                  </h3>
-                  <p className="text-clinical-sm text-[var(--text-muted)]">
-                    How clinical clues you uncovered or missed support or rule
-                    out each DSM-5-TR differential candidate.
-                  </p>
-                </div>
-                <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-                  <table className="w-full text-left text-clinical-sm">
-                    <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
-                      <tr>
-                        <th className="px-4 py-2.5 font-semibold">
-                          Candidate diagnosis
-                        </th>
-                        <th className="px-4 py-2.5 font-semibold">
-                          Supporting clues
-                        </th>
-                        <th className="px-4 py-2.5 font-semibold">
-                          Contradicting (rule-out) clues
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {evidenceMatrix.map((row) => (
-                        <tr
-                          key={row.diagnosisId}
-                          className={
-                            row.isExpectedPrimary
-                              ? 'bg-[var(--ok-soft)]/35'
-                              : row.isStudentSelected
-                                ? 'bg-[var(--danger-soft)]/35'
-                                : ''
-                          }
-                        >
-                          <td className="px-4 py-3 align-top">
-                            <div className="font-bold text-[var(--text-primary)]">
-                              {row.diagnosisName}
-                            </div>
-                            <div className="text-[var(--text-muted)]">
-                              {row.dsmCode}
-                              {row.isExpectedPrimary ? ' · Expected' : ''}
-                              {row.isStudentSelected ? ' · Selected' : ''}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 align-top space-y-1">
-                            {row.supportingUncovered.map((lbl, idx) => (
-                              <div key={`su-${idx}`} className="text-[var(--ok)]">
-                                + {lbl} (uncovered)
-                              </div>
-                            ))}
-                            {row.supportingMissed.map((lbl, idx) => (
-                              <div
-                                key={`sm-${idx}`}
-                                className="text-[var(--text-muted)]"
-                              >
-                                + {lbl} (missed)
-                              </div>
-                            ))}
-                            {row.supportingUncovered.length === 0 &&
-                              row.supportingMissed.length === 0 && (
-                                <span className="text-[var(--text-muted)]">
-                                  None specific
-                                </span>
-                              )}
-                          </td>
-                          <td className="px-4 py-3 align-top space-y-1">
-                            {row.contradictingUncovered.map((lbl, idx) => (
-                              <div
-                                key={`cu-${idx}`}
-                                className="text-[var(--danger)]"
-                              >
-                                - {lbl} (uncovered)
-                              </div>
-                            ))}
-                            {row.contradictingMissed.map((lbl, idx) => (
-                              <div
-                                key={`cm-${idx}`}
-                                className="text-[var(--text-muted)]"
-                              >
-                                - {lbl} (missed)
-                              </div>
-                            ))}
-                            {row.contradictingUncovered.length === 0 &&
-                              row.contradictingMissed.length === 0 && (
-                                <span className="text-[var(--text-muted)]">
-                                  None specific
-                                </span>
-                              )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              <DifferentialEvidenceMatrixTable
+                evidenceMatrix={evidenceMatrix}
+              />
             </div>
           )}
 
@@ -988,143 +772,16 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
           )}
 
           {activeTab === 'replay' && (
-            <div className="space-y-6">
-              {/* Summary Strip */}
-              <div className="grid gap-3 sm:grid-cols-4">
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                  <div className="text-clinical-sm text-[var(--text-muted)]">
-                    Your encounter
-                  </div>
-                  <div className="mt-1 text-clinical-heading font-bold tabular-nums-clinical text-[var(--text-primary)]">
-                    {expertReplay.studentTotalTurns} turns ·{' '}
-                    {expertReplay.studentTotalTime} min
-                  </div>
-                </div>
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                  <div className="text-clinical-sm text-[var(--text-muted)]">
-                    Reference OSCE path
-                  </div>
-                  <div className="mt-1 text-clinical-heading font-bold tabular-nums-clinical text-[var(--accent)]">
-                    {expertReplay.expertTotalTurns} turns ·{' '}
-                    {expertReplay.expertTotalTime} min
-                  </div>
-                </div>
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                  <div className="text-clinical-sm text-[var(--text-muted)]">
-                    Reference score
-                  </div>
-                  <div className="mt-1 text-clinical-heading font-bold tabular-nums-clinical text-[var(--ok)]">
-                    {expertReplay.expertScore}/100
-                  </div>
-                </div>
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                  <div className="text-clinical-sm text-[var(--text-muted)]">
-                    Targeted scales ordered
-                  </div>
-                  <div className="mt-1 text-clinical-sm font-bold text-[var(--text-primary)]">
-                    {expertReplay.expertScreeningsOrdered.length > 0
-                      ? expertReplay.expertScreeningsOrdered.join(', ')
-                      : 'Intake scales only'}
-                  </div>
-                </div>
-              </div>
+            <ExpertReplayPanel expertReplay={expertReplay} />
+          )}
 
-              {/* Divergence Highlights */}
-              {expertReplay.divergenceHighlights.length > 0 && (
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2">
-                  <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                    Pacing and strategy comparison
-                  </h3>
-                  <ul className="list-disc pl-5 space-y-1 text-clinical-sm text-[var(--text-secondary)]">
-                    {expertReplay.divergenceHighlights.map((note, idx) => (
-                      <li key={idx}>{note}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Domain Time Allocation */}
-              <div className="space-y-2.5">
-                <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                  Time and turns by clinical domain
-                </h3>
-                <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-                  <table className="w-full text-left text-clinical-sm">
-                    <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]">
-                      <tr>
-                        <th className="px-4 py-2.5 font-semibold">Domain</th>
-                        <th className="px-4 py-2.5 font-semibold tabular-nums-clinical">
-                          Your path
-                        </th>
-                        <th className="px-4 py-2.5 font-semibold tabular-nums-clinical">
-                          Reference OSCE path
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {expertReplay.domainComparison.map((row) => (
-                        <tr key={row.category}>
-                          <td className="px-4 py-2.5 font-semibold text-[var(--text-primary)]">
-                            {row.category}
-                          </td>
-                          <td className="px-4 py-2.5 text-[var(--text-secondary)] tabular-nums-clinical">
-                            {row.studentTurns} turns ({row.studentMinutes} min)
-                          </td>
-                          <td className="px-4 py-2.5 text-[var(--accent)] font-medium tabular-nums-clinical">
-                            {row.expertTurns} turns ({row.expertMinutes} min)
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Step-by-Step Reference Sequence */}
-              <div className="space-y-2.5">
-                <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                  Step-by-step reference interview sequence
-                </h3>
-                <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-                  {expertReplay.expertSteps.map((step) => (
-                    <div
-                      key={step.questionId}
-                      className={`p-4 space-y-1.5 ${
-                        step.studentAsked
-                          ? 'bg-[var(--bg-surface)]'
-                          : 'bg-[var(--danger-soft)]/45'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-clinical-sm">
-                        <span className="font-semibold text-[var(--text-secondary)] tabular-nums-clinical">
-                          Ref Turn {step.turnNumber} · {step.category} ·{' '}
-                          <span className="capitalize">{step.style}</span> ·{' '}
-                          <span className="capitalize">{step.rubricWeight}</span>
-                          {step.isPivot ? ' · Diagnostic pivot' : ''}
-                        </span>
-                        <span
-                          className={`font-bold tabular-nums-clinical ${
-                            step.studentAsked
-                              ? 'text-[var(--ok)]'
-                              : 'text-[var(--danger)]'
-                          }`}
-                        >
-                          {step.studentAsked
-                            ? `You asked on Turn ${step.studentTurnNumber}`
-                            : 'Skipped in your interview'}
-                        </span>
-                      </div>
-                      <p className="text-clinical-body font-medium text-[var(--text-primary)]">
-                        "{step.promptText}"
-                      </p>
-                      <p className="text-clinical-sm text-[var(--text-secondary)] max-w-[65ch]">
-                        {step.clinicalRationale}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+          {activeTab === 'visit2' && (
+            <ContinuityOutcomePanel
+              clinicalCase={clinicalCase}
+              session={session}
+              formulation={fallbackFormulation}
+              debrief={debrief}
+            />
           )}
 
           {activeTab === 'transcript' && (
@@ -1151,7 +808,8 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                       Clinician: "{entry.promptText}"
                     </p>
                     <p className="text-clinical-sm italic text-[var(--text-secondary)]">
-                      {clinicalCase.patientProfile.name}: "{entry.patientResponse}"
+                      {clinicalCase.patientProfile.name}: "
+                      {entry.patientResponse}"
                     </p>
                     {qObj && (
                       <p className="border-l-2 border-[var(--border-strong)] pl-3 text-clinical-sm text-[var(--text-muted)]">
@@ -1165,411 +823,13 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
           )}
 
           {activeTab === 'soap' && (
-            <div className="space-y-5">
-              {/* Sub-tabs for SOAP Note, Stanley-Brown Safety Plan, and SBAR Handoff */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-                <div
-                  role="group"
-                  aria-label="Documentation templates"
-                  className="inline-flex flex-wrap rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setDocSubTab('soap')}
-                    className={`rounded-md px-3 py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
-                      docSubTab === 'soap'
-                        ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    SOAP note
-                  </button>
-                  {showStanley && (
-                    <button
-                      type="button"
-                      onClick={() => setDocSubTab('stanley')}
-                      className={`rounded-md px-3 py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
-                        docSubTab === 'stanley'
-                          ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      Stanley-Brown safety plan
-                    </button>
-                  )}
-                  {showSbar && (
-                    <button
-                      type="button"
-                      onClick={() => setDocSubTab('sbar')}
-                      className={`rounded-md px-3 py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
-                        docSubTab === 'sbar'
-                          ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      SBAR handoff
-                    </button>
-                  )}
-                </div>
-
-                <div className="no-print flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopySoap}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    {copiedSoap ? (
-                      <>
-                        <Check className="h-4 w-4 text-[var(--ok)]" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" />
-                        Copy Markdown
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadSoap}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
-                  >
-                    <Download className="h-4 w-4" />
-                    Download .md
-                  </button>
-                </div>
-              </div>
-
-              {docSubTab === 'soap' && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-clinical-heading font-bold text-[var(--text-primary)]">
-                        {session.mode === 'osce'
-                          ? 'Active OSCE SOAP documentation'
-                          : 'Psychiatric evaluation SOAP note'}
-                      </h3>
-                      <p className="text-clinical-sm text-[var(--text-muted)]">
-                        {session.mode === 'osce'
-                          ? 'OSCE mode starts from a scaffolded blank chart so you actively synthesize clinical findings.'
-                          : 'Review and refine the generated documentation before copying or downloading.'}
-                      </p>
-                    </div>
-                    {session.mode === 'osce' && (
-                      <div className="no-print flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowRefSoap((v) => !v)}
-                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-clinical-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-                        >
-                          {showRefSoap
-                            ? 'Hide reference SOAP'
-                            : 'Compare with reference SOAP'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSoapDraft(referenceSoap)}
-                          className="text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
-                        >
-                          Load reference draft
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Completeness Checklist */}
-                  <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                    {soapChecklist.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-start gap-2 text-clinical-sm"
-                      >
-                        {item.passed ? (
-                          <CheckCircle2 className="h-4 w-4 text-[var(--ok)] shrink-0 mt-0.5" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-[var(--warn)] shrink-0 mt-0.5" />
-                        )}
-                        <span
-                          className={
-                            item.passed
-                              ? 'text-[var(--text-primary)]'
-                              : 'text-[var(--warn)]'
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {showRefSoap && (
-                    <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 space-y-2 text-clinical-sm">
-                      <div className="font-bold text-[var(--accent)]">
-                        Reference SOAP comparison
-                      </div>
-                      <pre className="whitespace-pre-wrap font-sans text-[var(--text-primary)]">
-                        {formatSoapNoteMarkdown(clinicalCase, referenceSoap)}
-                      </pre>
-                    </div>
-                  )}
-
-                  <div className="grid gap-4">
-                    {(
-                      [
-                        ['subjective', 'S: Subjective (CC, HPI, History)'],
-                        ['objective', 'O: Objective (Vitals, MSE, Screening Scores)'],
-                        ['assessment', 'A: Assessment (DSM-5-TR, Rule-Outs, Risk)'],
-                        ['plan', 'P: Plan (Workup, Safety, Follow-Up)'],
-                      ] as const
-                    ).map(([field, label]) => (
-                      <div key={field} className="space-y-1.5">
-                        <label
-                          htmlFor={`soap-${field}`}
-                          className="block text-clinical-sm font-bold text-[var(--text-primary)]"
-                        >
-                          {label}
-                        </label>
-                        <textarea
-                          id={`soap-${field}`}
-                          rows={field === 'objective' ? 7 : 5}
-                          value={soapDraft[field]}
-                          onChange={(e) =>
-                            setSoapDraft((prev) => ({
-                              ...prev,
-                              [field]: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {docSubTab === 'stanley' && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-clinical-heading font-bold text-[var(--text-primary)]">
-                        Stanley-Brown 6-step safety plan
-                      </h3>
-                      <p className="text-clinical-sm text-[var(--text-muted)]">
-                        Document collaborative crisis warning signs, coping,
-                        supports, 988 resources, and lethal means restriction.
-                      </p>
-                    </div>
-                    <div className="no-print flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowRefStanley((v) => !v)}
-                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-clinical-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-                      >
-                        {showRefStanley
-                          ? 'Hide reference plan'
-                          : 'Compare with reference plan'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setStanleyDraft(referenceStanley)}
-                        className="text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
-                      >
-                        Load reference draft
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                    {stanleyChecklist.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-start gap-2 text-clinical-sm"
-                      >
-                        {item.passed ? (
-                          <CheckCircle2 className="h-4 w-4 text-[var(--ok)] shrink-0 mt-0.5" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-[var(--warn)] shrink-0 mt-0.5" />
-                        )}
-                        <span
-                          className={
-                            item.passed
-                              ? 'text-[var(--text-primary)]'
-                              : 'text-[var(--warn)]'
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {showRefStanley && (
-                    <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 space-y-2 text-clinical-sm">
-                      <div className="font-bold text-[var(--accent)]">
-                        Reference Stanley-Brown safety plan
-                      </div>
-                      <pre className="whitespace-pre-wrap font-sans text-[var(--text-primary)]">
-                        {formatStanleyBrownMarkdown(
-                          clinicalCase,
-                          referenceStanley,
-                        )}
-                      </pre>
-                    </div>
-                  )}
-
-                  <div className="grid gap-3">
-                    {(
-                      [
-                        ['warningSigns', '1. Personal crisis warning signs'],
-                        ['internalCoping', '2. Internal coping strategies'],
-                        [
-                          'socialDistractions',
-                          '3. People and social settings for distraction',
-                        ],
-                        [
-                          'supportContacts',
-                          '4. Trusted family or friends to contact for help',
-                        ],
-                        [
-                          'professionalContacts',
-                          '5. Professionals, emergency resources, and 988 Lifeline',
-                        ],
-                        [
-                          'lethalMeansSafety',
-                          '6. Making the environment safe (lethal means restriction)',
-                        ],
-                      ] as const
-                    ).map(([field, label]) => (
-                      <div key={field} className="space-y-1">
-                        <label
-                          htmlFor={`sb-${field}`}
-                          className="block text-clinical-sm font-bold text-[var(--text-primary)]"
-                        >
-                          {label}
-                        </label>
-                        <textarea
-                          id={`sb-${field}`}
-                          rows={2}
-                          value={stanleyDraft[field]}
-                          onChange={(e) =>
-                            setStanleyDraft((prev) => ({
-                              ...prev,
-                              [field]: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-2.5 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {docSubTab === 'sbar' && (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-clinical-heading font-bold text-[var(--text-primary)]">
-                        Acute psychiatric and medical SBAR handoff
-                      </h3>
-                      <p className="text-clinical-sm text-[var(--text-muted)]">
-                        Practice concise Situation, Background, Assessment, and
-                        Recommendation handoff for acute stabilization teams.
-                      </p>
-                    </div>
-                    <div className="no-print flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowRefSbar((v) => !v)}
-                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-clinical-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-                      >
-                        {showRefSbar
-                          ? 'Hide reference SBAR'
-                          : 'Compare with reference SBAR'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSbarDraft(referenceSbar)}
-                        className="text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
-                      >
-                        Load reference draft
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                    {sbarChecklist.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-start gap-2 text-clinical-sm"
-                      >
-                        {item.passed ? (
-                          <CheckCircle2 className="h-4 w-4 text-[var(--ok)] shrink-0 mt-0.5" />
-                        ) : (
-                          <XCircle className="h-4 w-4 text-[var(--warn)] shrink-0 mt-0.5" />
-                        )}
-                        <span
-                          className={
-                            item.passed
-                              ? 'text-[var(--text-primary)]'
-                              : 'text-[var(--warn)]'
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {showRefSbar && (
-                    <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4 space-y-2 text-clinical-sm">
-                      <div className="font-bold text-[var(--accent)]">
-                        Reference SBAR handoff
-                      </div>
-                      <pre className="whitespace-pre-wrap font-sans text-[var(--text-primary)]">
-                        {formatSbarMarkdown(clinicalCase, referenceSbar)}
-                      </pre>
-                    </div>
-                  )}
-
-                  <div className="grid gap-3">
-                    {(
-                      [
-                        ['situation', 'S: Situation'],
-                        ['background', 'B: Background (vitals & key history)'],
-                        ['assessment', 'A: Assessment (diagnosis & risk)'],
-                        [
-                          'recommendation',
-                          'R: Recommendation (immediate orders & disposition)',
-                        ],
-                      ] as const
-                    ).map(([field, label]) => (
-                      <div key={field} className="space-y-1">
-                        <label
-                          htmlFor={`sbar-${field}`}
-                          className="block text-clinical-sm font-bold text-[var(--text-primary)]"
-                        >
-                          {label}
-                        </label>
-                        <textarea
-                          id={`sbar-${field}`}
-                          rows={3}
-                          value={sbarDraft[field]}
-                          onChange={(e) =>
-                            setSbarDraft((prev) => ({
-                              ...prev,
-                              [field]: e.target.value,
-                            }))
-                          }
-                          className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-2.5 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <DocumentationSuitePanel
+              clinicalCase={clinicalCase}
+              session={session}
+              formulation={fallbackFormulation}
+              soapDraft={soapDraft}
+              onChangeSoapDraft={setSoapDraft}
+            />
           )}
         </div>
       </section>

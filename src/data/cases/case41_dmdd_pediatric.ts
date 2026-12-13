@@ -98,7 +98,7 @@ export const case41DmddPediatric: ClinicalCase = {
     options: [
       {
         id: 'close-c41-therapeutic',
-        text: 'Validate how exhausting these 15 months have been for the whole family, explain in plain language why Leo\'s steady day-to-day irritability without "high-energy, no-sleep" episodes points to DMDD rather than bipolar disorder, and outline parent coaching, CBT, and school support as safe first-line steps.',
+        text: '"I can hear how exhausting these past fifteen months have been for your whole family, and it is scary when online groups warn things will get worse. Because Leo has steady day-to-day irritability without high-energy, no-sleep episodes, lithium is not the right or safe fit—instead, parent coaching, emotion-regulation therapy, and school support are the strongest first steps."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -108,7 +108,7 @@ export const case41DmddPediatric: ClinicalCase = {
       },
       {
         id: 'close-c41-jargon',
-        text: '"Per DSM-5-TR criteria for F34.81, chronic nonepisodic irritability lacks the distinct manic polarity of Pediatric Bipolar I, so psychopharmacologic mood stabilization is not indicated prior to behavioral titration."',
+        text: '"Per DSM-5-TR criteria for pediatric affective dysregulation, chronic nonepisodic irritability lacks the distinct manic polarity of Pediatric Bipolar I, so psychopharmacologic mood stabilization is not indicated prior to behavioral titration."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

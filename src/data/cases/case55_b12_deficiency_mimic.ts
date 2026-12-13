@@ -883,13 +883,13 @@ export const case55B12DeficiencyMimic: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Deferring SSRI monotherapy for Vitamin B12 workup & IM repletion',
+    contextLabel: 'Deferring antidepressant monotherapy pending reversible medical workup',
     patientPushback:
-      '"Wait—my primary doctor told me to ask for an antidepressant today so I would stop feeling so foggy and down. Are you sure we shouldn\'t start sertraline right away while we wait for bloodwork, or can I just buy a B12 gummy at the drugstore?"',
+      '"Wait—my primary doctor told me to ask for an antidepressant today so I would stop feeling so foggy and down. Are you sure we shouldn\'t start sertraline right away while we wait for bloodwork, or can I just pick up an over-the-counter daily multivitamin at the drugstore?"',
     options: [
       {
         id: 'close-c55-therapeutic',
-        text: 'Validate her wish for fast relief, explain clearly how her vegan diet, metformin, and omeprazole can deplete Vitamin B12 and cause depressed mood, word-finding fog, sore tongue, and tingling feet together, explain why we are checking B12, MMA, and CBC today before starting an antidepressant alone, and why medical B12 injections bypass stomach absorption barriers.',
+        text: '"I hear how ready you are to feel clear-headed and like yourself again. Before we start an antidepressant alone, your vegan diet, metformin, and stomach acid medicine together put you at high risk for a severe nutrient depletion that can explain your low mood, word-finding fog, sore tongue, and tingling feet all at once. Checking targeted labs today lets us start medical injections—since pills often cannot absorb well—to protect both your mood and your spinal nerves."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -899,7 +899,7 @@ export const case55B12DeficiencyMimic: ClinicalCase = {
       },
       {
         id: 'close-c55-jargon',
-        text: '"Metformin impairs calcium-dependent cubilin-intrinsic factor endocytosis while PPI hypochlorhydria blocks proteolysis, elevating methylmalonic acid and homocysteine in subacute combined degeneration prior to F06.31 pharmacotherapy."',
+        text: '"Metformin impairs calcium-dependent ileal receptor endocytosis while PPI hypochlorhydria blocks gastric proteolysis, elevating organic acid metabolites and causing subacute dorsal column demyelination that requires parenteral repletion before initiating serotonergic pharmacotherapy."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

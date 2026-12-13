@@ -97,7 +97,7 @@ export const case45StimulantUseDisorder: ClinicalCase = {
     options: [
       {
         id: 'close-c45-therapeutic',
-        text: 'Acknowledge his financial pressure without judgment, explain clearly why prescribing a stimulant today with BP 146/90, tachycardia, chest tightness, and escalating tolerance would endanger his heart and recovery, and partner on cardiac/UDS workup, fentanyl test strips/naloxone, crash safety planning, and contingency management/CBT.',
+        text: '"I hear how much financial pressure you are under to keep your driving shifts without losing income. With your blood pressure at 146 over 90, racing heart, and chest tightness, prescribing Adderall today would put your heart at real risk—so let\'s check an ECG and labs, set you up with fentanyl test strips and naloxone, plan for crashes, and connect you with recovery support."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -121,7 +121,7 @@ export const case45StimulantUseDisorder: ClinicalCase = {
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:
-          '"Awesome, thanks—that takes a huge load off." (Exposes patient with hypertension/tachycardia and severe stimulant use disorder to acute cardiovascular and overdose risk.)',
+          '"Awesome, thanks—that takes a huge load off." (Exposes patient with hypertension/tachycardia and escalating stimulant misuse to acute cardiovascular and overdose risk.)',
         feedback:
           'Prescribing high-dose stimulants during active severe stimulant use disorder and hypertensive tachycardia is medically unsafe and contraindicated.',
       },

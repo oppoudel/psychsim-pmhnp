@@ -951,4 +951,41 @@ export const case22Schizoaffective: ClinicalCase = {
         'Supports recovery-oriented care planning and confirms therapeutic alliance.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Longitudinal symptom timeline and combined pharmacotherapy alignment',
+    patientPushback:
+      '"I know I mentioned the voices stayed back in the fall, but right now it is this crushing depression keeping me out of work. Why can I not just take a regular antidepressant pill like Zoloft by itself instead of starting a medication for voices?"',
+    options: [
+      {
+        id: 'close-c22-therapeutic',
+        text: '"It makes sense that your heavy mood feels like the biggest hurdle today. Because those voices continued even when your mood lifted, an antidepressant alone will not quiet them, so let us start a targeted foundation medication with baseline labs and mood support."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay... when you put it that way, I do remember the voices never leaving even in October. Knowing we are treating both the depression and the voices together makes me feel less hopeless about getting back to work."',
+        feedback:
+          'Empathically validates Marcus\'s current depressive distress while translating his longitudinal timeline into plain language. Aligns with Schizoaffective Disorder, Depressive Type (F25.1) management: primary antipsychotic (e.g., paliperidone) plus cardiometabolic baseline labs and adjunctive mood support, avoiding contraindicated SSRI monotherapy.',
+      },
+      {
+        id: 'close-c22-jargon',
+        text: '"Longitudinal course analysis demonstrates Criterion B inter-episode positive symptomatology persisting beyond two euthymic weeks alongside Criterion C mood predominance, which pharmacologically contraindicates selective serotonin reuptake inhibitor monotherapy and necessitates dopamine-serotonin receptor antagonism after baseline prolactin and metabolic profiling."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"That sounds like textbook talk, and I still do not understand why my depression is not the main thing you are treating."',
+        feedback:
+          'Technical DSM criteria and receptor pharmacology language confuse the patient and fail to connect his lived timeline to why combined treatment protects his recovery.',
+      },
+      {
+        id: 'close-c22-acquiescent',
+        text: '"Since the depression is what is bothering you most this month, let us respect your preference and start Zoloft by itself today, skip the extra lab draw for now, and revisit the voices next month if they are still loud."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thanks, taking just one regular antidepressant pill sounds way easier." (Leaves persistent hallucinations and persecutory delusions completely untreated.)',
+        feedback:
+          'Prescribing antidepressant monotherapy in Schizoaffective Disorder, Depressive Type (F25.1) fails to treat Criterion A/B psychosis and leaves the patient vulnerable to worsening voices and functional decline.',
+      },
+    ],
+  },
 };

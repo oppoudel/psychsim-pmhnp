@@ -912,4 +912,41 @@ export const case17PddDoubleDepression: ClinicalCase = {
         'Psychoeducation reframing PDD as a treatable medical condition counters chronic hopelessness and builds adherence.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Reframing chronic hopelessness and engaging in combined treatment',
+    patientPushback:
+      '"Look, I have felt gray and flat for four years. I think this is just who I am now. Why bother with weeks of counseling and daily medication if my personality is already set?"',
+    options: [
+      {
+        id: 'close-c17-therapeutic',
+        text: '"After carrying that gray weight for four years, it is easy to assume it is just who you are, David. Because you felt well before age thirty-seven, this is treatable, and checking baseline labs alongside daily medication and structured therapy offers real relief."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing you point back to how I felt before thirty-seven actually makes me pause. Maybe it really is not permanent. Let us get the bloodwork done and talk through how the medication and therapy work."',
+        feedback:
+          'Uses his own premorbid history to counter chronic hopelessness, avoids mislabeling Persistent Depressive Disorder with superimposed MDE ("Double Depression") as personality, and aligns labs, SSRI, and CBASP/CBT.',
+      },
+      {
+        id: 'close-c17-jargon',
+        text: '"Your four-year chronic dysphoric baseline with an acute six-week neurovegetative exacerbation reflects entrenched learned helplessness and monoaminergic dysregulation, which evidence-based guidelines treat through combined serotonergic pharmacotherapy and cognitive-behavioral analysis rather than watchful waiting."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"That sounds pretty complicated, honestly. I am not sure I follow any of that, and I still feel pretty hopeless about changing."',
+        feedback:
+          'Heavy clinical jargon reinforces detachment and misses the chance to connect treatment hope to his own pre-illness baseline.',
+      },
+      {
+        id: 'close-c17-acquiescent',
+        text: '"I respect that you know your own temperament best, David. If you do not want daily medication or counseling right now, we can hold off on treatment, watch things over the next few months, or try a daytime focus pill for work."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Yeah, holding off or just getting something to focus at work sounds easier." (Leaves severe PDD + MDE and passive SI untreated.)',
+        feedback:
+          'Validating chronic depression as mere "temperament" with watchful waiting or stimulant monotherapy is unsafe and leaves a high-burden MDE with passive SI untreated.',
+      },
+    ],
+  },
 };

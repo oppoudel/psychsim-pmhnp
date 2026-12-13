@@ -37,6 +37,7 @@ import { case01Bipolar2 } from '../../data/cases/case01_bipolar2';
 import { case02Hyperthyroidism } from '../../data/cases/case02_hyperthyroidism';
 import { case24Delirium } from '../../data/cases/case24_delirium';
 import { BUILT_IN_CASE_MANIFEST } from '../../data/cases/manifest';
+import { getClosingPromptForCase } from '../../engine/closingCommunication';
 import { extractReviewItemsFromDebrief } from '../../engine/reviewQueue';
 import { scoreInterview } from '../../engine/scoringEngine';
 import {
@@ -50,7 +51,9 @@ import { CaseInspectorModal } from '../CaseInspectorModal';
 import { CircuitSummaryScreen } from '../CircuitSummaryScreen';
 import { ClosingCommunicationScreen } from '../ClosingCommunicationScreen';
 import { DebriefScreen } from '../DebriefScreen';
+import { FormulationScreen } from '../FormulationScreen';
 import { LayoutShell } from '../LayoutShell';
+import { PharmacologyDrillModal } from '../PharmacologyDrillModal';
 import { ReviewDrillModal } from '../ReviewDrillModal';
 import { ScriptConcordanceModal } from '../ScriptConcordanceModal';
 import { PatientChartPane } from '../interview/PatientChartPane';
@@ -76,6 +79,7 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
       'case-01-bipolar2:attempt-1',
     );
     const osceSession = askQuestion(case01Bipolar2, osceBase, 'q-hpi-open');
+    const onSetDiff = vi.fn();
 
     const { rerender } = render(
       <div>
@@ -90,7 +94,7 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
           recallMode={false}
           onToggleRecallMode={() => {}}
           onAskQuestion={() => {}}
-          onSetDifferentialTag={() => {}}
+          onSetDifferentialTag={onSetDiff}
           onToggleCriterion={() => {}}
         />
       </div>,
@@ -106,17 +110,20 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
     expect(screen.getByText(/Unlocked 2 follow-up questions/)).toBeTruthy();
     expect(screen.queryByText(/Mood & Mania/)).toBeNull();
 
-    // Scratchpad hides DIGFAST/SIGECAPS criteria headings and shuffles Bipolar II away from index 0
+    // Scratchpad hides DIGFAST/SIGECAPS criteria headings and Turn-0 narrow case differentials in OSCE mode
     fireEvent.click(screen.getByText('Differential scratchpad'));
     expect(
       screen.getByText(/Diagnostic criteria checklists are hidden in OSCE exam mode/),
     ).toBeTruthy();
     expect(screen.queryByText(/DIGFAST/)).toBeNull();
-
-    const groups = screen.getAllByRole('group');
-    expect(groups[0]?.getAttribute('aria-label')).not.toContain(
-      'Bipolar II Disorder',
-    );
+    expect(
+      screen.queryByText(/Generalized Anxiety Disorder/),
+    ).toBeNull();
+    const dsmSearch = screen.getByLabelText('Search DSM-5-TR catalog');
+    fireEvent.change(dsmSearch, { target: { value: 'Bipolar II' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Pin' })[0]);
+    expect(onSetDiff).toHaveBeenCalledTimes(1);
+    expect(onSetDiff.mock.calls[0][1]).toBe('Active Rule-Out');
 
     // Coach mode restores domain filter and criteria checklist
     const coachSession = createInitialSession(
@@ -264,7 +271,10 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
   it('displays Pharmacotherapy Safety Gate banner and Expert Replay tab in DebriefScreen', () => {
     let session = createInitialSession(case01Bipolar2, 'osce');
     session = askQuestion(case01Bipolar2, session, 'q-hpi-open');
-    session = selectClosingOption(session, 'close-therapeutic');
+    const recId = getClosingPromptForCase(case01Bipolar2).options.find(
+      (o) => o.isRecommended,
+    )!.id;
+    session = selectClosingOption(session, recId);
     const formulation = {
       primaryDiagnosisId: 'dx-bipolar2',
       ruleOutIds: ['dx-mdd'],
@@ -370,7 +380,11 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
     });
     expect(usePsychSimStore.getState().activeSession?.phase).toBe('closing');
 
-    store.selectClosingResponse('close-therapeutic');
+    store.selectClosingResponse(
+      getClosingPromptForCase(case01Bipolar2).options.find(
+        (o) => o.isRecommended,
+      )!.id,
+    );
     await store.completeClosingAndScore();
 
     store = usePsychSimStore.getState();
@@ -469,7 +483,12 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
       session,
       case24Delirium.questions[0].id,
     );
-    session = selectClosingOption(session, 'close-therapeutic');
+    session = selectClosingOption(
+      session,
+      getClosingPromptForCase(case24Delirium).options.find(
+        (o) => o.isRecommended,
+      )!.id,
+    );
     const formulation = {
       primaryDiagnosisId: 'dx-dementia',
       ruleOutIds: [],
@@ -543,7 +562,11 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
       riskFactors: [],
       workupIds: [],
     });
-    store.selectClosingResponse('close-therapeutic');
+    store.selectClosingResponse(
+      getClosingPromptForCase(case01Bipolar2).options.find(
+        (o) => o.isRecommended,
+      )!.id,
+    );
     await store.completeClosingAndScore();
 
     store = usePsychSimStore.getState();
@@ -563,7 +586,11 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
       riskFactors: [],
       workupIds: [],
     });
-    store.selectClosingResponse('close-therapeutic');
+    store.selectClosingResponse(
+      getClosingPromptForCase(case02Hyperthyroidism).options.find(
+        (o) => o.isRecommended,
+      )!.id,
+    );
     await store.completeClosingAndScore();
 
     store = usePsychSimStore.getState();
@@ -604,6 +631,106 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
     fireEvent.click(optionBtn);
     expect(
       screen.getByRole('button', { name: /Next vignette|Finish set/i }),
+    ).toBeTruthy();
+  });
+
+  it('enforces one-way OSCE room exit in TranscriptPane, FormulationScreen, and store', async () => {
+    let session = createInitialSession(case01Bipolar2, 'osce', 'lock-seed');
+    session = askQuestion(case01Bipolar2, session, 'q-hpi-open');
+    const onConclude = vi.fn();
+
+    render(
+      <TranscriptPane
+        clinicalCase={case01Bipolar2}
+        session={session}
+        onConcludeInterview={onConclude}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Conclude interview and diagnose/i }),
+    );
+    expect(onConclude).not.toHaveBeenCalled();
+    expect(screen.getByText(/Step out of the interview room/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm and exit room' }));
+    expect(onConclude).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    render(
+      <FormulationScreen
+        clinicalCase={case01Bipolar2}
+        session={{ ...session, phase: 'formulation' }}
+        onReturnToInterview={() => {}}
+        onSubmitFormulation={() => {}}
+      />,
+    );
+    expect(screen.queryByText('Back to interview')).toBeNull();
+    expect(screen.getByText('Encounter room exited (OSCE lock)')).toBeTruthy();
+
+    usePsychSimStore.setState({
+      activeSession: { ...session, phase: 'formulation' },
+    });
+    usePsychSimStore.getState().returnToInterview();
+    expect(usePsychSimStore.getState().activeSession?.phase).toBe('formulation');
+  });
+
+  it('runs Visit 2 Continuity Simulator and 60-Second Preceptor Pitch in DebriefScreen and PharmacologyDrillModal', async () => {
+    let session = createInitialSession(case01Bipolar2, 'osce');
+    session = askQuestion(case01Bipolar2, session, 'q-hpi-open');
+    const recId = getClosingPromptForCase(case01Bipolar2).options.find(
+      (o) => o.isRecommended,
+    )!.id;
+    session = selectClosingOption(session, recId);
+    const formulation = {
+      primaryDiagnosisId: 'dx-mdd',
+      ruleOutIds: [],
+      riskLevel: 'Low' as const,
+      riskFactors: [],
+      workupIds: ['wu-start-zoloft'],
+    };
+    const debrief = scoreInterview(case01Bipolar2, session, formulation);
+
+    render(
+      <DebriefScreen
+        clinicalCase={case01Bipolar2}
+        session={{ ...session, phase: 'debrief', formulation, debrief }}
+        debrief={debrief}
+        onRetryCase={() => {}}
+        onReturnToLibrary={() => {}}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Visit 2: Follow-up outcome/i }),
+    );
+    expect(screen.getByText(/Visit-2 clinical rescue simulation/i)).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Psychiatric SOAP note/i }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: '60-sec preceptor pitch' }),
+    );
+    expect(
+      screen.getByText('60-second preceptor oral case presentation'),
+    ).toBeTruthy();
+
+    cleanup();
+    render(
+      <PharmacologyDrillModal
+        isOpen={true}
+        caseSummaries={[BUILT_IN_CASE_MANIFEST[0]]}
+        customCases={[case01Bipolar2]}
+        onLoadBuiltInCase={async () => case01Bipolar2}
+        onClose={() => {}}
+      />,
+    );
+    const btn = await screen.findByRole('button', {
+      name: /Indicated & first-line/i,
+    });
+    fireEvent.click(btn);
+    expect(
+      screen.getByRole('button', { name: /Next order|Finish drill/i }),
     ).toBeTruthy();
   });
 });

@@ -922,4 +922,41 @@ export const case19OpioidUseDisorder: ClinicalCase = {
         'Secures collaborative buy-in for evidence-based MOUD, Narcan harm reduction, and family support.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Shared decision-making on safe medication stabilization and overdose protection',
+    patientPushback:
+      '"I cannot miss framing shifts shaking in pain, and if you will not write a short oxycodone bridge, just give me that monthly blocker shot today so I can be done with pills for good."',
+    options: [
+      {
+        id: 'close-c19-therapeutic',
+        text: '"I hear how much you want relief so you can work and protect your family, Ray. A monthly blocker shot right now would trigger severe sickness, and more oxycodone risks overdose, so let us start buprenorphine/naloxone today to calm cravings safely, along with a Narcan kit."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Whoa, I had no idea that monthly shot could make me violently sick right now. If buprenorphine stops the shaking without getting me high and keeps me safe for Carla and my boys, let us start today."',
+        feedback:
+          'Validates his work and family priorities while preventing two critical pharmacology traps (full-agonist oxycodone bridge and premature Naltrexone precipitated withdrawal), and engages him in same-day Buprenorphine/Naloxone MOUD plus Narcan.',
+      },
+      {
+        id: 'close-c19-jargon',
+        text: '"Administering a competitive mu-receptor antagonist during active physiologic dependence induces acute precipitated withdrawal, whereas partial-agonist maintenance therapy stabilizes receptor occupancy, mitigates fentanyl lethality, and requires concurrent state prescription monitoring, infectious serology, and intranasal reversal prophylaxis."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Man, I am aching from head to toe right now and cannot follow half those receptor words. Just tell me straight if you can help me get to work tomorrow."',
+        feedback:
+          'Receptor pharmacology jargon overlooks his acute physical discomfort and fails to deliver clear, actionable counseling.',
+      },
+      {
+        id: 'close-c19-acquiescent',
+        text: '"Since you cannot afford to miss construction shifts and want a clean break from street pills, I can either write a short two-week oxycodone bridge to hold you over or give you the monthly blocker injection in clinic today."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Alright, give me the monthly shot right now then so I can get back on the job site." (Precipitates severe acute withdrawal or enables ongoing overdose risk with full-agonist refill.)',
+        feedback:
+          'Both prescribing an oxycodone bridge amid street M30 fentanyl exposure and administering Naltrexone (Vivitrol) during active opioid dependence (COWS 17) are clinically contraindicated.',
+      },
+    ],
+  },
 };

@@ -93,13 +93,13 @@ export const case42AkathisiaAntipsychotic: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Differentiating akathisia from relapse and urgent treatment plan',
+    contextLabel: 'Differentiating medication restlessness from relapse and urgent treatment plan',
     patientPushback:
       '"Wait, are you sure this is not my psychosis coming back? The discharge nurse told me if I started pacing and feeling agitated, I probably needed a higher dose of my antipsychotic."',
     options: [
       {
         id: 'close-c42-therapeutic',
-        text: 'Validate how unbearable this crawling restlessness feels, explain clearly that his voices and paranoia remain completely controlled and this pacing is akathisia—a treatable medication side effect—and partner on lowering/switching the antipsychotic while starting propranolol today with a 48-hour check-in and safety plan.',
+        text: '"I hear how unbearable this crawling restlessness inside your legs feels right now. Your voices and paranoia are completely calm, which tells us this pacing is a treatable medication side effect rather than a relapse—so instead of raising your antipsychotic, let\'s lower or switch it and start propranolol today with a 48-hour check-in and safety plan."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

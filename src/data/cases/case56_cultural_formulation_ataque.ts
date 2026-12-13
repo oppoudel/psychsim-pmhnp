@@ -940,7 +940,7 @@ export const case56CulturalFormulationAtaque: ClinicalCase = {
     options: [
       {
         id: 'close-c56-therapeutic',
-        text: 'Validate her lived distress clearly: explain that she is not psychotic and her episodes match ataque de nervios—a real, well-recognized stress response to overwhelming family conflict—and partner on coping skills, family support, and routine medical check-ins without unneeded sedatives.',
+        text: '"What you feel in your chest and body during those family arguments is completely real, and it is not psychosis or all in your head. Your episodes match a well-recognized, culturally meaningful stress reaction to overwhelming family conflict and caregiving strain, so let us partner on coping tools, family support, and routine medical checkups without unnecessary sedatives."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -950,11 +950,11 @@ export const case56CulturalFormulationAtaque: ClinicalCase = {
       },
       {
         id: 'close-c56-jargon',
-        text: '"Per DSM-5-TR F41.8, your autonomic hyperarousal represents a culturally bound anxiety syndrome that still requires strict adherence to behavioral desensitization protocols."',
+        text: '"Per diagnostic classification guidelines, your autonomic hyperarousal represents a culturally bound acute stress syndrome that still requires strict adherence to behavioral desensitization protocols."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
-          '"I do not really know what F41.8 or desensitization protocols mean... it still sounds scary when you say it like that."',
+          '"I do not really know what those protocols mean... it still sounds scary when you say it like that."',
         feedback:
           'Diagnostic coding and clinical jargon create confusion and heighten stigma rather than fostering alliance.',
       },

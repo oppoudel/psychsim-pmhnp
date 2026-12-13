@@ -6,6 +6,7 @@ import { ClosingCommunicationScreen } from './components/ClosingCommunicationScr
 import { DebriefScreen } from './components/DebriefScreen';
 import { FormulationScreen } from './components/FormulationScreen';
 import { LayoutShell } from './components/LayoutShell';
+import { PharmacologyDrillModal } from './components/PharmacologyDrillModal';
 import { PortfolioAndBackupModal } from './components/PortfolioAndBackupModal';
 import { ReviewDrillModal } from './components/ReviewDrillModal';
 import { ScriptConcordanceModal } from './components/ScriptConcordanceModal';
@@ -32,6 +33,7 @@ export function App() {
     setPreferredMode,
     setRecallMode,
     rateReviewItem,
+    enqueueReviewItems,
     dismissReviewItem,
     ensureCaseLoaded,
     startCase,
@@ -58,6 +60,7 @@ export function App() {
 
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [sctOpen, setSctOpen] = useState(false);
+  const [pharmOpen, setPharmOpen] = useState(false);
   const [portfolioOpen, setPortfolioOpen] = useState(false);
   const [reviewDrillMode, setReviewDrillMode] = useState<'due' | 'all' | null>(
     null,
@@ -203,6 +206,7 @@ export function App() {
             onOpenInspector={() => setInspectorOpen(true)}
             onOpenReviewDrill={setReviewDrillMode}
             onOpenScriptConcordance={() => setSctOpen(true)}
+            onOpenPharmacologyDrill={() => setPharmOpen(true)}
             onOpenPortfolio={() => setPortfolioOpen(true)}
           />
         ) : activeSession.phase === 'interview' ? (
@@ -253,6 +257,7 @@ export function App() {
         onLoadBuiltInCase={ensureCaseLoaded}
         onImportCase={importCustomCase}
         onDeleteCustomCase={deleteCustomCase}
+        onLaunchPackCircuit={(ids, mode) => void startOsceCircuit(ids, mode)}
       />
 
       <ReviewDrillModal
@@ -269,6 +274,15 @@ export function App() {
         customCases={customCases}
         onLoadBuiltInCase={ensureCaseLoaded}
         onClose={() => setSctOpen(false)}
+      />
+
+      <PharmacologyDrillModal
+        isOpen={pharmOpen}
+        caseSummaries={allSummaries}
+        customCases={customCases}
+        onLoadBuiltInCase={ensureCaseLoaded}
+        onEnqueueReviewItems={enqueueReviewItems}
+        onClose={() => setPharmOpen(false)}
       />
 
       <PortfolioAndBackupModal

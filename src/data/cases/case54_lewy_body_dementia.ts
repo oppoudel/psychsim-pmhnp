@@ -911,13 +911,13 @@ export const case54LewyBodyDementia: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Lewy Body Dementia diagnosis, antipsychotic warning & treatment plan',
+    contextLabel: 'Neurocognitive treatment planning, antipsychotic warning & safety',
     patientPushback:
-      'Claire: "If Dad has Lewy Body Dementia, I am terrified of two things: will you put him on another antipsychotic for those children he sees, and is there anything that actually helps him without freezing his muscles?"',
+      'Claire: "Seeing how badly he froze up after that hospital shot, I am terrified of two things: will you put him on another antipsychotic for those children he sees, and is there anything that actually helps him without freezing his muscles?"',
     options: [
       {
         id: 'close-c54-therapeutic',
-        text: 'Validate her fear warmly, affirm unequivocally that typical/high-potency antipsychotics (like haloperidol) and Benadryl are strictly off-limits with a permanent chart alert, explain in plain language how a cholinesterase inhibitor (like rivastigmine) can gently sharpen alertness and quiet the visual hallucinations safely alongside melatonin for dream-acting and PT for falls.',
+        text: '"Your fear makes complete sense after what happened in the hospital, and I promise you that medications like haloperidol and Benadryl are strictly off-limits with a permanent alert in his chart. Instead, a gentle memory-supporting medication like rivastigmine often sharpens alertness and quiets those visual scenes safely, paired with melatonin for dream-acting and physical therapy for his balance."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -927,7 +927,7 @@ export const case54LewyBodyDementia: ClinicalCase = {
       },
       {
         id: 'close-c54-jargon',
-        text: '"Alpha-synucleinopathy G31.83 causes severe nigrostriatal D2 hypersensitivity and basal forebrain cholinergic depletion, so acetylcholinesterase inhibition is indicated prior to any atypical 5-HT2A inverse agonist."',
+        text: '"This progressive cortical-subcortical cholinergic and dopaminergic pathology causes severe nigrostriatal D2 hypersensitivity and basal forebrain depletion, so acetylcholinesterase inhibition is indicated prior to any atypical 5-HT2A inverse agonist."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

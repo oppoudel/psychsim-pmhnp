@@ -969,4 +969,41 @@ export const case21BingeEatingDisorder: ClinicalCase = {
         'Establishes collaborative treatment readiness for CBT-E and shared decision-making regarding lisdexamfetamine.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Shared decision-making on structured eating, labs, and weight-loss pressure',
+    patientPushback:
+      '"I appreciate you listening without judging me, but honestly I just want this extra weight off fast. Why cannot I go right back on a strict 1,000-calorie diet or take a quick appetite-suppressing pill instead of doing therapy and blood tests?"',
+    options: [
+      {
+        id: 'close-c21-therapeutic',
+        text: '"I hear how urgently you want relief from the weight gain and shame. Severe daytime restriction actually drives evening rebound eating, so pairing regular meals with targeted therapy, baseline metabolic labs, and a heart-safe medication review gives you lasting control."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"That actually explains why my crash diet blew up at night. Focusing on steady meals, getting my labs checked, and talking through safe treatment options feels much less overwhelming than starving myself again."',
+        feedback:
+          'Validates Maya\'s distress around weight and shame while explaining the restriction-binge cycle in plain language. Aligns with evidence-based Binge-Eating Disorder, Moderate (F50.81) care: CBT-E, metabolic screening, and cardiovascular safety review before lisdexamfetamine rather than contraindicated crash dieting or blind bupropion.',
+      },
+      {
+        id: 'close-c21-jargon',
+        text: '"Neurobiologically, hypocaloric restriction disinhibits mesolimbic dopaminergic reward circuitry and precipitates loss-of-control hyperphagia. Evidence-based guidelines therefore mandate cognitive restructuring of dietary restraint alongside baseline cardiometabolic screening before initiating any catecholaminergic pharmacotherapy targeting compulsive ingestive episodes."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Wait, are you saying my brain is broken? Honestly, all those medical terms just make me feel more ashamed and confused about what I am supposed to eat tonight."',
+        feedback:
+          'Dense neurobiological jargon alienates a patient already carrying intense shame and fails to explain how regular daytime eating prevents evening binge episodes.',
+      },
+      {
+        id: 'close-c21-acquiescent',
+        text: '"If rapid weight loss feels like your top priority right now, we can hold off on therapy and labs, start a 1,000-calorie daily meal plan, and add bupropion today to help curb your evening appetite right away."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, thank goodness—I really just want the scale to drop fast." (Sets up severe caloric deprivation and rebound binge escalation without metabolic or eating-disorder care.)',
+        feedback:
+          'Acquiescing to a 1,000-calorie crash diet and prescribing standalone bupropion is contraindicated in Binge-Eating Disorder (F50.81); severe restriction directly fuels rebound binges.',
+      },
+    ],
+  },
 };

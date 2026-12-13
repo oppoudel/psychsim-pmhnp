@@ -245,13 +245,13 @@ export const case37AcuteStressDisorder: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Declining routine benzodiazepines and explaining Acute Stress Disorder',
+    contextLabel: 'Declining routine benzodiazepines and explaining early post-trauma recovery',
     patientPushback:
       '"Wait, if you won\'t give me Xanax to calm my nerves and help me sleep, how am I supposed to get through tonight? And does this mean I have permanent PTSD now?"',
     options: [
       {
         id: 'close-c37-therapeutic',
-        text: 'Validate how exhausted and shaken she feels, clarify in plain language that at Day 10 this is Acute Stress Disorder rather than permanent PTSD, explain gently why Xanax can slow brain recovery after trauma, and partner on brief trauma-focused CBT plus safe sleep strategies tonight.',
+        text: '"I hear how exhausted and shaken you still feel after what you went through. At just ten days out, your brain is still in the immediate shock window rather than permanent PTSD, and while Xanax feels tempting tonight, it actually slows down natural trauma recovery—so let\'s pair brief trauma-focused therapy with safer strategies to help you sleep tonight."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -261,7 +261,7 @@ export const case37AcuteStressDisorder: ClinicalCase = {
       },
       {
         id: 'close-c37-jargon',
-        text: '"Because DSM-5-TR requires 30 days for PTSD, your diagnosis is F43.0 Acute Stress Disorder, and benzodiazepines are contraindicated because GABAergic sedation impairs amygdala-prefrontal fear extinction."',
+        text: '"Because DSM-5-TR requires 30 days for chronic posttraumatic criteria, your current post-exposure syndrome falls inside the acute under-30-day window, and benzodiazepines are contraindicated because GABAergic sedation impairs amygdala-prefrontal fear extinction."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

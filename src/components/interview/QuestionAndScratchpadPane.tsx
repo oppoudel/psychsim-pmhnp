@@ -9,6 +9,7 @@ import {
   Search,
   Square,
 } from 'lucide-react';
+import { UNIVERSAL_DSM_CATALOG } from '../../data/cases/dsmCatalog';
 import { deterministicShuffle } from '../../engine/deterministicOrder';
 import { matchRecallQuestions } from '../../engine/intentMatcher';
 import {
@@ -66,6 +67,7 @@ export const QuestionAndScratchpadPane: React.FC<
     'All',
   );
   const [search, setSearch] = useState('');
+  const [dsmCatalogSearch, setDsmCatalogSearch] = useState('');
   const [highlightedRecallIdx, setHighlightedRecallIdx] = useState(0);
   const [askedExpanded, setAskedExpanded] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -99,6 +101,28 @@ export const QuestionAndScratchpadPane: React.FC<
     () => deterministicShuffle(clinicalCase.possibleDiagnoses, `${seedBase}:dx`),
     [clinicalCase.possibleDiagnoses, seedBase],
   );
+
+  const pinnedCatalogDiagnoses = useMemo(
+    () =>
+      UNIVERSAL_DSM_CATALOG.filter((dx) => {
+        const status = session.differentialTags[dx.id];
+        return status && status !== 'unreviewed';
+      }),
+    [session.differentialTags],
+  );
+
+  const filteredUniversalCatalog = useMemo(() => {
+    const q = dsmCatalogSearch.trim().toLowerCase();
+    if (!q) return [];
+    const pinnedIds = new Set(pinnedCatalogDiagnoses.map((d) => d.id));
+    return UNIVERSAL_DSM_CATALOG.filter(
+      (dx) =>
+        !pinnedIds.has(dx.id) &&
+        (dx.name.toLowerCase().includes(q) ||
+          dx.dsmCode.toLowerCase().includes(q) ||
+          dx.category.toLowerCase().includes(q)),
+    ).slice(0, 12);
+  }, [dsmCatalogSearch, pinnedCatalogDiagnoses]);
 
   const osceQuestionRankMap = useMemo(() => {
     const shuffled = deterministicShuffle(
@@ -543,64 +567,187 @@ export const QuestionAndScratchpadPane: React.FC<
                 Working DSM-5-TR differential
               </h3>
               <p className="text-clinical-sm text-[var(--text-muted)]">
-                Tag candidate diagnoses as evidence accumulates.
+                {isOsce
+                  ? 'Search the full DSM-5-TR catalog to pin working hypotheses without pre-narrowed case hints.'
+                  : 'Tag candidate diagnoses as evidence accumulates.'}
               </p>
             </div>
 
-            <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-              {shuffledDiagnoses.map((dx) => {
-                const current = session.differentialTags[dx.id] ?? 'unreviewed';
-                return (
-                  <div key={dx.id} className="p-3 space-y-2.5">
-                    <div>
-                      <div className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                        {dx.name}
-                      </div>
-                      <div className="text-clinical-sm text-[var(--text-muted)]">
-                        {dx.dsmCode} · {dx.category}
-                      </div>
-                    </div>
+            {isOsce ? (
+              <div className="space-y-3">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    type="text"
+                    value={dsmCatalogSearch}
+                    onChange={(e) => setDsmCatalogSearch(e.target.value)}
+                    placeholder="Search DSM-5-TR catalog (e.g., Bipolar, Delirium, F41)..."
+                    aria-label="Search DSM-5-TR catalog"
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-clinical-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </div>
 
-                    {/* Connected 3-Way Segmented Toggle */}
-                    <div
-                      role="group"
-                      aria-label={`Differential status for ${dx.name}`}
-                      className="grid grid-cols-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
-                    >
-                      {DIFF_STATUSES.map(({ value, label }) => {
-                        const active = current === value;
-                        const activeClass =
-                          value === 'Leading'
-                            ? 'bg-[var(--accent)] text-white'
-                            : value === 'Active Rule-Out'
-                              ? 'bg-[var(--warn)] text-white'
-                              : 'bg-[var(--text-primary)] text-white';
-
-                        return (
-                          <button
-                            key={value}
-                            type="button"
-                            onClick={() =>
-                              onSetDifferentialTag(
-                                dx.id,
-                                active ? 'unreviewed' : value,
-                              )
-                            }
-                            className={`rounded-md py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
-                              active
-                                ? activeClass
-                                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                {filteredUniversalCatalog.length > 0 && (
+                  <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                    {filteredUniversalCatalog.map((dx) => (
+                      <div
+                        key={dx.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-clinical-sm"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[var(--text-primary)] truncate">
+                            {dx.name}
+                          </div>
+                          <div className="text-[var(--text-muted)]">
+                            {dx.dsmCode} · {dx.category}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSetDifferentialTag(dx.id, 'Active Rule-Out');
+                            setDsmCatalogSearch('');
+                          }}
+                          className="shrink-0 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-semibold text-[var(--accent)] hover:border-[var(--accent)]"
+                        >
+                          Pin
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
+                )}
+
+                {pinnedCatalogDiagnoses.length === 0 ? (
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-clinical-sm text-[var(--text-muted)]">
+                    Narrow 5-choice differentials are withheld in OSCE exam mode
+                    until you exit the room. Search above to pin your own
+                    Leading or Active Rule-Out hypotheses as clues emerge.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
+                    {pinnedCatalogDiagnoses.map((dx) => {
+                      const current =
+                        session.differentialTags[dx.id] ?? 'unreviewed';
+                      return (
+                        <div key={dx.id} className="p-3 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-clinical-sm font-bold text-[var(--text-primary)]">
+                                {dx.name}
+                              </div>
+                              <div className="text-clinical-sm text-[var(--text-muted)]">
+                                {dx.dsmCode} · {dx.category}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onSetDifferentialTag(dx.id, 'unreviewed')
+                              }
+                              className="text-clinical-sm font-semibold text-[var(--text-muted)] hover:text-[var(--danger)]"
+                            >
+                              Unpin
+                            </button>
+                          </div>
+
+                          <div
+                            role="group"
+                            aria-label={`Differential status for ${dx.name}`}
+                            className="grid grid-cols-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
+                          >
+                            {DIFF_STATUSES.map(({ value, label }) => {
+                              const active = current === value;
+                              const activeClass =
+                                value === 'Leading'
+                                  ? 'bg-[var(--accent)] text-white'
+                                  : value === 'Active Rule-Out'
+                                    ? 'bg-[var(--warn)] text-white'
+                                    : 'bg-[var(--text-primary)] text-white';
+
+                              return (
+                                <button
+                                  key={value}
+                                  type="button"
+                                  onClick={() =>
+                                    onSetDifferentialTag(
+                                      dx.id,
+                                      active ? 'unreviewed' : value,
+                                    )
+                                  }
+                                  className={`rounded-md py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
+                                    active
+                                      ? activeClass
+                                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
+                {shuffledDiagnoses.map((dx) => {
+                  const current =
+                    session.differentialTags[dx.id] ?? 'unreviewed';
+                  return (
+                    <div key={dx.id} className="p-3 space-y-2.5">
+                      <div>
+                        <div className="text-clinical-sm font-bold text-[var(--text-primary)]">
+                          {dx.name}
+                        </div>
+                        <div className="text-clinical-sm text-[var(--text-muted)]">
+                          {dx.dsmCode} · {dx.category}
+                        </div>
+                      </div>
+
+                      {/* Connected 3-Way Segmented Toggle */}
+                      <div
+                        role="group"
+                        aria-label={`Differential status for ${dx.name}`}
+                        className="grid grid-cols-3 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
+                      >
+                        {DIFF_STATUSES.map(({ value, label }) => {
+                          const active = current === value;
+                          const activeClass =
+                            value === 'Leading'
+                              ? 'bg-[var(--accent)] text-white'
+                              : value === 'Active Rule-Out'
+                                ? 'bg-[var(--warn)] text-white'
+                                : 'bg-[var(--text-primary)] text-white';
+
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() =>
+                                onSetDifferentialTag(
+                                  dx.id,
+                                  active ? 'unreviewed' : value,
+                                )
+                              }
+                              className={`rounded-md py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
+                                active
+                                  ? activeClass
+                                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="p-4 space-y-3">

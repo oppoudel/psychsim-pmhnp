@@ -990,4 +990,41 @@ export const case01Bipolar2: ClinicalCase = {
         'Spontaneous mood episodes without clear situational triggers favor primary mood disorder over adjustment reaction.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Shared decision-making on antidepressant safety and mood history',
+    patientPushback:
+      '"Wait, so you are telling me I cannot just start Zoloft today? My coworker took it for her slump and felt great in three weeks, and I really cannot keep missing my art classes."',
+    options: [
+      {
+        id: 'close-c01-therapeutic',
+        text: '"I hear how exhausting this month has been and how eager you are to feel better. Because of that five-day stretch of three-hour sleep and racing thoughts, Zoloft alone risks revving up your mood, so let us review safer options and baseline labs together."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay... I never connected that spring burst of energy to feeling like this now. Knowing you are protecting me from getting more agitated makes me willing to wait for the labs and try a safer option."',
+        feedback:
+          'Validates her distress, explains antidepressant-induced mood switching in plain language anchored to her prior hypomanic episode, and aligns on baseline labs and Bipolar II-safe pharmacotherapy.',
+      },
+      {
+        id: 'close-c01-jargon',
+        text: '"Pharmacologically, initiating unopposed serotonergic reuptake inhibition when an individual endorses prior subthreshold affective elevation carries high risk of iatrogenic affective switching and cycle acceleration, which precludes monotherapy pending baseline metabolic panels and mood stabilization."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"I did not follow half of those medical terms—so are you saying I am stuck feeling awful until lab results come back?"',
+        feedback:
+          'Dense psychiatric terminology confuses the patient and fails to connect her spring DIGFAST symptoms to safe Bipolar II prescribing.',
+      },
+      {
+        id: 'close-c01-acquiescent',
+        text: '"Since you are really struggling with your classes and already know Zoloft worked well for your coworker, we can go ahead and start fifty milligrams today and just check back in a month to see how you feel."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thank you, I am glad we are just keeping it simple with Zoloft." (Leaves Elena at risk for antidepressant-induced mood switching and unmonitored passive suicidal thoughts.)',
+        feedback:
+          'Prescribing SSRI monotherapy in Bipolar II depression to satisfy patient preference risks precipitating mania, mixed agitation, and worsening suicidal ideation.',
+      },
+    ],
+  },
 };

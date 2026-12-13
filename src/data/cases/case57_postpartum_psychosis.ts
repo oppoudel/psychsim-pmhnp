@@ -901,7 +901,7 @@ export const case57PostpartumPsychosis: ClinicalCase = {
     options: [
       {
         id: 'close-c57-therapeutic',
-        text: 'Validate her fierce maternal love while holding a firm safety boundary: explain gently that extreme sleep deprivation and postpartum psychosis are making the voice feel real, that Maya is safe with her mother and David, and that immediate inpatient stabilization plus medical labs is essential tonight so she cannot act on the command thoughts.',
+        text: '"I can feel how fiercely you love Maya and how exhausted you are after four nights with zero sleep. Severe sleep deprivation and a sudden chemical shift after childbirth are making those terrifying thoughts and voices feel completely real right now. Your mom and David are keeping Maya completely safe right beside you, and staying with us tonight for calming medication, sleep, and medical lab checks is essential so you cannot act on those frightening urges."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

@@ -864,4 +864,41 @@ export const case13Bipolar1Mania: ClinicalCase = {
         'Uses non-confrontational alliance building ("protecting your brain/sleep/career") to reduce elopement risk and facilitate voluntary stabilization if possible.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Acute stabilization alliance and protecting safety during sleep deprivation',
+    patientPushback:
+      '"I do not belong on a locked unit! I have billionaire investors waiting on my launch tonight, and if you keep me here you are sabotaging my entire career."',
+    options: [
+      {
+        id: 'close-c13-therapeutic',
+        text: '"I know your career matters to you, Devon, and I want to protect everything you have built. Running on one hour of sleep for eight days puts your health and safety at real risk, so let us focus on real rest and medical labs tonight."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"I really hate the idea of staying overnight, honestly, and I still know my ideas are huge, but Brianna looks exhausted too. If she stays to talk through labs and sleep first, I will stay."',
+        feedback:
+          'Avoids debating grandiose delusions while anchoring on shared goals (protecting his health and career, restoring sleep, medical safety) to support acute inpatient stabilization for severe Bipolar I mania.',
+      },
+      {
+        id: 'close-c13-dismissive',
+        text: '"You are having grandiose beliefs about billionaire investors, driving ninety-five miles an hour, and showing zero insight into how impaired you are. Whether you agree or not, we are putting you on an involuntary hold right now, so stop arguing."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Devon jumps up, paces toward the door, and yells, "You cannot lock me up just for being smarter than you—Brianna, get the car!"',
+        feedback:
+          'Confronting delusions directly and using authoritarian threats escalates agitation and elopement risk during acute mania.',
+      },
+      {
+        id: 'close-c13-acquiescent',
+        text: '"Since you are worried about missing your investor pitch and Brianna is here to keep an eye on you, you can go home tonight with an antidepressant for stress and follow up in clinic next month."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Finally someone who gets it! Let us get out of here, Brianna." (Leaves severe mania, 95 mph driving risk, and spending unaddressed while prescribing a contraindicated antidepressant.)',
+        feedback:
+          'Discharging a severely manic patient with poor insight and high accidental lethality risk—and prescribing antidepressant monotherapy—is dangerous and clinically contraindicated in Bipolar I mania.',
+      },
+    ],
+  },
 };

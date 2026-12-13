@@ -934,13 +934,13 @@ export const case51NmsEmergency: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Acute NMS emergency disclosure & surrogate family communication',
+    contextLabel: 'Acute medication emergency disclosure & surrogate family communication',
     patientPushback:
       'Sister: "Wait—if he is just having a reaction to the shot, cannot you just give him an antidote pill here on the psych unit so we do not have to rush him to the ICU?"',
     options: [
       {
         id: 'close-c51-therapeutic',
-        text: 'Acknowledge her fear warmly, explain clearly that Marcus has a serious medication reaction called Neuroleptic Malignant Syndrome affecting his fever, muscles, and kidneys, reassure her we are stopping all antipsychotics right now, and explain why ICU IV fluids, cooling, and dantrolene/bromocriptine keep him safe.',
+        text: '"I hear how frightening this is, and I want to be completely honest with you. Marcus is having a life-threatening reaction to the antipsychotic injection that is driving his high fever, rigid muscles, and kidney strain. We are stopping all antipsychotics right now, and transferring him to the ICU immediately is the only safe way to give him IV fluids, cooling, and targeted antidote therapy."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -950,7 +950,7 @@ export const case51NmsEmergency: ClinicalCase = {
       },
       {
         id: 'close-c51-jargon',
-        text: '"Per G21.0 diagnostic pathophysiology, D2 receptor blockade in the nigrostriatal and hypothalamic tracts causes rhabdomyolysis and myoglobinuria requiring dantrolene sodium infusion in critical care."',
+        text: '"Per acute toxicological pathophysiology, central D2 receptor blockade in the nigrostriatal and hypothalamic tracts causes severe hyperthermia, rhabdomyolysis, and myoglobinuria requiring dantrolene sodium infusion in critical care."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

@@ -1,0 +1,17 @@
+{
+  "name": "PsychSim: PMHNP OSCE Simulator",
+  "short_name": "PsychSim",
+  "description": "100% offline deterministic psychiatric diagnostic interview simulator for PMHNP OSCE practice.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f5c5c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

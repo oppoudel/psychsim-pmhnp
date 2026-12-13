@@ -921,4 +921,41 @@ export const case28PtsdDissociative: ClinicalCase = {
         'Confirms therapeutic alliance and guides phased trauma-treatment planning (Phase 1 stabilization before trauma processing).',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Phased trauma stabilization, grounding skills, and medication safety',
+    patientPushback:
+      '"When I space out and feel like I am watching myself from across the room, I worry I am losing touch with reality. Should I just take daily Xanax or a strong medicine for hearing things instead of digging into old trauma right away?"',
+    options: [
+      {
+        id: 'close-c28-therapeutic',
+        text: '"You are not losing touch with reality, Maya; your nervous system learned to freeze and detach to survive overwhelming threat. We will skip daily Xanax, start with sensory grounding and driving safety first, and build calm before any trauma processing."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing that I am not going crazy takes such a huge weight off me. Knowing we start with grounding skills first instead of forcing me to relive everything right away makes me feel safe coming back."',
+        feedback:
+          'Normalizes depersonalization/derealization with intact reality testing in PTSD with Dissociative Symptoms (F43.10) while avoiding contraindicated antipsychotics and daily benzodiazepines. Establishes Phase 1 stabilization (sensory grounding, driving safety, SSRI/prazosin consideration) before trauma-focused therapy.',
+      },
+      {
+        id: 'close-c28-jargon',
+        text: '"Your intact reality testing confirms stress-induced depersonalization and derealization rather than primary auditory hallucinations, meaning neuroleptic blockade is unwarranted and benzodiazepines impair fear extinction, so Phase 1 autonomic stabilization must precede evidence-based exposure or eye movement desensitization."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Wait, impaired fear extinction and neuroleptic blockade? I still feel scared that spacing out on the highway means something is permanently broken in my brain."',
+        feedback:
+          'Clinical jargon misses the emotional reassurance Maya needs to understand her freeze response and fails to collaborate clearly on grounding and driving safety.',
+      },
+      {
+        id: 'close-c28-acquiescent',
+        text: '"Feeling detached like that sounds exhausting, so if you want immediate relief tonight we can start scheduled Xanax three times daily and add a low-dose antipsychotic to quiet those out-of-body episodes before we ever touch therapy."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, if pills can numb it faster, let us try that." (Exposes patient to benzodiazepine worsening of dissociation/dependence and unwarranted antipsychotic side effects.)',
+        feedback:
+          'Prescribing scheduled daily Xanax and antipsychotics is contraindicated in PTSD with Dissociative Symptoms (F43.10): benzodiazepines worsen dissociation and block trauma recovery, while antipsychotics expose her to metabolic/EPS harm without psychosis.',
+      },
+    ],
+  },
 };

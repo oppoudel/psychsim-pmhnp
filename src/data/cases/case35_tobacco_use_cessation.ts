@@ -834,7 +834,7 @@ export const case35TobaccoUseCessation: ClinicalCase = {
     options: [
       {
         id: 'close35-therapeutic',
-        text: 'Validate his dream and weight worries, explain plainly why Wellbutrin is unsafe given his age-21 seizure and why patches still fail a pre-op urine cotinine check, and lay out practical Varenicline tips (take with food/water, earlier evening dose for dreams) plus 1-800-QUIT-NOW coaching.',
+        text: '"I hear your concerns about vivid dreams and weight gain, and it is smart to bring them up now. Because of your past seizure, Wellbutrin is unsafe, and nicotine patches would still show up on your pre-op urine test—so if we use varenicline, taking it with food and taking the second pill earlier in the evening helps prevent dreams while quitline coaching supports your weight and quit date."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

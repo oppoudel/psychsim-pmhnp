@@ -935,4 +935,41 @@ export const case30Bipolar1PsychoticHighRisk: ClinicalCase = {
         'Removes practical barriers to immediate voluntary inpatient admission.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Acute suicide safety disposition and side-effect-sensitive stabilization',
+    patientPushback:
+      '"I do not want to be locked on an inpatient ward, and the last pills made my hands shake and made me gain eighteen pounds. If I promise my sister I will stay off the garage roof tonight, why cannot I just take a regular pill at home?"',
+    options: [
+      {
+        id: 'close-c30-therapeutic',
+        text: '"I hear how miserable the shaking and weight gain felt, Marcus, and I will not ignore those side effects. With voices telling you to jump off the garage tonight, inpatient care keeps you alive while we safely choose a gentler stabilizing plan together."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay... I really do not trust myself alone with those voices tonight, and my sister is exhausted trying to watch me. Knowing you will actually listen about the shaking and weight gain makes checking in feel bearable."',
+        feedback:
+          'Validates prior medication intolerability (tremor/weight gain that drove lithium cessation) while maintaining a firm, compassionate safety boundary for Bipolar I Disorder, Current Episode Depressed, Severe, with Psychotic Features (F31.5). Secures inpatient 1:1 stabilization instead of unsafe verbal no-harm contracting.',
+      },
+      {
+        id: 'close-c30-dismissive',
+        text: '"You already walked onto the fifth-floor ledge this morning with active command voices, so a verbal promise means nothing clinically. Whether you like the side effects or not, hospital rules require you to be admitted immediately without debating medication preferences tonight."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          '"Forget it then—Sarah, let us walk out before they lock me up!" (Escalates elopement risk and breaks down voluntary cooperation.)',
+        feedback:
+          'Dismissive, punitive framing of side-effect distress and safety risk damages therapeutic trust and increases acute elopement or involuntary escalation during a high-risk crisis.',
+      },
+      {
+        id: 'close-c30-acquiescent',
+        text: '"Since your sister is willing to watch you closely and you promise to stay off the roof tonight, we can skip inpatient admission, start a gentler antidepressant pill without those harsh side effects, and see you back in clinic next week."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, thank you for trusting me." (Leaves high-risk patient with command hallucinations, garage access, and SSRI monotherapy risk.)',
+        feedback:
+          'Relying on a verbal no-harm contract and discharging with antidepressant monotherapy in Bipolar I Psychotic Depression (F31.5) with active command hallucinations and rehearsed lethal plan is dangerously contraindicated.',
+      },
+    ],
+  },
 };

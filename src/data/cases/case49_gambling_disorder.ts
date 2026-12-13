@@ -918,8 +918,8 @@ export const case49GamblingDisorder: ClinicalCase = {
       '"If I tell Kayla tonight without a plan, she will walk out with the kids—and I still have to be at a job site at 7 a.m. Can you just give me Ambien to sleep this week while I figure out how to pay back some of the debt first?"',
     options: [
       {
-        id: 'close-therapeutic',
-        text: 'Validate his terror of losing his family while explaining firmly why sleeping pills alone will not fix gambling insomnia or keep him safe; build a Stanley-Brown Safety Plan together today, set up immediate sportsbook self-exclusion and bank blocks, and schedule a supported session within the week to plan honest disclosure with Kayla alongside CBT/GA and optional Naltrexone.',
+        id: 'close-c49-therapeutic',
+        text: '"I hear how terrified you are of losing Kayla and your kids, and carrying this alone has been crushing. Sleeping pills alone will not fix late-night urge insomnia or keep you safe, so let us build a concrete safety plan together today, put app and bank blocks in place, and schedule a supported session this week to plan an honest conversation with Kayla alongside therapy and medication options."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -928,7 +928,7 @@ export const case49GamblingDisorder: ClinicalCase = {
           'Balances empathy with firm clinical boundaries—refusing unsafe sedative-only collusion while delivering immediate safety, behavioral blocks, and structured disclosure support.',
       },
       {
-        id: 'close-dismissive',
+        id: 'close-c49-dismissive',
         text: '"You are an adult who lied about $42,000, so you need to go home tonight and confess every dollar to your wife immediately before we can do anything else."',
         style: 'dismissive',
         isRecommended: false,
@@ -938,7 +938,7 @@ export const case49GamblingDisorder: ClinicalCase = {
           'Shaming, directive ultimatums without safety planning or disclosure scaffolding dramatically elevate acute shame and suicide risk.',
       },
       {
-        id: 'close-acquiescent',
+        id: 'close-c49-acquiescent',
         text: '"That is understandable—let us start Zolpidem 10 mg tonight so you can rest for work, and we can revisit the betting apps and your wife at next month\'s follow-up."',
         style: 'acquiescent',
         isRecommended: false,

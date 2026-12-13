@@ -10,10 +10,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  parseAssignmentPack,
+  serializeAssignmentPack,
+} from '../engine/assignmentPack';
+import {
   createCaseTemplate,
   validateClinicalCase,
 } from '../engine/caseValidator';
-import { CaseSummary, ClinicalCase } from '../types/clinical';
+import { CaseSummary, ClinicalCase, InterviewMode } from '../types/clinical';
 import { CaseBuilderTab } from './CaseBuilderTab';
 
 interface CaseInspectorModalProps {
@@ -25,6 +29,7 @@ interface CaseInspectorModalProps {
   onLoadBuiltInCase: (id: string) => Promise<ClinicalCase | undefined>;
   onImportCase: (c: ClinicalCase) => void;
   onDeleteCustomCase: (id: string) => void;
+  onLaunchPackCircuit?: (caseIds: string[], mode: InterviewMode) => void;
 }
 
 export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
@@ -36,6 +41,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
   onLoadBuiltInCase,
   onImportCase,
   onDeleteCustomCase,
+  onLaunchPackCircuit,
 }) => {
   const [tab, setTab] = useState<'inspect' | 'import' | 'builder'>('inspect');
   const [selectedId, setSelectedId] = useState<string>('template');
@@ -93,13 +99,31 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
     if (!importText.trim()) return null;
     try {
       const obj = JSON.parse(importText);
+      if (obj && typeof obj === 'object' && Array.isArray(obj.cases)) {
+        const packCheck = parseAssignmentPack(importText);
+        return {
+          isPack: true as const,
+          parseError: null,
+          obj: packCheck.payload ?? null,
+          validation: null,
+          packCheck,
+        };
+      }
       const validation = validateClinicalCase(obj);
-      return { parseError: null, obj, validation };
+      return {
+        isPack: false as const,
+        parseError: null,
+        obj,
+        validation,
+        packCheck: null,
+      };
     } catch (err) {
       return {
+        isPack: false as const,
         parseError: err instanceof Error ? err.message : 'Invalid JSON syntax',
         obj: null,
         validation: null,
+        packCheck: null,
       };
     }
   }, [importText]);
@@ -143,7 +167,23 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
     reader.readAsText(file);
   };
 
-  const handleImportSubmit = () => {
+  const handleImportSubmit = (launchCircuit = false) => {
+    if (parsedImport?.isPack && parsedImport.packCheck?.valid && parsedImport.packCheck.payload) {
+      const pack = parsedImport.packCheck.payload;
+      pack.cases.forEach((c) => onImportCase(c));
+      setImportSuccess(
+        `Imported assignment pack "${pack.packTitle}" (${pack.cases.length} case(s)).`,
+      );
+      setImportText('');
+      if (launchCircuit && onLaunchPackCircuit) {
+        onClose();
+        onLaunchPackCircuit(
+          pack.cases.map((c) => c.id),
+          pack.mode,
+        );
+      }
+      return;
+    }
     if (!parsedImport?.obj || !parsedImport.validation?.valid) return;
     const imported = parsedImport.obj as ClinicalCase;
     onImportCase(imported);
@@ -151,6 +191,22 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
       `Imported "${imported.title}" (${imported.questions.length} questions) into local storage.`,
     );
     setImportText('');
+  };
+
+  const handleExportCustomPack = () => {
+    if (customCases.length === 0) return;
+    const json = serializeAssignmentPack(
+      'Custom PsychSim OSCE Pack',
+      customCases.slice(0, 5),
+      'osce',
+    );
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'custom-cases.psychsim-pack.json';
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -349,6 +405,49 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                         {parsedImport.parseError}
                       </div>
                     </div>
+                  ) : parsedImport.isPack && parsedImport.packCheck ? (
+                    <div className="space-y-2 text-clinical-sm">
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`font-bold ${
+                            parsedImport.packCheck.valid
+                              ? 'text-[var(--ok)]'
+                              : 'text-[var(--danger)]'
+                          }`}
+                        >
+                          {parsedImport.packCheck.valid
+                            ? `Valid assignment pack (${parsedImport.packCheck.payload?.cases.length} cases)`
+                            : 'Assignment pack errors'}
+                        </span>
+                      </div>
+                      {parsedImport.packCheck.errors.length > 0 && (
+                        <ul className="list-disc pl-5 text-[var(--danger)] space-y-1">
+                          {parsedImport.packCheck.errors.map((err, i) => (
+                            <li key={i}>{err}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {parsedImport.packCheck.valid && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleImportSubmit(false)}
+                            className="rounded-lg bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
+                          >
+                            Import assignment pack
+                          </button>
+                          {onLaunchPackCircuit && (
+                            <button
+                              type="button"
+                              onClick={() => handleImportSubmit(true)}
+                              className="rounded-lg bg-[var(--exam)] px-4 py-2 font-semibold text-white hover:bg-[var(--exam-hover)]"
+                            >
+                              Import & launch OSCE circuit
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   ) : parsedImport.validation ? (
                     <>
                       <div className="flex items-center justify-between">
@@ -394,7 +493,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                         <div className="pt-2">
                           <button
                             type="button"
-                            onClick={handleImportSubmit}
+                            onClick={() => handleImportSubmit(false)}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)]"
                           >
                             Save case to library
@@ -408,9 +507,19 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
 
               {customCases.length > 0 && (
                 <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
-                  <h3 className="text-clinical-sm font-bold text-[var(--text-secondary)]">
-                    Saved custom cases
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-clinical-sm font-bold text-[var(--text-secondary)]">
+                      Saved custom cases
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleExportCustomPack}
+                      className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export custom pack (.psychsim-pack.json)
+                    </button>
+                  </div>
                   <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                     {customCases.map((c) => (
                       <div

@@ -245,7 +245,7 @@ export const case40IllnessAnxietyDisorder: ClinicalCase = {
     options: [
       {
         id: 'close-c40-therapeutic',
-        text: 'Validate how genuinely terrifying her fear feels, clarify firmly that her distress is real—not "made up"—explain in plain words how two dermatology exams and a benign biopsy already gave the clearest medical answer while extra scans keep the alarm bell ringing, and partner on CBT plus scheduled PCP check-ins.',
+        text: '"Your fear feels genuinely terrifying, and I want you to know your distress is very real—not made up. Two dermatology exams and a benign biopsy have already given us the clearest medical answer, while extra scans only keep your alarm system ringing—so let\'s pair scheduled primary care check-ins with therapy aimed at breaking this checking cycle."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -255,7 +255,7 @@ export const case40IllnessAnxietyDisorder: ClinicalCase = {
       },
       {
         id: 'close-c40-jargon',
-        text: '"Because your SSS-8 is 2/32 and pathology was benign, you meet F45.21 Illness Anxiety Disorder criteria rather than F45.1, so diagnostic imaging is medically futile and reinforces operant reassurance-seeking."',
+        text: '"Because your SSS-8 is 2/32 and pathology was benign, you present with cognitive health preoccupation without significant somatic burden rather than F45.1, so diagnostic imaging is medically futile and reinforces operant reassurance-seeking."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

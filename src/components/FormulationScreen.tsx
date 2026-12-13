@@ -6,6 +6,7 @@ import {
   FileText,
   Send,
 } from 'lucide-react';
+import { UNIVERSAL_DSM_CATALOG } from '../data/cases/dsmCatalog';
 import { deterministicShuffle } from '../engine/deterministicOrder';
 import { isTimeExpired } from '../engine/simulationEngine';
 import {
@@ -38,18 +39,42 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
   onReturnToInterview,
   onSubmitFormulation,
 }) => {
-  const leadingFromScratchpad = useMemo(() => {
-    const entry = Object.entries(session.differentialTags).find(
-      ([, tag]) => tag === 'Leading',
-    );
-    return entry?.[0] ?? '';
-  }, [session.differentialTags]);
+  const resolveTaggedCandidateIds = useMemo(() => {
+    const byId = new Set<string>();
+    const mapToCaseDx = (key: string): string | undefined => {
+      if (clinicalCase.possibleDiagnoses.some((d) => d.id === key)) return key;
+      const cat = UNIVERSAL_DSM_CATALOG.find((c) => c.id === key);
+      if (!cat) return undefined;
+      return (
+        clinicalCase.possibleDiagnoses.find(
+          (d) =>
+            d.name.trim().toLowerCase() === cat.name.trim().toLowerCase() &&
+            d.dsmCode.trim() === cat.dsmCode.trim(),
+        )?.id ??
+        clinicalCase.possibleDiagnoses.find(
+          (d) => d.dsmCode.trim() === cat.dsmCode.trim(),
+        )?.id
+      );
+    };
 
-  const ruleOutsFromScratchpad = useMemo(() => {
-    return Object.entries(session.differentialTags)
-      .filter(([, tag]) => tag === 'Active Rule-Out' || tag === 'Ruled Out')
-      .map(([id]) => id);
-  }, [session.differentialTags]);
+    let leading = '';
+    const ruleOuts: string[] = [];
+    for (const [key, tag] of Object.entries(session.differentialTags)) {
+      const mapped = mapToCaseDx(key);
+      if (!mapped || byId.has(mapped)) continue;
+      if (tag === 'Leading' && !leading) {
+        leading = mapped;
+        byId.add(mapped);
+      } else if (tag === 'Active Rule-Out' || tag === 'Ruled Out') {
+        ruleOuts.push(mapped);
+        byId.add(mapped);
+      }
+    }
+    return { leading, ruleOuts };
+  }, [clinicalCase.possibleDiagnoses, session.differentialTags]);
+
+  const leadingFromScratchpad = resolveTaggedCandidateIds.leading;
+  const ruleOutsFromScratchpad = resolveTaggedCandidateIds.ruleOuts;
 
   const [primaryDiagnosisId, setPrimaryDiagnosisId] = useState<string>(
     leadingFromScratchpad,
@@ -138,7 +163,7 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
             ({session.discoveredClues.length})
           </button>
 
-          {!timeExpired && (
+          {session.mode === 'coach' && !timeExpired ? (
             <button
               type="button"
               onClick={onReturnToInterview}
@@ -147,7 +172,11 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
               <ArrowLeft className="h-4 w-4" />
               Back to interview
             </button>
-          )}
+          ) : session.mode === 'osce' ? (
+            <span className="rounded-lg border border-[var(--exam-border)] bg-[var(--exam-soft)] px-2.5 py-1 text-clinical-sm font-semibold text-[var(--exam)]">
+              Encounter room exited (OSCE lock)
+            </span>
+          ) : null}
         </div>
       </div>
 

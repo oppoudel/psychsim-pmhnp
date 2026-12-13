@@ -971,4 +971,41 @@ export const case23AlzheimersNcd: ClinicalCase = {
         'Early advance directive and financial POA planning is a vital PMHNP geriatric care standard before decisional capacity declines further.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Navigating memory workup, driving safety, and family partnership',
+    patientPushback:
+      '"I balanced ledgers as a CPA for forty years and I have never caused a wreck in my life! Why are you and my daughter talking about taking my car keys and ordering brain scans over normal retirement forgetfulness?"',
+    options: [
+      {
+        id: 'close-c23-therapeutic',
+        text: '"I respect how much your independence matters, Arthur. Getting lost near home and missing bills goes beyond normal aging, so pausing driving for now while we check reversible vitamin and thyroid labs plus a brain scan protects your safety."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Well... I hated getting turned around by the grocery store last week, even if I did not want to admit it. If we are checking for simple things like vitamins too, I can let Claire drive for now."',
+        feedback:
+          'Preserves Arthur\'s dignity and autonomy while firmly addressing immediate driving/IADL hazards. Supports the diagnostic workup for Major Neurocognitive Disorder Due to Alzheimer\'s Disease (F02.81): reversible labs (B12, folate, TSH, RPR), brain MRI, driving safety pause, and caregiver collaboration.',
+      },
+      {
+        id: 'close-c23-dismissive',
+        text: '"Your cognitive scores prove you are no longer safe behind the wheel, and arguing about it will not change our clinical duty. Your daughter needs to take your keys tonight, and you need to accept that your driving days are finished."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          '"You do not know me at all—Claire, get my coat, we are leaving right now!" (Triggers defensive refusal and family conflict at home.)',
+        feedback:
+          'Confrontational, authoritarian communication worsens defensiveness in patients with anosognosia and ruptures the caregiver-patient alliance needed for safe IADL transitions.',
+      },
+      {
+        id: 'close-c23-acquiescent',
+        text: '"Since you feel confident on familiar roads, we can hold off on the brain scan and driving restrictions for another six months, and I can prescribe a mild calming pill at night so you feel less frustrated about your misplaced wallet."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Finally, someone with common sense." (Leaves high-risk driving, stove hazards, and reversible workup unaddressed while adding dangerous sedative risk.)',
+        feedback:
+          'Deferring driving safety and reversible workup ignores progressive IADL impairment in Alzheimer\'s Major Neurocognitive Disorder (F02.81), and adding Beers Criteria sedatives/benzodiazepines increases fall and delirium risk.',
+      },
+    ],
+  },
 };

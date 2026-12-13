@@ -33,8 +33,8 @@
   --scroll-thumb: #c2cdd6;
   --scroll-thumb-hover: #8ea0ad;
 
-  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: ui-sans-serif, 'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-body: ui-sans-serif, 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
   --fs-heading: 1.0625rem;
   --lh-heading: 1.35;

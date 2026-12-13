@@ -841,7 +841,7 @@ export const case33SpecificPhobiaMedical: ClinicalCase = {
     options: [
       {
         id: 'close33-therapeutic',
-        text: 'Validate why slow breathing backfired (it drops blood pressure!), explain plainly why sedatives are avoided in pregnancy and do not prevent vasovagal fainting, and coach her on Applied Tension muscle squeezing plus reclined OB lab accommodations.',
+        text: '"It makes total sense why slow breathing backfired—deep relaxation actually drops your blood pressure faster during a blood draw. Sedatives are unsafe in pregnancy and do not stop fainting, so instead I can teach you a simple muscle-squeezing technique to keep blood flowing to your brain alongside lying flat for your prenatal labs."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -851,7 +851,7 @@ export const case33SpecificPhobiaMedical: ClinicalCase = {
       },
       {
         id: 'close33-jargon',
-        text: '"Per perinatal psychopharmacology guidelines, benzodiazepines are relatively contraindicated due to teratogenicity/neonatal considerations, and BII phobia requires Ost\'s Applied Tension to counteract parasympathetic rebound."',
+        text: '"Per perinatal psychopharmacology guidelines, benzodiazepines are relatively contraindicated due to teratogenicity and neonatal considerations, and vasovagal needle reactions require Ost\'s Applied Tension to counteract parasympathetic rebound."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

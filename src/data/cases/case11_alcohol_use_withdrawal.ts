@@ -882,4 +882,41 @@ export const case11AlcoholUseWithdrawal: ClinicalCase = {
         'Engages shared decision-making to transition the patient from seeking unsafe outpatient benzodiazepines to accepting supervised medical detox.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Shared decision-making on supervised detox and outpatient medication safety',
+    patientPushback:
+      '"Wait, so you will not just give me a nerve pill to take at home? I cannot miss a week of warehouse shifts if I can just taper myself off over the weekend."',
+    options: [
+      {
+        id: 'close-c11-therapeutic',
+        text: '"I hear how worried you are about missing shifts, Ray, and wanting quick relief makes complete sense. With your high pulse, blood pressure, and morning shakes, stopping abruptly or mixing a take-home nerve pill with vodka risks dangerous seizures, so let us arrange safe medical monitoring first."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"I did not realize stopping on my own or taking a pill with vodka could trigger a seizure. I do not want to end up in the ER—if you can help me set up safe monitoring, I will call Diane."',
+        feedback:
+          'Validates his occupational worry while clearly explaining why autonomic instability (HR 102, BP 148/92, morning tremor) and active vodka intake preclude outpatient benzodiazepines and require supervised medical detoxification with thiamine before glucose.',
+      },
+      {
+        id: 'close-c11-jargon',
+        text: '"Because severe physiological dependence creates unopposed NMDA-mediated glutamatergic excitotoxicity and GABA-A receptor downregulation, prescribing unsupervised outpatient benzodiazepines is strictly contraindicated by clinical guidelines given your elevated autonomic instability and CIWA-Ar score."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Whoa, you lost me with all that medical talk. Feels like you are just reading a textbook at me instead of helping me figure out what to do about work."',
+        feedback:
+          'Dense neurochemical jargon alienates the patient during an acute medical decision and fails to build collaborative buy-in for supervised detoxification.',
+      },
+      {
+        id: 'close-c11-acquiescent',
+        text: '"I understand you cannot afford to lose your warehouse shift right now, Ray. If you promise not to drink vodka while taking them, I can prescribe a small supply of fast-acting nerve pills so you can taper at home and check back next week."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Alright, thank you—I will try to cut back on the vodka and just take the pills before work." (Leaves high-risk withdrawal and lethal CNS depression unaddressed.)',
+        feedback:
+          'Prescribing unsupervised outpatient benzodiazepines to an active heavy drinker (6-8 vodka drinks daily with morning eye-openers and driving risk) is clinically contraindicated and risks fatal overdose or withdrawal seizures.',
+      },
+    ],
+  },
 };

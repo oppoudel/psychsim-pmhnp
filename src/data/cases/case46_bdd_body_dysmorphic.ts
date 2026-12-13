@@ -939,8 +939,8 @@ export const case46BddBodyDysmorphic: ClinicalCase = {
       '"I appreciate you listening, but therapy cannot reshape bone or cartilage. Why will you not just write a note clearing me for one final rhinoplasty?"',
     options: [
       {
-        id: 'close-therapeutic',
-        text: 'Validate how exhausting and real his distress feels, gently note that two prior surgeries brought less than a week of relief before the mirror cycle returned, and partner on a 12-week trial of high-dose SSRI plus specialized CBT-BDD to give him back his mornings and job.',
+        id: 'close-c46-therapeutic',
+        text: '"I hear how exhausting and real this distress feels every morning, and I am not dismissing your pain. Looking at your own experience, two prior surgeries brought less than a week of relief before the mirror cycle returned, so instead of risking a third surgery, let us partner on a 12-week high-dose SSRI trial and specialized exposure therapy to give you your life and job back."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -949,8 +949,8 @@ export const case46BddBodyDysmorphic: ClinicalCase = {
           'Empathic, non-argumentative framing uses his own lived post-op history to pivot from contraindicated surgery to evidence-based BDD care.',
       },
       {
-        id: 'close-jargon',
-        text: '"Because DSM-5-TR Body Dysmorphic Disorder with poor insight represents an orbitofrontal-striatal perceptual circuit error where cosmetic intervention is strictly contraindicated per guidelines."',
+        id: 'close-c46-jargon',
+        text: '"Cosmetic revision is strictly contraindicated because frontostriatal-orbitofrontal perceptual circuit dysregulation cannot be corrected by somatic rhinoplasty remodeling, and serotonergic pharmacotherapy plus exposure protocols are guideline-mandated."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -959,7 +959,7 @@ export const case46BddBodyDysmorphic: ClinicalCase = {
           'Heavy neurobiological jargon feels invalidating and fails to address his lived fear and treatment motivation.',
       },
       {
-        id: 'close-acquiescent',
+        id: 'close-c46-acquiescent',
         text: '"If you promise this third revision will truly be your final one and make you happy, I can send a conditional surgical clearance letter next week."',
         style: 'acquiescent',
         isRecommended: false,

@@ -900,13 +900,13 @@ export const case52LithiumToxicity: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Urgent Lithium Toxicity disclosure & ED transfer alignment',
+    contextLabel: 'Urgent medication safety disclosure & ED transfer alignment',
     patientPushback:
       '"Wait—you want me to go straight to the emergency room and skip my lithium tonight? If I miss my lithium, won\'t my bipolar come roaring back? Cannot I just stop the ibuprofen and drink Pedialyte at home?"',
     options: [
       {
         id: 'close-c52-therapeutic',
-        text: 'Validate how hard he has worked to protect his stability, explain in plain language that dehydration plus ibuprofen and lisinopril caused lithium to build up to toxic levels affecting his balance and kidneys, reassure him that holding lithium tonight with ED IV fluids protects his brain without risking instant mania, and outline safe re-initiation once levels normalize.',
+        text: '"I respect how hard you have worked to stay stable for six years. Right now, four days of vomiting combined with ibuprofen and lisinopril caused your lithium level to build up dangerously high, which is why your speech is slurred, your balance is off, and your kidneys are strained. Holding tonight\'s dose while getting IV fluids in the ER protects your brain safely, and we will restart carefully once your levels normalize."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -916,7 +916,7 @@ export const case52LithiumToxicity: ClinicalCase = {
       },
       {
         id: 'close-c52-jargon',
-        text: '"NSAID-mediated prostaglandin inhibition reduces afferent arteriolar perfusion while ACE inhibition lowers efferent tone, causing proximal tubular lithium reabsorption and cerebellar encephalopathy above 1.5 mEq/L."',
+        text: '"NSAID-mediated prostaglandin inhibition reduces afferent arteriolar perfusion while ACE inhibition lowers efferent tone, causing proximal tubular reabsorption and cerebellar encephalopathy above 1.5 mEq/L."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

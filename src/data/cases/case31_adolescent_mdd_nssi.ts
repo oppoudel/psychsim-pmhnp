@@ -955,7 +955,7 @@ export const case31AdolescentMddNssi: ClinicalCase = {
     options: [
       {
         id: 'close31-therapeutic',
-        text: 'Validate her fear warmly, outline exactly what you will share with Mom together (safety plan and securing sharps/meds, not every private feeling), explain in plain language how Fluoxetine works alongside CBT, and transparently review the FDA warning and weekly check-ins.',
+        text: '"I hear how scary it feels to bring your mom in and think about medication when you have seen alarming videos online. You and I can walk through the safety plan together—focusing on keeping sharps and medications locked up rather than sharing every private detail—and talk plainly about how fluoxetine paired with therapy works alongside weekly check-ins and careful safety monitoring."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:

@@ -908,13 +908,13 @@ export const case59FunctionalNeurologicalDisorder: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Delivering a validating FND diagnosis and multidisciplinary rehab plan',
+    contextLabel: 'Delivering a validating neurological-rehab explanation and treatment plan',
     patientPushback:
-      '"Hold on—when you say Functional Neurological Disorder, are you saying my leg weakness is psychological and I just have to snap out of it? Because the leg really will not lift when I tell it to."',
+      '"Hold on—when you say my brain and spine MRIs are normal after the crash, are you saying my leg weakness is all in my head and I just have to snap out of it? Because the leg really will not lift when I tell it to."',
     options: [
       {
         id: 'close-c59-therapeutic',
-        text: 'Validate unequivocally that his weakness is 100% real and involuntary—never faked—and use the "hardware vs. software" analogy: his normal MRI shows the nerves and spinal cord hardware are intact, while the positive Hoover\'s sign proves the leg still has full strength when automatic pathways fire, meaning specialized neuro-PT and trauma CBT can reboot the brain-leg connection.',
+        text: '"Your leg weakness is 100% real and involuntary—it is definitely not in your head or something you can just snap out of. Think of it like hardware versus software: your normal MRI proves the spine and nerve hardware are completely intact, while the Hoover\'s exam check proves the muscle still has full strength when automatic pathways fire, meaning specialized neuro-PT and trauma therapy can help reboot that brain-to-leg signal."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -924,7 +924,7 @@ export const case59FunctionalNeurologicalDisorder: ClinicalCase = {
       },
       {
         id: 'close-c59-jargon',
-        text: '"DSM-5-TR Conversion Disorder represents unconscious somatoform dissociation of corticospinal volition following acute stressor exposure, so psychodynamic insight will gradually resolve your paraparesis."',
+        text: '"Unconscious somatoform dissociation of corticospinal volition following acute stressor exposure disrupts motor gating without structural lesion, so psychodynamic insight will gradually resolve your monoparesis."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -934,7 +934,7 @@ export const case59FunctionalNeurologicalDisorder: ClinicalCase = {
       },
       {
         id: 'close-c59-acquiescent',
-        text: '"If you do not feel comfortable with an FND explanation, I can order another spine MRI and refer you for a second neurology opinion before we try any rehab or therapy."',
+        text: '"If you do not feel comfortable starting physical rehab without more testing, I can order another spine MRI and refer you for a second neurology opinion before we try any therapy."',
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:

@@ -959,4 +959,41 @@ export const case14PeripartumDepressionOcd: ClinicalCase = {
         'Minimizing 6-week peripartum depression with passive SI as "baby blues" invalidates severe distress and delays evidence-based care.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Addressing maternal fear of judgment, lactation safety, and intrusive thoughts',
+    patientPushback:
+      '"If I tell you how often those scary images pop into my head, are you going to report me and take my baby away? And I really do not want a medication that forces me to stop nursing."',
+    options: [
+      {
+        id: 'close-c14-therapeutic',
+        text: '"Thank you for sharing how terrifying those thoughts feel, Maya. Unwanted, distressing images that horrify you are not a desire to harm your baby, so no removal report is needed, and we can start a lactation-compatible option, targeted therapy, and partner sleep support."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Wait, really? Hearing that those thoughts do not mean I am a danger to my baby makes me want to cry with relief. I am willing to try a nursing-safe medication and bring my husband in."',
+        feedback:
+          'Clearly distinguishes ego-dystonic perinatal OCD intrusive thoughts (zero intent, intact reality testing) from postpartum psychosis, prevents unwarranted CPS escalation, and aligns lactation-compatible SSRI (e.g., sertraline) + CBT/ERP + protected overnight sleep.',
+      },
+      {
+        id: 'close-c14-jargon',
+        text: '"Because your intrusive cognitive phenomena remain strictly ego-dystonic with intact reality testing and negative command perceptual disturbance, clinical guidelines favor serotonergic pharmacotherapy combined with exposure and response prevention rather than protective services involvement or abrupt lactation cessation."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Wait—so what does ego-dystonic mean? Are you sure I am not going to lose control? I still feel terrified and confused."',
+        feedback:
+          'Diagnostic and neuropsychiatric terminology fails to reassure an anxious postpartum mother or clarify why her infant is safe.',
+      },
+      {
+        id: 'close-c14-dismissive',
+        text: '"Every new mother feels overwhelmed and cries during the first couple months after delivery, so you really just need to push through it for a few more weeks and stop breastfeeding immediately if you want any medication for your nerves."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Maya looks down, pulls her cardigan tighter, and whispers, "Okay... I should not have said anything. I will just try harder at home."',
+        feedback:
+          'Dismissing 6-week peripartum MDD with obsessional features and passive SI as "baby blues" and mandating unnecessary weaning worsens maternal guilt and blocks safe treatment.',
+      },
+    ],
+  },
 };

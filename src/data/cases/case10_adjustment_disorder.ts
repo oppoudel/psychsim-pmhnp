@@ -826,4 +826,41 @@ export const case10AdjustmentDisorder: ClinicalCase = {
         'Confirms patient readiness for brief CBT/supportive therapy and watchful waiting rather than unnecessary pharmacotherapy.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Normalizing transitional distress and avoiding over-medicalization',
+    patientPushback:
+      '"Wait—so you are not prescribing an antidepressant or sleeping pill today? Part of me wonders if I should just take something strong now so I do not fall apart completely on those quiet weekends."',
+    options: [
+      {
+        id: 'close-c10-therapeutic',
+        text: '"Those quiet weekends after a divorce feel heavy, and wanting a safety net makes sense. Because you still enjoy teaching and your kids, brief transition counseling, structured sleep habits, and a four-week check-in support recovery without unnecessary medication side effects."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"That actually reassures me—knowing that still enjoying my kids and teaching is a good sign, and that we will check back in four weeks, makes brief counseling feel right."',
+        feedback:
+          'Validates his grief over the divorce transition, explains clearly why preserved joy and subthreshold symptoms support brief CBT/supportive therapy and watchful waiting in Adjustment Disorder, and schedules proactive 4-week follow-up.',
+      },
+      {
+        id: 'close-c10-jargon',
+        text: '"Your subthreshold symptom count falls under five neurovegetative criteria with stressor-bound onset under three months, meaning serotonergic pharmacotherapy lacks clinical indication and carries unnecessary adverse-effect burden compared to time-limited cognitive-behavioral adaptation support."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"I am a history teacher, not a doctor—hearing I am subthreshold makes it sound like my stress is not serious enough for real help."',
+        feedback:
+          'Clinical jargon like "subthreshold symptom count" makes the patient feel minimized rather than supported during a major life transition.',
+      },
+      {
+        id: 'close-c10-acquiescent',
+        text: '"Since those empty weekends are weighing on you so much right now, we can go ahead and start daily paroxetine plus nightly lorazepam today so you do not have to tough out the next month."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, I appreciate having prescriptions ready if it makes the weekends easier." (Over-medicalizes subthreshold post-divorce adjustment with unnecessary SSRI and benzodiazepine dependence risks.)',
+        feedback:
+          'Initiating Paroxetine and Lorazepam for uncomplicated subthreshold Adjustment Disorder over-medicalizes normal adaptation and exposes the patient to side effects and sedative dependence.',
+      },
+    ],
+  },
 };

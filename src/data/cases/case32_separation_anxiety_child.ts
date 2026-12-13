@@ -902,7 +902,7 @@ export const case32SeparationAnxietyChild: ClinicalCase = {
     options: [
       {
         id: 'close32-therapeutic',
-        text: 'Empathize warmly with Mom\'s protective instinct, explain in plain language that Leo\'s stomach is healthy and staying home accidentally teaches his anxiety alarm that school is unsafe, and propose a step-by-step CBT + school-nurse re-entry plan starting tomorrow.',
+        text: '"I completely understand how hard it is to see Leo hurting every morning and wanting to protect him at home. His medical tests show his stomach is healthy, and keeping him out of class accidentally teaches his alarm system that school is unsafe—so let\'s build a gentle, step-by-step morning re-entry plan with therapy and the school nurse starting tomorrow."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -912,7 +912,7 @@ export const case32SeparationAnxietyChild: ClinicalCase = {
       },
       {
         id: 'close32-jargon',
-        text: '"Per pediatric behavioral guidelines, homeschooling causes negative reinforcement of avoidant operant conditioning and worsens DSM-5-TR Separation Anxiety prognosis, so it is clinically contraindicated."',
+        text: '"Per pediatric behavioral guidelines, homeschooling causes negative reinforcement of avoidant operant conditioning and worsens long-term separation-distress prognosis, so prolonged school removal is clinically contraindicated."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -926,7 +926,7 @@ export const case32SeparationAnxietyChild: ClinicalCase = {
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:
-          '"Thank goodness, let\'s do that!" (Reinforces school avoidance and worsens chronic separation anxiety.)',
+          '"Thank goodness, let\'s do that!" (Reinforces school avoidance and worsens chronic morning distress.)',
         feedback:
           'Acquiescing to prolonged school removal entrenches avoidance and markedly worsens long-term functional prognosis.',
       },

@@ -878,7 +878,7 @@ export const case58ClozapineAgranulocytosis: ClinicalCase = {
     options: [
       {
         id: 'close-c58-therapeutic',
-        text: 'Acknowledge how frightening it is to pause a medication that finally quieted the voices, explain clearly why even one dose during a fever can be life-threatening if white blood cells have dropped, and coordinate an immediate STAT CBC/ANC in the ED plus a same-day call with his psychiatrist on safe backup coverage.',
+        text: '"I hear how frightening it is to pause a medicine that finally quieted those voices for you. Because you have a fever, sore throat, and a missed weekly blood check, taking even one dose tonight could be life-threatening if your infection-fighting white blood cells have dropped. Let us get your STAT blood count checked in the ER right now while I call your psychiatrist today to set up safe coverage."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -898,7 +898,7 @@ export const case58ClozapineAgranulocytosis: ClinicalCase = {
       },
       {
         id: 'close-c58-jargon',
-        text: '"Per clozapine REMS protocol, febrile exudative pharyngitis with tachycardia requires immediate cessation pending manual differential ANC stratification for severe neutropenia or agranulocytosis."',
+        text: '"Per mandatory safety registry protocol, febrile exudative pharyngitis with tachycardia requires immediate medication cessation pending STAT manual differential white-cell stratification to rule out acute bone marrow suppression."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

@@ -886,8 +886,8 @@ export const case50SteroidInducedMania: ClinicalCase = {
       '"Wait—I actually feel great and my lungs are finally clear! Why should I let you mess with my prednisone or take a psychiatric medication like olanzapine if I am not bipolar?"',
     options: [
       {
-        id: 'close-therapeutic',
-        text: 'Validate how relieved she is to breathe again and emphasize that she does NOT have a lifelong Bipolar I label right now; explain simply that 60 mg prednisone temporarily overcharged her brain\'s sleep and mood circuits, so we will call Dr. Patel today to taper steroids safely (never stopping abruptly) and use short-term olanzapine just for a few days so she sleeps and protects her recovery.',
+        id: 'close-c50-therapeutic',
+        text: '"I am genuinely glad your breathing is finally better, and I want to be clear that I am not putting a lifelong bipolar label on you. High-dose prednisone temporarily overcharged your brain\'s sleep and energy circuits, so we will call Dr. Patel today to taper it safely without risking your asthma, and use short-term olanzapine just for a few days so you can sleep and protect your recovery."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -896,8 +896,8 @@ export const case50SteroidInducedMania: ClinicalCase = {
           'Balances validation, clear medical rationale against abrupt steroid cessation, short-term targeted stabilization, and diagnostic restraint against premature Bipolar I labeling.',
       },
       {
-        id: 'close-jargon',
-        text: '"Because exogenous glucocorticoids induce dopaminergic dysregulation in mesolimbic pathways, DSM-5-TR requires acute atypical antipsychotic antagonism alongside endocrine HPA-axis tapering."',
+        id: 'close-c50-jargon',
+        text: '"Because exogenous glucocorticoids induce dopaminergic dysregulation in mesolimbic pathways, clinical guidelines require acute atypical antipsychotic antagonism alongside endocrine HPA-axis tapering."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -906,7 +906,7 @@ export const case50SteroidInducedMania: ClinicalCase = {
           'Dense neurochemical jargon fails to address her fear of permanent psychiatric labeling or breathing relapse.',
       },
       {
-        id: 'close-dismissive',
+        id: 'close-c50-dismissive',
         text: '"Just stop taking your prednisone tonight so the mania goes away, and take this prescription—if you refuse, you could end up hospitalized."',
         style: 'dismissive',
         isRecommended: false,

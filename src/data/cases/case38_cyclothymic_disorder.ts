@@ -245,13 +245,13 @@ export const case38CyclothymicDisorder: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Explaining Cyclothymic Disorder vs. Bipolar II and Borderline PD',
+    contextLabel: 'Explaining chronic subthreshold mood cycling and medication safety',
     patientPushback:
       '"So do I have full-blown Bipolar or Borderline Personality Disorder? Everyone keeps tossing those labels at me, or asking why I can\'t just take Lexapro for my low days."',
     options: [
       {
         id: 'close-c38-therapeutic',
-        text: 'Validate how confusing those conflicting labels feel, explain in clear everyday language how Cyclothymic Disorder means long-term mild-to-moderate ups and downs that never reach full mania or major depression, explain why regularizing her sleep rhythm and avoiding standalone antidepressants protects her stability, and invite her questions.',
+        text: '"It makes complete sense that getting conflicting labels tossed at you feels exhausting. Your pattern looks like long-term, mild-to-moderate ups and downs that never reach full mania or a two-week depression—and because standalone antidepressants can actually speed up those mood swings, protecting your sleep schedule and tracking your mood is the safest place to start. What questions do you have?"',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -261,7 +261,7 @@ export const case38CyclothymicDisorder: ClinicalCase = {
       },
       {
         id: 'close-c38-jargon',
-        text: '"You meet DSM-5-TR F34.0 criteria for Cyclothymic Disorder rather than F31.81 or F60.3 because your hypomanic and depressive episodes are subsyndromal in duration and count, so SSRI monotherapy is contraindicated."',
+        text: '"You meet criteria for chronic subsyndromal bipolar-spectrum mood cycling rather than full F31.81 or F60.3 because your elevated and depressed periods fall short in duration and symptom count, so SSRI monotherapy is contraindicated."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

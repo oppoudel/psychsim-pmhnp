@@ -913,4 +913,41 @@ export const case24Delirium: ClinicalCase = {
         'Provides therapeutic reassurance and aligns family on reversible medical etiology and delirium recovery expectations.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Urgent bedside family alignment on acute confusion and medical triggers',
+    patientPushback:
+      'Daughter Rachel: "It breaks my heart seeing Mom swatting at bugs and trying to climb out of bed on her new hip. Why cannot the team just give her a strong IV calming shot like Ativan or move her to the psych unit tonight so she sleeps?"',
+    options: [
+      {
+        id: 'close-c24-therapeutic',
+        text: '"I see how frightening this sudden shift is, Rachel. Sedatives like Ativan and Benadryl actually worsen acute confusion, while her fever signals a treatable infection, so stopping Benadryl, checking urgent urine labs, and using a bedside sitter protects her hip safely."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Wait, the sleep allergy pill and an infection could be causing the bugs she is seeing? Thank goodness you caught that—please stop the Benadryl and check her urine right away while I sit beside her."',
+        feedback:
+          'Empathetically reassures Rachel while explaining why benzodiazepines and anticholinergics worsen Hyperactive/Mixed Delirium (F05). Prioritizes immediate medical stabilization (STAT UA/culture for post-op UTI, stopping Beers Criteria diphenhydramine) and 1:1 hip fall safety.',
+      },
+      {
+        id: 'close-c24-jargon',
+        text: '"Her positive CAM and 4AT scores reflect acute transient encephalopathy driven by synergistic post-catheter urosepsis and central muscarinic blockade from diphenhydramine, meaning GABAergic benzodiazepine administration will exacerbate paradoxical agitation and suppress respiratory drive rather than resolve the underlying etiology."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Doctor, I am terrified for my mother—please stop speaking in medical jargon and just tell me if she is going to be okay!"',
+        feedback:
+          'Overly technical neuropharmacological jargon heightens family panic at the bedside instead of building clear partnership around reversing the medical causes of delirium.',
+      },
+      {
+        id: 'close-c24-acquiescent',
+        text: '"If seeing her this restless is too distressing tonight, we can give a low dose of IV Ativan so she rests quietly and arrange an inpatient psychiatric transfer right away, then check routine blood and urine tests once she settles in."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, please just help her sleep tonight." (Risks worsening delirium, respiratory depression, hip fall, and missed urosepsis on a psychiatric unit.)',
+        feedback:
+          'Administering lorazepam (contraindicated in non-alcohol-withdrawal delirium) and transferring a febrile post-op patient to psychiatry without treating UTI/anticholinergic toxicity puts her at life-threatening sepsis and fall risk.',
+      },
+    ],
+  },
 };

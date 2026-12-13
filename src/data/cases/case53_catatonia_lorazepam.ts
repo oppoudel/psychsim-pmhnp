@@ -930,13 +930,13 @@ export const case53CatatoniaLorazepam: ClinicalCase = {
     },
   ],
   closingPrompt: {
-    contextLabel: 'Catatonia lorazepam challenge & antipsychotic avoidance explanation',
+    contextLabel: 'Acute psychomotor freeze treatment & antipsychotic avoidance explanation',
     patientPushback:
       'Partner: "Wait—if you give her lorazepam, won\'t that just sedate her and make her even sleepier? Shouldn\'t you try an antidepressant or an antipsychotic to wake her brain up?"',
     options: [
       {
         id: 'close-c53-therapeutic',
-        text: 'Validate why that feels counterintuitive, explain in plain language that Maya is in a reversible brain freeze called catatonia where lorazepam acts like a key that unlocks her movement and speech within minutes, emphasize why antipsychotics are strictly avoided because they can cause a dangerous fever reaction, and outline IV fluids, lab checks, and ECT backup if needed.',
+        text: '"I completely understand why giving a calming medicine sounds backwards when she is barely moving or speaking. Right now Maya\'s brain and body are locked in a reversible motor freeze, and a test dose of lorazepam acts like a key to unlock her speech and movement within minutes. We also strictly avoid antipsychotics right now because they can trigger a dangerous fever reaction, while we start IV fluids, run labs, and keep rapid backup care ready."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -946,7 +946,7 @@ export const case53CatatoniaLorazepam: ClinicalCase = {
       },
       {
         id: 'close-c53-jargon',
-        text: '"GABA-A positive allosteric modulation relieves striato-pallido-thalamo-cortical inhibition in F06.1 retarded catatonia, whereas D2 antagonism precipitates neuroleptic malignant syndrome."',
+        text: '"GABA-A positive allosteric modulation relieves striato-pallido-thalamo-cortical inhibition in acute psychomotor stupor and negativism, whereas D2 antagonism risks precipitating autonomic hyperthermia and rigidity."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:

@@ -939,4 +939,41 @@ export const case29OsaMedicalMimic: ClinicalCase = {
         'Confirms shared decision-making and readiness for sleep medicine referral.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Driving safety counseling, sleep study alignment, and sedative avoidance',
+    patientPushback:
+      '"Hold on, my field adjuster job means driving three hundred miles a week across the region. Cannot you just give me a sleeping pill like Ambien tonight and tweak my antidepressant so I can keep driving while we wait for a sleep study?"',
+    options: [
+      {
+        id: 'close-c29-therapeutic',
+        text: '"I know pausing driving threatens your livelihood, Rob, and I want to protect both your job and your life. Sleeping pills actually relax your throat and worsen nighttime breathing pauses, so pausing driving and prioritizing your overnight sleep study addresses the real cause."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing how a sleeping pill could make my airway close more at night makes complete sense—I did not realize why my dad did so well once he got tested. I will ask my boss for remote desk claims until we get the sleep study done."',
+        feedback:
+          'Empathizes with Rob\'s work pressure while maintaining firm driving safety boundaries and explaining why sedative-hypnotics are contraindicated in Obstructive Sleep Apnea Hypopnea (G47.33). Aligns urgent polysomnography and avoids inappropriate antidepressant/antipsychotic escalation for mislabeled TRD.',
+      },
+      {
+        id: 'close-c29-jargon',
+        text: '"Your elevated STOP-BANG and Epworth scores indicate severe nocturnal hypoxemic airway collapse mimicking refractory depression, and prescribing GABA-A hypnotic agonists suppresses pharyngeal dilator tone and blunts hypoxic arousal reflexes, mandating immediate polysomnography and strict medical driving restriction."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Pharyngeal dilator tone? Look, I am just trying to figure out how I pay my mortgage if I cannot drive this week."',
+        feedback:
+          'Technical airway physiology jargon feels detached from Rob\'s real-world financial and occupational worry about pausing driving.',
+      },
+      {
+        id: 'close-c29-acquiescent',
+        text: '"I understand you cannot miss field routes this month, so we can switch your antidepressant to venlafaxine, add low-dose Ambien at bedtime so you rest deeper, and keep driving carefully until your overnight sleep test is scheduled."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thanks for working with my schedule—I will grab the Ambien tonight." (Places patient at immediate risk of fatal red-light microsleep crash and worsens nocturnal hypoxia.)',
+        feedback:
+          'Prescribing zolpidem (contraindicated in OSA because sedatives worsen upper-airway collapse) and permitting ongoing driving despite red-light microsleeps creates severe fatal crash and hypoxic hazards.',
+      },
+    ],
+  },
 };

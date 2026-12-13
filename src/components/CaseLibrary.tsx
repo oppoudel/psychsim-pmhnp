@@ -4,6 +4,7 @@ import {
   Award,
   BookOpen,
   FileJson,
+  FlaskConical,
   GitBranch,
   Layers,
   Play,
@@ -41,6 +42,7 @@ interface CaseLibraryProps {
   onOpenInspector: () => void;
   onOpenReviewDrill: (mode: 'due' | 'all') => void;
   onOpenScriptConcordance?: () => void;
+  onOpenPharmacologyDrill?: () => void;
   onOpenPortfolio?: () => void;
 }
 
@@ -81,6 +83,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   onOpenInspector,
   onOpenReviewDrill,
   onOpenScriptConcordance,
+  onOpenPharmacologyDrill,
   onOpenPortfolio,
 }) => {
   const [search, setSearch] = useState('');
@@ -338,6 +341,18 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
               >
                 <GitBranch className="h-4 w-4" />
                 Script concordance drill
+              </button>
+            )}
+
+            {onOpenPharmacologyDrill && (
+              <button
+                type="button"
+                onClick={onOpenPharmacologyDrill}
+                disabled={cases.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color,border-color,color] duration-150 ease-clinical hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <FlaskConical className="h-4 w-4" />
+                Pharm safety drill
               </button>
             )}
           </div>

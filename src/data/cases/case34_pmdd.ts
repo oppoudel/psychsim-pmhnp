@@ -854,13 +854,13 @@ export const case34Pmdd: ClinicalCase = {
   ],
   closingPrompt: {
     contextLabel:
-      'Luteal-phase SSRI neurobiology education vs. MDD misconceptions',
+      'Luteal-phase SSRI neurobiology education and dosing options',
     patientPushback:
       '"Wait—if I am only depressed six days a month, why are you suggesting an antidepressant like Sertraline? Don\'t SSRIs take six weeks to kick in, and won\'t it numb me out during my three good weeks?"',
     options: [
       {
         id: 'close34-therapeutic',
-        text: 'Validate her question warmly, explain in plain language that in PMDD SSRIs rapidly boost calming brain chemicals tied to hormone drops within days (so she can take a low dose ONLY during the 14 premenstrual days if she prefers), and review baseline labs plus CBT.',
+        text: '"That is a completely fair question, especially when you feel like yourself for three weeks out of the month. For these hormone-linked premenstrual mood shifts, low-dose sertraline works within days by supporting calming brain pathways—so you can take it only during those two premenstrual weeks if you prefer—alongside baseline labs and therapy."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -870,7 +870,7 @@ export const case34Pmdd: ClinicalCase = {
       },
       {
         id: 'close34-jargon',
-        text: '"In PMDD, SSRIs allosterically upregulate 3-alpha-HSD conversion of progesterone into allopregnanolone at GABA-A receptors within 24 to 48 hours, which differs pharmacodynamically from serotonergic BDNF transcription in MDD."',
+        text: '"In luteal-phase affective cycling, SSRIs allosterically upregulate 3-alpha-HSD conversion of progesterone into allopregnanolone at GABA-A receptors within 24 to 48 hours, which differs pharmacodynamically from serotonergic BDNF transcription in chronic depression."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -884,7 +884,7 @@ export const case34Pmdd: ClinicalCase = {
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:
-          '"Okay, I guess I will just keep bracing myself before every period." (Leaves severe, impairing PMDD undertreated.)',
+          '"Okay, I guess I will just keep bracing myself before every period." (Leaves severe, impairing premenstrual mood symptoms undertreated.)',
         feedback:
           'Abandoning first-line evidence-based treatment because of an unaddressed patient misconception leaves severe PMDD untreated.',
       },

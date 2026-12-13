@@ -951,4 +951,41 @@ export const case15SchizophreniaFirstEpisode: ClinicalCase = {
         'Framing medication around patient-centered goals (sleep, turning down stress/noise) fosters voluntary adherence without requiring full diagnostic insight on day one.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Building medication alliance around sleep and distress without confronting fixed beliefs',
+    patientPushback:
+      '"Look, I know what I heard over the warehouse intercom, and I am not crazy. If you are just going to tell me I am making things up and knock me out with heavy pills, I am walking out."',
+    options: [
+      {
+        id: 'close-c15-therapeutic',
+        text: '"I am not here to argue with you or call you crazy, Marcus. Feeling constantly on edge and losing sleep is exhausting, so let us check routine labs and consider a gentle low-dose option just to turn down the noise and help you rest."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Okay... I appreciate you not treating me like I am stupid. If the bloodwork is routine and a low dose helps me actually sleep without feeling like a zombie, I will try it."',
+        feedback:
+          'Validates emotional distress without endorsing or confronting persecutory delusions, and frames low-dose second-generation antipsychotic initiation and medical workup around his own goals (sleep and relief) within Coordinated Specialty Care.',
+      },
+      {
+        id: 'close-c15-dismissive',
+        text: '"Your phone is not tapped and your coworkers are not speaking in code over any intercom, Marcus. Until you admit that these beliefs and voices are not real, outpatient care will not work and you will keep falling further behind."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Marcus pulls his hood up, stands abruptly, and mutters, "You are in on it just like everyone else. Forget this."',
+        feedback:
+          'Directly confronting fixed delusions fractures therapeutic alliance in first-episode schizophrenia and drives treatment disengagement.',
+      },
+      {
+        id: 'close-c15-acquiescent',
+        text: '"If a gentle option feels like too much right now and you mainly need focus to return to computer science classes, we can hold off on labs and imaging and start a mild daytime focus stimulant with a standard mood pill."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Sure, getting my concentration back for school sounds way better than anything else." (Worsens acute psychosis and omits essential medical workup.)',
+        feedback:
+          'Prescribing dopamine-enhancing stimulants in untreated first-episode schizophrenia is contraindicated and exacerbates hallucinations and paranoia, while skipping labs/MRI leaves medical mimics unexcluded.',
+      },
+    ],
+  },
 };

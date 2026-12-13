@@ -923,4 +923,41 @@ export const case02Hyperthyroidism: ClinicalCase = {
         'Shared decision-making ensures adherence to urgent medical rule-out and prevents premature SSRI/benzodiazepine expectations.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Collaborative medical rule-out before psychiatric medication',
+    patientPushback:
+      '"Hold on, I waited three weeks for this visit because my heart keeps pounding at work. Why are you asking me to get blood draws and a heart tracing instead of just prescribing something for panic today?"',
+    options: [
+      {
+        id: 'close-c02-therapeutic',
+        text: '"I hear how scary these sudden heart-pounding episodes feel at work. With your resting pulse over one hundred, twelve-pound weight loss, hand tremor, and your mother\'s history, checking thyroid labs and an ECG first ensures we treat the true cause safely."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Thank you for actually looking at my weight loss and pulse instead of brushing it off. Knowing my mom went through something similar makes getting those tests right away feel like a huge relief."',
+        feedback:
+          'Validates his distress while linking objective red flags (resting tachycardia, weight loss, tremor, maternal Graves history) to urgent TSH/Free T4 and ECG prior to pharmacotherapy.',
+      },
+      {
+        id: 'close-c02-dismissive',
+        text: '"I cannot responsibly hand out psychiatric prescriptions just because you decided this is panic, so you need to get the blood work and heart tracing done at urgent care before I will consider any anxiety medication."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Marcus tenses up and leans back: "Forget it—I thought you were supposed to help with anxiety, not lecture me about urgent care."',
+        feedback:
+          'Dismissive tone fractures rapport and misses the opportunity to educate the patient on why endocrine rule-out protects his cardiac safety.',
+      },
+      {
+        id: 'close-c02-acquiescent',
+        text: '"I understand waiting three weeks was frustrating, so we can start a daily anxiety medication plus a quick calming pill today to get you through work while you schedule those lab tests whenever you find time."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Alright, thank you—having something to calm my heart down at work sounds way easier." (Leaves an underlying medical cause of resting tachycardia and weight loss unaddressed.)',
+        feedback:
+          'Starting SNRIs or benzodiazepines before ruling out Hyperthyroidism masks thyrotoxicosis and risks worsening tachycardia or atrial fibrillation.',
+      },
+    ],
+  },
 };

@@ -866,4 +866,41 @@ export const case06MddBereavement: ClinicalCase = {
         'Psychoeducation relieves shame and builds collaborative adherence to antidepressant + therapy.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Clarifying treatable mood decline versus normal grieving',
+    patientPushback:
+      '"My daughter keeps saying I just need more time to mourn Mom, and I hate the idea of taking a pill for sadness. Can I not just wait a couple more months—or maybe just get a sleeping pill?"',
+    options: [
+      {
+        id: 'close-c06-therapeutic',
+        text: '"Missing your mother is deeply painful, and honoring that naturally makes sense. Because the past four months brought fourteen-pound weight loss, feeling worthless, and early-morning waking, counseling plus an appetite-and-sleep-supporting medication can help you feel present for Lily again."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Hearing that wanting to feel present for Lily does not mean erasing my mom—and that this medication can actually help my appetite and sleep—makes me willing to start today."',
+        feedback:
+          'Validates grief warmly while distinguishing treatable Major Depressive Disorder (global anhedonia, worthlessness, 14-lb weight loss, passive SI) from uncomplicated bereavement and aligning on antidepressant therapy, IPT/CBT, and safety planning.',
+      },
+      {
+        id: 'close-c06-jargon',
+        text: '"Your neurovegetative SIGECAPS profile, observable psychomotor retardation, and pervasive self-reproach exceed uncomplicated mourning reactions and fall outside twelve-month separation criteria, warranting immediate serotonergic or noradrenergic pharmacotherapy rather than sedative-hypnotic monotherapy."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"I am sorry, I am too tired to follow all of those big clinical words—are you saying something is broken in my brain?"',
+        feedback:
+          'Technical diagnostic jargon overwhelms a cognitively slowed patient and fails to relieve her shame about feeling "broken" or burdensome.',
+      },
+      {
+        id: 'close-c06-acquiescent',
+        text: '"Since mourning takes everyone a different amount of time and you feel uncomfortable starting a daily antidepressant, we can hold off for six months and just prescribe a gentle sleeping pill like lorazepam for those three-thirty nights."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Thank you, sleeping through the night sounds easier than starting another medication." (Leaves worsening weight loss, psychomotor slowing, and passive suicidal ideation untreated.)',
+        feedback:
+          'Withholding antidepressant care or prescribing benzodiazepine monotherapy for Moderate MDD with passive SI and 14-lb weight loss risks severe clinical deterioration.',
+      },
+    ],
+  },
 };

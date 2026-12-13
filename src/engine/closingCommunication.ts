@@ -27,17 +27,17 @@ export function getClosingPromptForCase(
       options: [
         {
           id: 'close-therapeutic',
-          text: `Validate their fear transparently, explain that your top priority is keeping them safe tonight based on what they shared about ${dxName}, and collaborate on next safety steps and medical stabilization.`,
+          text: `"I hear how frightening this feels, and my goal is not to punish or rush you. Because of what you shared today around ${dxName} and your immediate safety, let us walk through the stabilization plan together so we can keep you safe tonight."`,
           style: 'therapeutic',
           isRecommended: true,
           patientReaction:
-            '"Okay... I am scared, honestly, and I appreciate you explaining why this matters instead of just rushing me out."',
+            '"Okay... I am scared, honestly, and I appreciate you explaining why this matters instead of just brushing me off."',
           feedback:
             'Combines empathic validation with clear safety boundaries and collaborative transparency.',
         },
         {
           id: 'close-dismissive',
-          text: '"That is hospital policy and non-negotiable, so we need to proceed immediately without arguing about it."',
+          text: '"That is hospital policy and completely non-negotiable, so we need to proceed with admission right now without arguing about the details."',
           style: 'dismissive',
           isRecommended: false,
           patientReaction:
@@ -47,7 +47,7 @@ export function getClosingPromptForCase(
         },
         {
           id: 'close-acquiescent',
-          text: '"If you promise me right now that you will stay safe, I suppose we can skip urgent stabilization and follow up next month."',
+          text: '"If you give me your word right now that you will stay safe at home, I can skip urgent stabilization today and see you back in a month."',
           style: 'acquiescent',
           isRecommended: false,
           patientReaction:
@@ -67,7 +67,7 @@ export function getClosingPromptForCase(
     options: [
       {
         id: 'close-therapeutic',
-        text: `Acknowledge their concern warmly, explain in plain language how their history and screening findings point to ${dxName}, review risks/benefits and timeline together, and check their understanding.`,
+        text: `"That is a completely fair question, and I want you to feel confident in every step we take. Based on your symptoms and screening results today, let us review why this plan fits ${dxName}, walk through the benefits and safety checks in plain language, and make sure it makes sense to you."`,
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -77,7 +77,7 @@ export function getClosingPromptForCase(
       },
       {
         id: 'close-jargon',
-        text: `"Per DSM-5-TR criteria for ${dxName}, the pathophysiology and guideline algorithm require this protocol before any monotherapy."`,
+        text: `"Per DSM-5-TR nosology for ${dxName}, the neurobiological pathophysiology and guideline algorithm mandate this exact sequence prior to any pharmacologic monotherapy."`,
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -87,7 +87,7 @@ export function getClosingPromptForCase(
       },
       {
         id: 'close-acquiescent',
-        text: '"If you feel strongly about doing it your way instead, I can go ahead and write whatever you prefer today."',
+        text: '"If you feel strongly about skipping those steps and starting the quick option you had in mind, I can go ahead and write whatever you prefer today."',
         style: 'acquiescent',
         isRecommended: false,
         patientReaction:

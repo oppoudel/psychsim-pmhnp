@@ -890,4 +890,41 @@ export const case09SocialAnxiety: ClinicalCase = {
         'Clarifies patient expectations (PRN fix vs. durable CBT + SSRI) for shared decision-making.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Balancing short-term performance support with durable confidence building',
+    patientPushback:
+      '"I honestly just came hoping for a quick calming pill I could take right before client briefings so I do not blush or shake. Do I really need weekly therapy exercises or daily medication if I only freeze up when people watch me?"',
+    options: [
+      {
+        id: 'close-c09-therapeutic',
+        text: '"Turning down a promotion you worked hard for is frustrating, and wanting immediate steadiness makes sense. We can screen for a targeted pre-meeting pill to calm shaking, while gradual speaking practice and optional daily support help retrain your confidence long-term."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Knowing we can calm the physical shaking for big briefings while actually building real confidence for the next promotion feels like the exact balance I needed."',
+        feedback:
+          'Validates her career disappointment, bridges her desire for somatic relief (PRN propranolol after medical screening) with CBT graduated exposure and optional SSRI for Social Anxiety Disorder.',
+      },
+      {
+        id: 'close-c09-dismissive',
+        text: '"Relying on a quick pill just teaches your brain you cannot handle meetings on your own, so I am not giving you anything for presentations unless you commit to daily medication and weekly speaking practice first."',
+        style: 'dismissive',
+        isRecommended: false,
+        patientReaction:
+          'Priya looks down and clasps her hands tightly: "I already feel embarrassed enough about freezing up—I did not mean I wanted a shortcut, I was just scared."',
+        feedback:
+          'Dismissive rigidity increases shame in a patient already fearful of negative evaluation and undermines engagement in CBT exposure.',
+      },
+      {
+        id: 'close-c09-acquiescent',
+        text: '"Since you feel fine outside of presentations and just want to get through briefings smoothly, we can start scheduled clonazepam twice a day and write a permanent work note excusing you from all verbal meetings."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Oh, skipping meetings permanently and taking something twice a day would take a huge weight off." (Reinforces avoidance disability and scheduled benzodiazepine dependence.)',
+        feedback:
+          'Scheduled benzodiazepines and permanent meeting excuses cement avoidance disability, cause cognitive blunting at work, and block extinction learning.',
+      },
+    ],
+  },
 };

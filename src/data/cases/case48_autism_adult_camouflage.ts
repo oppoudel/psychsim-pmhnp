@@ -885,11 +885,11 @@ export const case48AutismAdultCamouflage: ClinicalCase = {
   closingPrompt: {
     contextLabel: 'Diagnostic reframing and avoiding unnecessary medication',
     patientPushback:
-      '"So if this really is autism rather than Borderline or Social Anxiety, does that mean I am broken—or are you going to put me on heavy mood stabilizers like the last clinic suggested?"',
+      '"So if these sensory issues and social exhaustion are not Borderline or Social Anxiety, does that mean my brain is broken—or are you going to put me on heavy mood stabilizers like the last clinic suggested?"',
     options: [
       {
-        id: 'close-therapeutic',
-        text: 'Affirm clearly that they are not broken and do not need BPD mood stabilizers; explain in plain language how lifelong sensory/communication traits plus heavy workplace masking explain their burnout, and partner on formal ASD evaluation, mother collateral, and practical ADA workplace accommodations.',
+        id: 'close-c48-therapeutic',
+        text: '"Your brain is not broken at all, and you do not need heavy mood stabilizers for weekend shutdowns. Your lifelong sensory sensitivity and the exhausting effort of masking all week at work explain this burnout, so let us partner on a formal developmental evaluation, talk with your mom about early childhood, and set up practical workplace accommodations like quiet lighting and written agendas."',
         style: 'therapeutic',
         isRecommended: true,
         patientReaction:
@@ -898,8 +898,8 @@ export const case48AutismAdultCamouflage: ClinicalCase = {
           'Provides validating, neurodiversity-affirming psychoeducation and targets environmental/supportive interventions rather than unindicated pharmacotherapy.',
       },
       {
-        id: 'close-jargon',
-        text: '"Autism Spectrum Disorder Level 1 F84.0 is a neurodevelopmental deficit in social-emotional reciprocity and sensory gating, which is unresponsive to SSRI serotonergic modulation."',
+        id: 'close-c48-jargon',
+        text: '"A lifelong neurodevelopmental profile involving differences in social-emotional reciprocity and sensory gating is pharmacoresistant to SSRI serotonergic modulation and requires targeted behavioral accommodation rather than affective stabilization."',
         style: 'jargon',
         isRecommended: false,
         patientReaction:
@@ -908,8 +908,8 @@ export const case48AutismAdultCamouflage: ClinicalCase = {
           'Deficit-heavy textbook jargon creates stigma and misses an opportunity for affirming shared planning.',
       },
       {
-        id: 'close-dismissive',
-        text: '"Honestly, adult autism evaluations have long waitlists, so let us just try a low-dose atypical antipsychotic for your weekend shutdowns in the meantime."',
+        id: 'close-c48-dismissive',
+        text: '"Honestly, adult neurodevelopmental evaluations have long waitlists, so let us just try a low-dose atypical antipsychotic for your weekend shutdowns in the meantime."',
         style: 'dismissive',
         isRecommended: false,
         patientReaction:

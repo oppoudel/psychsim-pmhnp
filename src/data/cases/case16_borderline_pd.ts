@@ -938,4 +938,41 @@ export const case16BorderlinePd: ClinicalCase = {
         'Assesses collaborative readiness for gold-standard DBT while using validating, non-stigmatizing framing.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Setting safe boundaries around sedatives while validating emotional pain',
+    patientPushback:
+      '"Therapy groups take months to work, and when someone pulls away from me at midnight the panic feels unbearable. Why cannot you just give me a fast-acting anti-anxiety pill for emergencies?"',
+    options: [
+      {
+        id: 'close-c16-therapeutic',
+        text: '"I hear how unbearable that midnight panic feels, Chloe, and wanting immediate relief makes sense. Because fast-acting sedatives can backfire by lowering inhibition and worsening urges, let us build practical crisis-reset skills today alongside a structured skills program."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Wait, they can actually make impulsive urges worse? Nobody ever explained why, they just said no. Learning crisis-reset skills for midnight panic actually sounds useful."',
+        feedback:
+          'Balances warm validation of midnight abandonment panic with clear pharmacotherapy safety boundaries (avoiding benzodiazepine disinhibition in BPD) and active engagement in DBT TIPP/distress-tolerance skills.',
+      },
+      {
+        id: 'close-c16-jargon',
+        text: '"Because interpersonal rejection triggers acute limbic hyperreactivity and affective dysregulation rather than an autonomous episodic mood shift, prescribing PRN benzodiazepines is contraindicated due to behavioral disinhibition, whereas comprehensive dialectical skills training directly targets emotional vulnerability."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Okay, so you are basically labeling me and brushing off how awful I feel with textbook words. Never mind."',
+        feedback:
+          'Neurobiological and diagnostic jargon feels cold and invalidating, undermining alliance before explaining how skills therapy works.',
+      },
+      {
+        id: 'close-c16-acquiescent',
+        text: '"Since that panic hits so hard late at night and you have been waiting months for relief, I can prescribe a small supply of fast-acting Xanax strictly for relationship emergencies while you decide whether you want to join a skills group."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Finally, thank you. Having Xanax in my purse will help me stop freaking out." (Increases disinhibition, NSSI/impulsivity, and dependence risk.)',
+        feedback:
+          'Prescribing PRN benzodiazepines in BPD is contraindicated due to behavioral disinhibition, elevated self-harm risk during interpersonal crises, and rapid dependence.',
+      },
+    ],
+  },
 };

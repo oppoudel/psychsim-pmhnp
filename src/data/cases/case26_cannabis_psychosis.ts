@@ -951,4 +951,41 @@ export const case26CannabisPsychosis: ClinicalCase = {
         'Confirms ego-dystonic nature of the paranoid break relative to his normal relationships.',
     },
   ],
+  closingPrompt: {
+    contextLabel: 'Abstinence counseling, safety planning, and diagnostic clarity',
+    patientPushback:
+      '"Look, finals stressed me out and I hit that wax pen way too hard, so I will toss the cartridge. Why cannot I just switch to legal Delta-8 gummies to sleep and go straight back to my dorm room tonight?"',
+    options: [
+      {
+        id: 'close-c26-therapeutic',
+        text: '"I am glad you see the connection to that wax pen, Tyler. Because Delta-8 still carries strong mind-altering cannabinoids that can reignite those vent beliefs, staying off all THC with your brother for seventy-two hours while checking urine labs keeps you safe."',
+        style: 'therapeutic',
+        isRecommended: true,
+        patientReaction:
+          '"Wait, Delta-8 can trigger the exact same paranoia? I definitely do not want that happening again. Staying at my brother\'s place off everything and getting the lab check makes sense."',
+        feedback:
+          'Affirms Tyler\'s emerging insight while closing a high-risk misconception about unregulated Delta-8 cannabinoids. Supports Cannabis-Induced Psychotic Disorder (F12.159) management: strict THC abstinence, UDS/medical labs, 72-hour monitoring with brother, and short-term sleep/symptom support without premature Schizophrenia labeling.',
+      },
+      {
+        id: 'close-c26-jargon',
+        text: '"Exogenous cannabinoid receptor agonists, including unregulated Delta-8 isomers, acutely dysregulate mesolimbic dopaminergic signaling and perpetuate persecutory ideation, necessitating complete cannabinoid washout, toxicologic screening, and seventy-two-hour longitudinal observation to differentiate transient substance toxicity from an enduring primary spectrum illness."',
+        style: 'jargon',
+        isRecommended: false,
+        patientReaction:
+          '"Uh, even as a bio major that sounded like an intimidating lecture—are you saying I have a permanent brain illness or not?"',
+        feedback:
+          'Heavy neurochemical jargon sparks fear of a permanent disorder instead of clearly explaining why avoiding all THC products over the next 72 hours protects his recovery.',
+      },
+      {
+        id: 'close-c26-acquiescent',
+        text: '"Since you are already feeling calmer today and tossed the cartridge, switching to over-the-counter Delta-8 gummies for sleep and heading back to your dorm tonight sounds reasonable as long as you promise to stay away from strong wax pens."',
+        style: 'acquiescent',
+        isRecommended: false,
+        patientReaction:
+          '"Cool, I will grab some gummies on the way back to campus." (Exposes patient to psychoactive cannabinoids and immediate dorm trigger.)',
+        feedback:
+          'Recommending or permitting Delta-8 THC products is contraindicated in Cannabis-Induced Psychotic Disorder (F12.159), as unregulated cannabinoids can rapidly re-precipitate acute paranoia and dorm confrontation.',
+      },
+    ],
+  },
 };
