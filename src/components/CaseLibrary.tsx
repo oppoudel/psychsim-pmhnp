@@ -69,13 +69,32 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | Difficulty>(
     'All',
   );
-  const [domainFilter, setDomainFilter] = useState<string>('All');
+  const [settingFilter, setSettingFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<
     'All' | 'Completed' | 'Unstarted'
   >('All');
 
-  const domains = useMemo(() => {
-    const unique = Array.from(new Set(cases.map((c) => c.clinicalDomainTag)));
+  const getCareSettingBucket = (setting: string): string => {
+    const s = setting.toLowerCase();
+    if (s.includes('emergency') || s.includes('urgent') || s.includes('walk-in')) {
+      return 'Urgent & emergency';
+    }
+    if (s.includes('inpatient') || s.includes('consult') || s.includes('bedside')) {
+      return 'Inpatient & consult';
+    }
+    if (s.includes('pediatric') || s.includes('adolescent') || s.includes('perinatal') || s.includes('child')) {
+      return 'Pediatric & perinatal';
+    }
+    if (s.includes('primary care')) {
+      return 'Primary care';
+    }
+    return 'Outpatient clinic';
+  };
+
+  const settings = useMemo(() => {
+    const unique = Array.from(
+      new Set(cases.map((c) => getCareSettingBucket(c.setting))),
+    );
     return unique.sort((a, b) => a.localeCompare(b));
   }, [cases]);
 
@@ -85,7 +104,10 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
       if (difficultyFilter !== 'All' && c.difficulty !== difficultyFilter) {
         return false;
       }
-      if (domainFilter !== 'All' && c.clinicalDomainTag !== domainFilter) {
+      if (
+        settingFilter !== 'All' &&
+        getCareSettingBucket(c.setting) !== settingFilter
+      ) {
         return false;
       }
       const isCompleted = Boolean(completedCases[c.id]);
@@ -96,7 +118,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
       return (
         c.title.toLowerCase().includes(q) ||
         c.chiefComplaint.toLowerCase().includes(q) ||
-        c.clinicalDomainTag.toLowerCase().includes(q) ||
+        c.setting.toLowerCase().includes(q) ||
         c.patientName.toLowerCase().includes(q) ||
         String(c.caseNumber ?? '').includes(q)
       );
@@ -105,7 +127,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
     cases,
     search,
     difficultyFilter,
-    domainFilter,
+    settingFilter,
     statusFilter,
     completedCases,
   ]);
@@ -315,8 +337,8 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                   Focus area: {competencyAverages.weakest.label}
                 </div>
                 <div className="font-semibold text-[var(--text-primary)]">
-                  Recommended: Case {recommendedCase.caseNumber ?? ''}{' '}
-                  {recommendedCase.clinicalDomainTag}
+                  Recommended: Case {recommendedCase.caseNumber ?? ''} (
+                  {recommendedCase.difficulty})
                 </div>
               </div>
               <button
@@ -340,7 +362,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by title, patient, or domain"
+            placeholder="Search by title, patient, or chief complaint"
             className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] py-2 pl-9 pr-3 text-clinical-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-[border-color] duration-150 ease-clinical focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
@@ -368,15 +390,15 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
         </div>
 
         <select
-          aria-label="Filter by clinical domain"
-          value={domainFilter}
-          onChange={(e) => setDomainFilter(e.target.value)}
+          aria-label="Filter by care setting"
+          value={settingFilter}
+          onChange={(e) => setSettingFilter(e.target.value)}
           className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
         >
-          <option value="All">All clinical domains</option>
-          {domains.map((domain) => (
-            <option key={domain} value={domain}>
-              {domain}
+          <option value="All">All care settings</option>
+          {settings.map((setting) => (
+            <option key={setting} value={setting}>
+              {setting}
             </option>
           ))}
         </select>
@@ -449,11 +471,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                     {c.title}
                   </h2>
 
-                  <p className="mt-1 text-clinical-sm font-medium text-[var(--accent)]">
-                    {c.clinicalDomainTag}
-                  </p>
-
-                  <p className="mt-3 text-clinical-sm text-[var(--text-muted)]">
+                  <p className="mt-2.5 text-clinical-sm text-[var(--text-muted)]">
                     {c.patientName}, {c.patientAge}yo ({c.patientPronouns})
                   </p>
                   <p className="mt-1 text-clinical-body italic text-[var(--text-secondary)] line-clamp-2">

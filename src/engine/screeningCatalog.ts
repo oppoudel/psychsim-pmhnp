@@ -290,7 +290,7 @@ export function getOrderableCatalogForCase(
       byAbbr.set(tool.abbreviation, {
         abbreviation: tool.abbreviation,
         toolName: tool.toolName,
-        domain: clinicalCase.clinicalDomainTag,
+        domain: 'Targeted Assessment',
       });
     }
   }

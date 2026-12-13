@@ -471,7 +471,7 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
 
         <div className="border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4">
           <div className="text-clinical-sm font-bold text-[var(--accent)]">
-            Case teaching synthesis
+            Case teaching synthesis ({clinicalCase.clinicalDomainTag})
           </div>
           <p className="mt-1 text-clinical-body text-[var(--text-primary)] max-w-[65ch]">
             {clinicalCase.hiddenDiagnosis.teachingSummary}
