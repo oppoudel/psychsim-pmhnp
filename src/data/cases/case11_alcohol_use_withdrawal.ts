@@ -6,7 +6,7 @@ export const case11AlcoholUseWithdrawal: ClinicalCase = {
   title: '"I\'ve been drinking to quiet my mind, and now my hands shake in the morning"',
   difficulty: 'Foundational',
   estimatedMinutes: 16,
-  timeBudgetMinutes: 20,
+  timeBudgetMinutes: 24,
   clinicalDomainTag: 'Substance Use Disorders & Acute Withdrawal Safety',
   chiefComplaint:
     '"I\'ve been drinking to quiet my mind, and now my hands shake in the morning—I just need something to steady my nerves."',

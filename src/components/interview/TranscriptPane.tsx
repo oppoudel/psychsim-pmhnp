@@ -41,7 +41,10 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
       </div>
 
       {/* Scrollable Transcript Feed */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-6 clinical-scroll">
+      <div
+        aria-live="polite"
+        className="flex-1 overflow-y-auto p-5 space-y-6 clinical-scroll"
+      >
         {/* Session Opening Note */}
         <div className="border-b border-[var(--border-subtle)] pb-4">
           <p className="text-clinical-sm font-semibold text-[var(--accent)]">

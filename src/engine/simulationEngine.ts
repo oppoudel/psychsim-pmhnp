@@ -1,4 +1,5 @@
 import {
+  AdministeredScreeningRecord,
   ClinicalCase,
   ClinicalClue,
   DifferentialStatus,
@@ -9,6 +10,10 @@ import {
   RapportTier,
   TranscriptEntry,
 } from '../types/clinical';
+import {
+  getScreeningAvailability,
+  SCREENING_TOOL_CATALOG,
+} from './screeningCatalog';
 
 export const INITIAL_RAPPORT = 45;
 export const OPEN_RAPPORT_THRESHOLD = 55;
@@ -35,6 +40,23 @@ export function createInitialSession(
     differentialTags[dx.id] = 'unreviewed';
   }
 
+  const intakeScreenings: AdministeredScreeningRecord[] = (
+    clinicalCase.screeningTools ?? []
+  )
+    .filter((tool) => getScreeningAvailability(tool) === 'intake')
+    .map((tool) => ({
+      id: tool.id,
+      abbreviation: tool.abbreviation,
+      toolName: tool.toolName,
+      score: tool.score,
+      severity: tool.severity,
+      status: tool.status,
+      keyFindings: tool.keyFindings,
+      clinicalSignificance: tool.clinicalSignificance,
+      isCaseTargeted: true,
+      turnAdministered: 0,
+    }));
+
   return {
     caseId: clinicalCase.id,
     mode,
@@ -46,6 +68,7 @@ export function createInitialSession(
     transcript: [],
     discoveredClues: [],
     mseUpdates: [],
+    administeredScreenings: intakeScreenings,
     differentialTags,
     checkedCriteriaIds: [],
     phase: 'interview',
@@ -288,5 +311,83 @@ export function toggleCriterion(
     checkedCriteriaIds: exists
       ? state.checkedCriteriaIds.filter((id) => id !== criterionId)
       : [...state.checkedCriteriaIds, criterionId],
+  };
+}
+
+export function administerScreeningTool(
+  clinicalCase: ClinicalCase,
+  state: InterviewSessionState,
+  abbreviation: string,
+): InterviewSessionState {
+  if (state.phase !== 'interview') {
+    throw new Error('Cannot administer screening tools outside the interview phase.');
+  }
+  if (isTimeExpired(state)) {
+    throw new Error('OSCE time budget has expired. Proceed to diagnostic formulation.');
+  }
+  const existing = (state.administeredScreenings ?? []).some(
+    (s) => s.abbreviation.toLowerCase() === abbreviation.toLowerCase(),
+  );
+  if (existing) {
+    throw new Error(`Screening tool "${abbreviation}" has already been administered.`);
+  }
+
+  const caseTool = (clinicalCase.screeningTools ?? []).find(
+    (t) => t.abbreviation.toLowerCase() === abbreviation.toLowerCase(),
+  );
+  const turnAdministered = state.transcript.length;
+
+  let record: AdministeredScreeningRecord;
+  let turnCost = 1;
+
+  if (caseTool) {
+    turnCost = caseTool.turnCost ?? 1;
+    record = {
+      id: caseTool.id,
+      abbreviation: caseTool.abbreviation,
+      toolName: caseTool.toolName,
+      score: caseTool.score,
+      severity: caseTool.severity,
+      status: caseTool.status,
+      keyFindings: caseTool.keyFindings,
+      clinicalSignificance: caseTool.clinicalSignificance,
+      isCaseTargeted: true,
+      turnAdministered,
+    };
+  } else {
+    const catalogEntry = SCREENING_TOOL_CATALOG.find(
+      (c) => c.abbreviation.toLowerCase() === abbreviation.toLowerCase(),
+    );
+    if (!catalogEntry) {
+      throw new Error(`Unknown screening tool "${abbreviation}".`);
+    }
+    record = {
+      id: `scr-cat-${catalogEntry.abbreviation.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+      abbreviation: catalogEntry.abbreviation,
+      toolName: catalogEntry.toolName,
+      score: catalogEntry.defaultScore,
+      severity: catalogEntry.defaultSeverity,
+      status: 'negative',
+      keyFindings: [catalogEntry.defaultFinding],
+      clinicalSignificance: catalogEntry.defaultSignificance,
+      isCaseTargeted: false,
+      turnAdministered,
+    };
+  }
+
+  return {
+    ...state,
+    timeElapsed: state.timeElapsed + turnCost,
+    administeredScreenings: [...(state.administeredScreenings ?? []), record],
+  };
+}
+
+export function selectClosingOption(
+  state: InterviewSessionState,
+  optionId: string,
+): InterviewSessionState {
+  return {
+    ...state,
+    selectedClosingOptionId: optionId,
   };
 }

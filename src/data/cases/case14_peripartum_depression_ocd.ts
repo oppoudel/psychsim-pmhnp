@@ -7,7 +7,7 @@ export const case14PeripartumDepressionOcd: ClinicalCase = {
     '"I feel like a terrible mother and keep having scary thoughts about dropping the baby"',
   difficulty: 'Intermediate',
   estimatedMinutes: 16,
-  timeBudgetMinutes: 22,
+  timeBudgetMinutes: 25,
   clinicalDomainTag: 'Peripartum Mood & Intrusive Thoughts',
   chiefComplaint:
     '"I haven\'t slept right in weeks, I keep crying out of nowhere, and I\'m terrified I\'m going to accidentally hurt my baby."',

@@ -2,16 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { case01Bipolar2 } from '../../data/cases/case01_bipolar2';
 import { scoreInterview } from '../scoringEngine';
 import {
+  administerScreeningTool,
   askQuestion,
   createInitialSession,
   getQuestionPartitions,
+  selectClosingOption,
 } from '../simulationEngine';
 
 describe('scoringEngine', () => {
   it('awards a high score when all critical/high questions and accurate formulation are completed', () => {
     let session = createInitialSession(case01Bipolar2, 'coach');
 
-    // Ask all non-counterproductive, non-low-yield questions in unlock order
+    // Order targeted scales and ask all non-counterproductive, non-low-yield questions
+    session = administerScreeningTool(case01Bipolar2, session, 'MDQ');
+    session = administerScreeningTool(case01Bipolar2, session, 'C-SSRS');
+    session = selectClosingOption(session, 'close-therapeutic');
+
     let safetyCounter = 0;
     while (safetyCounter < 40) {
       safetyCounter += 1;
@@ -36,6 +42,7 @@ describe('scoringEngine', () => {
     });
 
     expect(debrief.criticalSafetyOmission).toBe(false);
+    expect(debrief.passedOsce).toBe(true);
     expect(debrief.missedSafetyQuestions).toHaveLength(0);
     expect(debrief.totalScore).toBeGreaterThanOrEqual(92);
     expect(debrief.formulationReview.primaryDiagnosisCorrect).toBe(true);
@@ -44,6 +51,9 @@ describe('scoringEngine', () => {
 
   it('achieves distinction within a 20-minute OSCE budget when prioritizing critical and high-yield questions', () => {
     let session = createInitialSession(case01Bipolar2, 'osce');
+    session = administerScreeningTool(case01Bipolar2, session, 'MDQ');
+    session = administerScreeningTool(case01Bipolar2, session, 'C-SSRS');
+    session = selectClosingOption(session, 'close-therapeutic');
     const weightOrder = { critical: 0, high: 1, standard: 2, 'low-yield': 3, counterproductive: 4 };
 
     let turns = 0;
@@ -94,6 +104,8 @@ describe('scoringEngine', () => {
     });
 
     expect(debrief.criticalSafetyOmission).toBe(true);
+    expect(debrief.passedOsce).toBe(false);
+    expect(debrief.gradeLabel).toContain('Remediation Required');
     expect(debrief.missedSafetyQuestions.length).toBeGreaterThanOrEqual(2);
     const safetyComp = debrief.competencies.find((c) => c.id === 'safety');
     expect(safetyComp?.rawScore).toBe(0);
@@ -117,5 +129,33 @@ describe('scoringEngine', () => {
     );
     const accuracyComp = debrief.competencies.find((c) => c.id === 'accuracy');
     expect(accuracyComp?.rawScore).toBeLessThan(20);
+  });
+
+  it('penalizes shotgun ordering of extra rule-outs and unindicated workups', () => {
+    const session = createInitialSession(case01Bipolar2, 'coach');
+
+    const targeted = scoreInterview(case01Bipolar2, session, {
+      primaryDiagnosisId: case01Bipolar2.hiddenDiagnosis.primaryDiagnosisId,
+      ruleOutIds: case01Bipolar2.hiddenDiagnosis.keyRuleOutIds,
+      riskLevel: case01Bipolar2.hiddenDiagnosis.riskLevel,
+      riskFactors: case01Bipolar2.hiddenDiagnosis.expectedRiskFactors,
+      workupIds: case01Bipolar2.hiddenDiagnosis.recommendedWorkupIds,
+    });
+
+    const shotgun = scoreInterview(case01Bipolar2, session, {
+      primaryDiagnosisId: case01Bipolar2.hiddenDiagnosis.primaryDiagnosisId,
+      ruleOutIds: case01Bipolar2.possibleDiagnoses
+        .map((d) => d.id)
+        .filter((id) => id !== case01Bipolar2.hiddenDiagnosis.primaryDiagnosisId),
+      riskLevel: case01Bipolar2.hiddenDiagnosis.riskLevel,
+      riskFactors: case01Bipolar2.hiddenDiagnosis.expectedRiskFactors,
+      workupIds: case01Bipolar2.workupOptions
+        .filter((w) => !w.isContraindicated)
+        .map((w) => w.id),
+    });
+
+    const targetedAcc = targeted.competencies.find((c) => c.id === 'accuracy')!.rawScore;
+    const shotgunAcc = shotgun.competencies.find((c) => c.id === 'accuracy')!.rawScore;
+    expect(shotgunAcc).toBeLessThan(targetedAcc);
   });
 });

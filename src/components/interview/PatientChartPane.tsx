@@ -3,8 +3,13 @@ import {
   AlertOctagon,
   ChevronDown,
   ChevronUp,
+  Plus,
 } from 'lucide-react';
-import { getRapportTier } from '../../engine/simulationEngine';
+import { getOrderableCatalogForCase } from '../../engine/screeningCatalog';
+import {
+  getRapportTier,
+  isTimeExpired,
+} from '../../engine/simulationEngine';
 import {
   ClinicalCase,
   ClinicalClue,
@@ -16,6 +21,7 @@ import {
 interface PatientChartPaneProps {
   clinicalCase: ClinicalCase;
   session: InterviewSessionState;
+  onAdministerScreening: (abbreviation: string) => void;
 }
 
 const RAPPORT_BAR_STYLES = {
@@ -35,13 +41,29 @@ const SCREENING_STATUS_COLOR: Record<ScreeningStatus, string> = {
 export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
   clinicalCase,
   session,
+  onAdministerScreening,
 }) => {
   const [mseExpanded, setMseExpanded] = useState(true);
   const [screeningExpanded, setScreeningExpanded] = useState(true);
+  const [selectedTool, setSelectedTool] = useState('');
+
   const { patientProfile } = clinicalCase;
-  const screeningTools = clinicalCase.screeningTools ?? [];
+  const administered = session.administeredScreenings ?? [];
+  const administeredAbbrs = useMemo(
+    () => new Set(administered.map((s) => s.abbreviation.toLowerCase())),
+    [administered],
+  );
+  const orderableCatalog = useMemo(
+    () =>
+      getOrderableCatalogForCase(clinicalCase).filter(
+        (item) => !administeredAbbrs.has(item.abbreviation.toLowerCase()),
+      ),
+    [clinicalCase, administeredAbbrs],
+  );
+
   const rapportTier = getRapportTier(session.rapport);
   const rapportStyle = RAPPORT_BAR_STYLES[rapportTier];
+  const timeExpired = isTimeExpired(session);
 
   const timeRemaining = Math.max(0, session.timeBudget - session.timeElapsed);
   const timePercent = Math.min(
@@ -61,6 +83,14 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
     }
     return Object.entries(map).filter(([, list]) => list.length > 0);
   }, [session.discoveredClues]);
+
+  const handleOrderTool = () => {
+    const target = selectedTool || orderableCatalog[0]?.abbreviation;
+    if (!target || timeExpired) return;
+    onAdministerScreening(target);
+    setSelectedTool('');
+    setScreeningExpanded(true);
+  };
 
   return (
     <aside className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto clinical-scroll">
@@ -133,60 +163,103 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
         </dl>
       </section>
 
-      {/* Validated Screening Tools */}
-      {screeningTools.length > 0 && (
-        <section className="p-4">
-          <button
-            type="button"
-            onClick={() => setScreeningExpanded((v) => !v)}
-            className="flex w-full items-center justify-between text-left"
-          >
-            <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
-              Screening tools ({screeningTools.length})
-            </span>
-            {screeningExpanded ? (
-              <ChevronUp className="h-4 w-4 text-[var(--text-muted)]" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" />
-            )}
-          </button>
-
-          {screeningExpanded && (
-            <div className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-              {screeningTools.map((tool) => (
-                <div key={tool.id} className="py-2.5 last:pb-0 space-y-1">
-                  <div className="flex items-baseline justify-between gap-2 text-clinical-sm">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {tool.abbreviation}{' '}
-                      <span className="font-normal text-[var(--text-muted)]">
-                        ({tool.toolName})
-                      </span>
-                    </span>
-                    <span
-                      className={`font-bold tabular-nums-clinical shrink-0 ${SCREENING_STATUS_COLOR[tool.status]}`}
-                    >
-                      {tool.score}
-                    </span>
-                  </div>
-                  <div className="text-clinical-sm font-medium text-[var(--text-secondary)]">
-                    {tool.severity}
-                  </div>
-                  <ul className="list-disc pl-4 space-y-0.5 text-clinical-sm text-[var(--text-secondary)]">
-                    {tool.keyFindings.map((finding, idx) => (
-                      <li key={idx}>{finding}</li>
-                    ))}
-                  </ul>
-                  {session.mode === 'coach' && (
-                    <p className="border-l-2 border-[var(--accent)] pl-2.5 pt-0.5 text-clinical-sm text-[var(--text-muted)]">
-                      {tool.clinicalSignificance}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
+      {/* Standardized Screening Tools (Intake + Clinician-Ordered) */}
+      <section className="p-4 space-y-3">
+        <button
+          type="button"
+          onClick={() => setScreeningExpanded((v) => !v)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
+            Screening tools ({administered.length})
+          </span>
+          {screeningExpanded ? (
+            <ChevronUp className="h-4 w-4 text-[var(--text-muted)]" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" />
           )}
-        </section>
-      )}
+        </button>
+
+        {screeningExpanded && (
+          <div className="space-y-3" aria-live="polite">
+            {administered.length === 0 ? (
+              <p className="text-clinical-sm text-[var(--text-muted)]">
+                No intake screeners on file. Administer targeted scales below
+                based on your diagnostic hypotheses.
+              </p>
+            ) : (
+              <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+                {administered.map((tool) => (
+                  <div key={tool.id} className="py-2.5 last:pb-0 space-y-1">
+                    <div className="flex items-baseline justify-between gap-2 text-clinical-sm">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {tool.abbreviation}{' '}
+                        <span className="font-normal text-[var(--text-muted)]">
+                          ({tool.toolName})
+                        </span>
+                      </span>
+                      <span
+                        className={`font-bold tabular-nums-clinical shrink-0 ${SCREENING_STATUS_COLOR[tool.status]}`}
+                      >
+                        {tool.score}
+                      </span>
+                    </div>
+                    <div className="text-clinical-sm font-medium text-[var(--text-secondary)]">
+                      {tool.severity}
+                    </div>
+                    <ul className="list-disc pl-4 space-y-0.5 text-clinical-sm text-[var(--text-secondary)]">
+                      {tool.keyFindings.map((finding, idx) => (
+                        <li key={idx}>{finding}</li>
+                      ))}
+                    </ul>
+                    {session.mode === 'coach' && (
+                      <p className="border-l-2 border-[var(--accent)] pl-2.5 pt-0.5 text-clinical-sm text-[var(--text-muted)]">
+                        {tool.clinicalSignificance}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {orderableCatalog.length > 0 && (
+              <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+                <label
+                  htmlFor="order-screening-select"
+                  className="block text-clinical-sm font-semibold text-[var(--text-secondary)]"
+                >
+                  Administer targeted scale (1 min)
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id="order-screening-select"
+                    value={selectedTool}
+                    disabled={timeExpired}
+                    onChange={(e) => setSelectedTool(e.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+                  >
+                    <option value="">Select instrument...</option>
+                    {orderableCatalog.map((item) => (
+                      <option key={item.abbreviation} value={item.abbreviation}>
+                        {item.abbreviation} ({item.domain})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={timeExpired || !selectedTool}
+                    onClick={handleOrderTool}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)] shrink-0"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Order
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Rapport & Simulated Time */}
       <section className="p-4 space-y-4">

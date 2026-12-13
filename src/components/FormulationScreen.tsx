@@ -142,13 +142,13 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
 
       {showCluesDrawer && (
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
-          {(clinicalCase.screeningTools?.length ?? 0) > 0 && (
+          {(session.administeredScreenings?.length ?? 0) > 0 && (
             <div className="space-y-2">
               <h2 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-                Validated screening tool results
+                Administered screening tool results
               </h2>
               <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-                {clinicalCase.screeningTools!.map((tool) => (
+                {session.administeredScreenings.map((tool) => (
                   <div key={tool.id} className="p-3 text-clinical-sm space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-semibold text-[var(--text-primary)]">

@@ -1,12 +1,22 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
+  Download,
+  Printer,
   RotateCcw,
   ShieldAlert,
   XCircle,
 } from 'lucide-react';
+import {
+  buildDraftSoapNote,
+  evaluateSoapCompleteness,
+  formatSoapNoteMarkdown,
+  SoapNoteDraft,
+} from '../engine/soapNoteBuilder';
 import {
   ClinicalCase,
   DebriefReport,
@@ -28,11 +38,34 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
   onRetryCase,
   onReturnToLibrary,
 }) => {
-  const [activeTab, setActiveTab] = useState<'pivots' | 'missed' | 'transcript'>(
-    'pivots',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'pivots' | 'missed' | 'transcript' | 'soap'
+  >('pivots');
   const [expandedMissedIds, setExpandedMissedIds] = useState<Set<string>>(
     new Set(),
+  );
+
+  const initialSoap = useMemo(
+    () =>
+      buildDraftSoapNote(
+        clinicalCase,
+        session,
+        session.formulation ?? {
+          primaryDiagnosisId: '',
+          ruleOutIds: [],
+          riskLevel: 'Low',
+          riskFactors: [],
+          workupIds: [],
+        },
+      ),
+    [clinicalCase, session],
+  );
+  const [soapDraft, setSoapDraft] = useState<SoapNoteDraft>(initialSoap);
+  const [copiedSoap, setCopiedSoap] = useState(false);
+
+  const soapChecklist = useMemo(
+    () => evaluateSoapCompleteness(soapDraft),
+    [soapDraft],
   );
 
   const toggleRevealMissed = (id: string) => {
@@ -44,14 +77,56 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
     });
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleExportJsonReport = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      caseId: clinicalCase.id,
+      caseTitle: clinicalCase.title,
+      patient: clinicalCase.patientProfile.name,
+      mode: session.mode,
+      debrief,
+      soapNote: soapDraft,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${clinicalCase.id}-osce-report.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopySoap = async () => {
+    await navigator.clipboard.writeText(
+      formatSoapNoteMarkdown(clinicalCase, soapDraft),
+    );
+    setCopiedSoap(true);
+    setTimeout(() => setCopiedSoap(false), 1800);
+  };
+
+  const handleDownloadSoap = () => {
+    const md = formatSoapNoteMarkdown(clinicalCase, soapDraft);
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${clinicalCase.id}-soap-note.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const scoreColor =
-    debrief.totalScore >= 85
-      ? 'text-[var(--ok)]'
-      : debrief.totalScore >= 70
-        ? 'text-[var(--accent)]'
-        : debrief.totalScore >= 60
-          ? 'text-[var(--warn)]'
-          : 'text-[var(--danger)]';
+    !debrief.passedOsce
+      ? 'text-[var(--danger)]'
+      : debrief.totalScore >= 90
+        ? 'text-[var(--ok)]'
+        : 'text-[var(--accent)]';
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 space-y-6">
@@ -62,12 +137,13 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             <ShieldAlert className="h-6 w-6 text-[var(--danger)] shrink-0 mt-0.5" />
             <div className="space-y-1.5">
               <h2 className="text-clinical-heading font-bold text-[var(--danger)]">
-                Critical safety omission
+                Critical safety omission (OSCE remediation required)
               </h2>
               <p className="text-clinical-body text-[var(--text-primary)] max-w-[65ch]">
-                Regardless of total score, essential safety screening questions
-                were omitted during this interview. Skipping suicide, violence,
-                or acute medical-emergency screening compromises patient safety.
+                Regardless of raw points earned, essential safety screening
+                questions were omitted during this encounter. In PMHNP OSCE
+                exams, skipping suicide, violence, or acute medical-emergency
+                screening triggers an automatic remediation gate.
               </p>
               <ul className="list-disc pl-5 text-clinical-sm font-medium text-[var(--danger)] space-y-1 pt-1">
                 {debrief.missedSafetyQuestions.map((q) => (
@@ -81,7 +157,7 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
 
       {/* Score Masthead & 5 Competencies */}
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-        <div className="grid lg:grid-cols-[320px_1fr] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
+        <div className="grid lg:grid-cols-[330px_1fr] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
           <div className="p-6 flex flex-col justify-between gap-6">
             <div>
               <h1 className="font-display text-[1.75rem] font-bold tracking-[-0.03em] text-[var(--text-primary)]">
@@ -98,6 +174,15 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
               <div className="mt-1.5 text-clinical-heading font-semibold text-[var(--text-primary)]">
                 {debrief.gradeLabel}
               </div>
+              <p
+                className={`mt-1 text-clinical-sm font-semibold ${
+                  debrief.passedOsce ? 'text-[var(--ok)]' : 'text-[var(--danger)]'
+                }`}
+              >
+                {debrief.passedOsce
+                  ? 'OSCE threshold met (>= 80% and safety cleared)'
+                  : 'OSCE threshold not met'}
+              </p>
               <p className="mt-2 text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical">
                 {clinicalCase.patientProfile.name} ·{' '}
                 {session.mode === 'osce' ? 'OSCE exam mode' : 'Coach mode'} ·{' '}
@@ -105,7 +190,7 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="no-print flex flex-col gap-2">
               <button
                 type="button"
                 onClick={onRetryCase}
@@ -114,10 +199,28 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                 <RotateCcw className="h-4 w-4" />
                 Retry this case
               </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportJsonReport}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]"
+                >
+                  <Download className="h-4 w-4" />
+                  Export JSON
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={onReturnToLibrary}
-                className="inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]"
+                className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]"
               >
                 Return to case library
               </button>
@@ -235,6 +338,40 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
           </div>
         </div>
 
+        {debrief.closingReview && (
+          <div
+            className={`border-l-2 p-4 text-clinical-sm space-y-1 ${
+              debrief.closingReview.matched
+                ? 'border-[var(--ok)] bg-[var(--ok-soft)]'
+                : 'border-[var(--warn)] bg-[var(--warn-soft)]'
+            }`}
+          >
+            <div className="font-bold text-[var(--text-primary)]">
+              Closing informed consent and communication:{' '}
+              <span
+                className={
+                  debrief.closingReview.matched
+                    ? 'text-[var(--ok)]'
+                    : 'text-[var(--warn)]'
+                }
+              >
+                {debrief.closingReview.matched
+                  ? 'Therapeutic and patient-centered'
+                  : 'Suboptimal approach'}
+              </span>
+            </div>
+            <p className="text-[var(--text-secondary)]">
+              {debrief.closingReview.selectedOption.feedback}
+            </p>
+            {!debrief.closingReview.matched && (
+              <p className="text-[var(--text-primary)] pt-1">
+                <strong>Recommended approach:</strong>{' '}
+                {debrief.closingReview.recommendedOption.text}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="space-y-2.5">
           <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
             Workup and management decisions
@@ -284,9 +421,16 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
 
         {(clinicalCase.screeningTools?.length ?? 0) > 0 && (
           <div className="space-y-2.5">
-            <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-              Validated screening tool findings
-            </h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+                Validated screening tool findings
+              </h3>
+              <span className="text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical">
+                Targeted orderable scales administered:{' '}
+                {debrief.screeningReview.orderedTargetedCount}/
+                {debrief.screeningReview.totalTargetedOrderable}
+              </span>
+            </div>
             <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
               {clinicalCase.screeningTools!.map((tool) => {
                 const statusColor =
@@ -335,9 +479,9 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
         </div>
       </section>
 
-      {/* Deep-Dive Audit Panels */}
+      {/* Deep-Dive Audit & SOAP Note Panels */}
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-        <div className="flex flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
+        <div className="no-print flex flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4">
           <button
             type="button"
             onClick={() => setActiveTab('pivots')}
@@ -372,6 +516,17 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
             }`}
           >
             Annotated transcript ({session.transcript.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('soap')}
+            className={`border-b-2 px-4 py-3 text-clinical-sm font-semibold transition-[border-color,color] duration-150 ease-clinical ${
+              activeTab === 'soap'
+                ? 'border-[var(--accent)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Psychiatric SOAP note
           </button>
         </div>
 
@@ -530,6 +685,106 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {activeTab === 'soap' && (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-clinical-heading font-bold text-[var(--text-primary)]">
+                    Psychiatric evaluation SOAP note
+                  </h3>
+                  <p className="text-clinical-sm text-[var(--text-muted)]">
+                    Review and refine the generated documentation before
+                    copying or downloading for clinical logs.
+                  </p>
+                </div>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopySoap}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                  >
+                    {copiedSoap ? (
+                      <>
+                        <Check className="h-4 w-4 text-[var(--ok)]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" />
+                        Copy Markdown
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadSoap}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download .md
+                  </button>
+                </div>
+              </div>
+
+              {/* Completeness Checklist */}
+              <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
+                {soapChecklist.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-2 text-clinical-sm"
+                  >
+                    {item.passed ? (
+                      <CheckCircle2 className="h-4 w-4 text-[var(--ok)] shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-[var(--warn)] shrink-0 mt-0.5" />
+                    )}
+                    <span
+                      className={
+                        item.passed
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--warn)]'
+                      }
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid gap-4">
+                {(
+                  [
+                    ['subjective', 'S: Subjective (CC, HPI, History)'],
+                    ['objective', 'O: Objective (Vitals, MSE, Screening Scores)'],
+                    ['assessment', 'A: Assessment (DSM-5-TR, Rule-Outs, Risk)'],
+                    ['plan', 'P: Plan (Workup, Safety, Follow-Up)'],
+                  ] as const
+                ).map(([field, label]) => (
+                  <div key={field} className="space-y-1.5">
+                    <label
+                      htmlFor={`soap-${field}`}
+                      className="block text-clinical-sm font-bold text-[var(--text-primary)]"
+                    >
+                      {label}
+                    </label>
+                    <textarea
+                      id={`soap-${field}`}
+                      rows={field === 'objective' ? 7 : 5}
+                      value={soapDraft[field]}
+                      onChange={(e) =>
+                        setSoapDraft((prev) => ({
+                          ...prev,
+                          [field]: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

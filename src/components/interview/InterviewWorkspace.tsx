@@ -12,6 +12,7 @@ interface InterviewWorkspaceProps {
   clinicalCase: ClinicalCase;
   session: InterviewSessionState;
   onAskQuestion: (questionId: string) => void;
+  onAdministerScreening: (abbreviation: string) => void;
   onSetDifferentialTag: (diagnosisId: string, status: DifferentialStatus) => void;
   onToggleCriterion: (criterionId: string) => void;
   onConcludeInterview: () => void;
@@ -21,6 +22,7 @@ export const InterviewWorkspace: React.FC<InterviewWorkspaceProps> = ({
   clinicalCase,
   session,
   onAskQuestion,
+  onAdministerScreening,
   onSetDifferentialTag,
   onToggleCriterion,
   onConcludeInterview,
@@ -73,9 +75,13 @@ export const InterviewWorkspace: React.FC<InterviewWorkspaceProps> = ({
       </div>
 
       {/* 3-Pane Desktop Grid */}
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)_400px]">
+      <div className="grid gap-4 lg:grid-cols-[330px_minmax(0,1fr)_400px]">
         <div className={mobilePane === 'chart' ? 'block' : 'hidden lg:block'}>
-          <PatientChartPane clinicalCase={clinicalCase} session={session} />
+          <PatientChartPane
+            clinicalCase={clinicalCase}
+            session={session}
+            onAdministerScreening={onAdministerScreening}
+          />
         </div>
 
         <div

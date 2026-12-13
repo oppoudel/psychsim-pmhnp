@@ -9,6 +9,8 @@ import {
   RiskLevel,
   RubricWeight,
 } from '../types/clinical';
+import { getClosingPromptForCase } from './closingCommunication';
+import { getScreeningAvailability } from './screeningCatalog';
 
 const SYMPTOM_CATEGORIES = new Set([
   'HPI & Symptoms',
@@ -39,9 +41,15 @@ const RISK_ORDER: Record<RiskLevel, number> = {
   High: 2,
 };
 
-function computeGradeLabel(score: number): string {
+function computeGradeLabel(
+  score: number,
+  criticalSafetyOmission: boolean,
+): string {
+  if (criticalSafetyOmission) {
+    return 'Remediation Required (Critical Safety Omission)';
+  }
   if (score >= 90) return 'Distinction (OSCE Ready)';
-  if (score >= 80) return 'Proficient';
+  if (score >= 80) return 'Proficient (OSCE Pass)';
   if (score >= 70) return 'Competent (Needs Targeted Review)';
   if (score >= 60) return 'Borderline (Remediation Recommended)';
   return 'Unsatisfactory (Unsafe / Incomplete)';
@@ -51,23 +59,33 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function computeWeightedCoverage(
+/**
+ * Computes OSCE-winnable coverage where asking all critical + high questions
+ * yields 100% credit, and standard questions provide supplemental breadth credit
+ * (capped at 1.0) so students are never penalized for respecting OSCE time budgets.
+ */
+function computeOsceCalibratedCoverage(
   questions: QuestionNode[],
   askedSet: ReadonlySet<string>,
   weightMap: Record<RubricWeight, number>,
 ): number {
-  let totalWeight = 0;
-  let earnedWeight = 0;
+  let coreWeight = 0;
+  let coreEarned = 0;
+  let bonusEarned = 0;
+
   for (const q of questions) {
     const w = weightMap[q.rubricWeight];
     if (w <= 0) continue;
-    totalWeight += w;
-    if (askedSet.has(q.id)) {
-      earnedWeight += w;
+    if (q.rubricWeight === 'critical' || q.rubricWeight === 'high') {
+      coreWeight += w;
+      if (askedSet.has(q.id)) coreEarned += w;
+    } else if (askedSet.has(q.id)) {
+      bonusEarned += w * 0.5;
     }
   }
-  if (totalWeight === 0) return 1;
-  return earnedWeight / totalWeight;
+
+  if (coreWeight === 0) return 1;
+  return clamp01((coreEarned + bonusEarned) / coreWeight);
 }
 
 export function scoreInterview(
@@ -79,6 +97,16 @@ export function scoreInterview(
   const askedQuestions = state.transcript
     .map((t) => clinicalCase.questions.find((q) => q.id === t.questionId))
     .filter((q): q is QuestionNode => Boolean(q));
+
+  // Closing communication review (if selected)
+  const closingPrompt = getClosingPromptForCase(clinicalCase);
+  const recommendedClosing =
+    closingPrompt.options.find((o) => o.isRecommended) ??
+    closingPrompt.options[0];
+  const selectedClosing = state.selectedClosingOptionId
+    ? closingPrompt.options.find((o) => o.id === state.selectedClosingOptionId)
+    : undefined;
+  const closingMatched = Boolean(selectedClosing?.isRecommended);
 
   // 1. Interview Technique & Rapport (15%)
   const earlyTurns = state.transcript.slice(0, 5);
@@ -101,8 +129,19 @@ export function scoreInterview(
     1 - counterproductiveCount * 0.25 - leadingCount * 0.1,
   );
 
+  const closingBonus = selectedClosing
+    ? closingMatched
+      ? 0.05
+      : -0.05
+    : 0;
+
   const techniqueRaw = Math.round(
-    (earlyOpenScore * 0.4 + rapportScore * 0.35 + disciplineScore * 0.25) * 100,
+    clamp01(
+      earlyOpenScore * 0.4 +
+        rapportScore * 0.35 +
+        disciplineScore * 0.25 +
+        closingBonus,
+    ) * 100,
   );
 
   const techniqueHighlights: string[] = [
@@ -114,12 +153,19 @@ export function scoreInterview(
       `${counterproductiveCount} counterproductive/premature question(s) weakened therapeutic alliance`,
     );
   }
+  if (selectedClosing) {
+    techniqueHighlights.push(
+      closingMatched
+        ? 'Closing informed consent response aligned with therapeutic standards'
+        : 'Closing response missed shared decision-making or safety validation',
+    );
+  }
 
   // 2. Symptom Exploration (20%)
   const symptomQuestions = clinicalCase.questions.filter((q) =>
     SYMPTOM_CATEGORIES.has(q.category),
   );
-  const symptomCoverage = computeWeightedCoverage(
+  const symptomCoverage = computeOsceCalibratedCoverage(
     symptomQuestions,
     askedSet,
     WEIGHT_POINTS,
@@ -129,7 +175,8 @@ export function scoreInterview(
     (q) => askedSet.has(q.id) && WEIGHT_POINTS[q.rubricWeight] > 0,
   ).length;
   const totalUsefulSymptomCount = symptomQuestions.filter(
-    (q) => WEIGHT_POINTS[q.rubricWeight] > 0,
+    (q) =>
+      q.rubricWeight === 'critical' || q.rubricWeight === 'high',
   ).length;
 
   // 3. Differential & Rule-Out Rigor (25%)
@@ -141,7 +188,7 @@ export function scoreInterview(
       ((q.rubricWeight === 'critical' || q.rubricWeight === 'high') &&
         q.category !== 'Safety & Risk'),
   );
-  const diffQuestionCoverage = computeWeightedCoverage(
+  const diffQuestionCoverage = computeOsceCalibratedCoverage(
     differentialQuestions,
     askedSet,
     WEIGHT_POINTS,
@@ -155,20 +202,56 @@ export function scoreInterview(
   const missedRuleOutIds = [...expectedRuleOuts].filter(
     (id) => !selectedRuleOuts.has(id),
   );
+  const extraRuleOutCount = [...selectedRuleOuts].filter(
+    (id) => !expectedRuleOuts.has(id),
+  ).length;
   const ruleOutSelectionRatio =
     expectedRuleOuts.size > 0
-      ? matchedRuleOutIds.length / expectedRuleOuts.size
+      ? clamp01(
+          matchedRuleOutIds.length / expectedRuleOuts.size -
+            extraRuleOutCount * 0.15,
+        )
       : 1;
 
-  const differentialRaw = Math.round(
-    (diffQuestionCoverage * 0.8 + ruleOutSelectionRatio * 0.2) * 100,
+  // Administered targeted orderable screening tools evaluation
+  const orderableCaseTools = (clinicalCase.screeningTools ?? []).filter(
+    (t) => getScreeningAvailability(t) === 'orderable',
   );
+  const administered = state.administeredScreenings ?? [];
+  const orderedOrderableTargeted = administered.filter(
+    (a) =>
+      a.isCaseTargeted &&
+      orderableCaseTools.some((t) => t.abbreviation === a.abbreviation),
+  );
+  const orderedDistractorCount = administered.filter(
+    (a) => !a.isCaseTargeted,
+  ).length;
+
+  const screeningRatio =
+    orderableCaseTools.length > 0
+      ? clamp01(
+          orderedOrderableTargeted.length / orderableCaseTools.length -
+            Math.max(0, orderedDistractorCount - 1) * 0.2,
+        )
+      : 1;
+
+  const differentialRaw =
+    orderableCaseTools.length > 0
+      ? Math.round(
+          (diffQuestionCoverage * 0.7 +
+            ruleOutSelectionRatio * 0.2 +
+            screeningRatio * 0.1) *
+            100,
+        )
+      : Math.round(
+          (diffQuestionCoverage * 0.8 + ruleOutSelectionRatio * 0.2) * 100,
+        );
 
   // 4. Safety & Risk Assessment (25%)
   const safetyQuestions = clinicalCase.questions.filter(
     (q) => q.category === 'Safety & Risk',
   );
-  const safetyCoverage = computeWeightedCoverage(
+  const safetyCoverage = computeOsceCalibratedCoverage(
     safetyQuestions,
     askedSet,
     SAFETY_WEIGHT_POINTS,
@@ -223,13 +306,21 @@ export function scoreInterview(
   const contraindicatedWorkupIds = clinicalCase.workupOptions
     .filter((w) => w.isContraindicated && selectedWorkupIds.has(w.id))
     .map((w) => w.id);
+  const unindicatedOptionalCount = clinicalCase.workupOptions.filter(
+    (w) =>
+      !w.isRecommended &&
+      !w.isContraindicated &&
+      selectedWorkupIds.has(w.id),
+  ).length;
 
   const workupRecall =
     recommendedWorkupIds.size > 0
       ? matchedWorkupIds.length / recommendedWorkupIds.size
       : 1;
   const workupAccuracy = clamp01(
-    workupRecall - contraindicatedWorkupIds.length * 0.35,
+    workupRecall -
+      contraindicatedWorkupIds.length * 0.35 -
+      unindicatedOptionalCount * 0.1,
   );
 
   const accuracyRaw = Math.round(
@@ -259,8 +350,9 @@ export function scoreInterview(
       weightPercent: 20,
       rawScore: symptomsRaw,
       weightedPoints: Number(((symptomsRaw * 20) / 100).toFixed(1)),
-      summary: `Explored ${askedSymptomCount} of ${totalUsefulSymptomCount} high-value symptom history questions across onset, duration, and functional impact.`,
+      summary: `Explored ${askedSymptomCount} symptom questions (covering ${symptomsRaw}% of core critical/high items across onset, duration, and impact).`,
       highlights: [
+        `Core critical/high symptom items in case: ${totalUsefulSymptomCount}`,
         `Discovered ${state.discoveredClues.length} distinct clinical clue(s)`,
         `Triggered ${state.mseUpdates.length} dynamic MSE observation(s)`,
       ],
@@ -273,10 +365,11 @@ export function scoreInterview(
       weightedPoints: Number(((differentialRaw * 25) / 100).toFixed(1)),
       summary:
         differentialRaw >= 80
-          ? 'Effectively elicited pivot history and medical/substance mimics to narrow the differential.'
-          : 'One or more diagnostic pivot or medical/substance rule-out questions were missed.',
+          ? 'Effectively elicited pivot history, targeted screening scales, and medical/substance rule-outs.'
+          : 'One or more diagnostic pivot questions, targeted scales, or medical/substance rule-outs were missed.',
       highlights: [
-        `Key rule-outs identified in formulation: ${matchedRuleOutIds.length}/${expectedRuleOuts.size}`,
+        `Key rule-outs matched: ${matchedRuleOutIds.length}/${expectedRuleOuts.size}`,
+        `Targeted orderable screenings administered: ${orderedOrderableTargeted.length}/${orderableCaseTools.length}`,
       ],
     },
     {
@@ -286,7 +379,7 @@ export function scoreInterview(
       rawScore: safetyRaw,
       weightedPoints: Number(((safetyRaw * 25) / 100).toFixed(1)),
       summary: criticalSafetyOmission
-        ? 'CRITICAL OMISSION: Essential safety screening questions were skipped.'
+        ? 'CRITICAL OMISSION: Essential safety screening questions were skipped (automatic OSCE remediation trigger).'
         : 'Completed critical safety screening and risk stratification.',
       highlights: [
         `Safety domain coverage: ${Math.round(safetyCoverage * 100)}%`,
@@ -316,6 +409,8 @@ export function scoreInterview(
       Math.round(competencies.reduce((sum, c) => sum + c.weightedPoints, 0)),
     ),
   );
+
+  const passedOsce = !criticalSafetyOmission && totalScore >= 80;
 
   // Missed critical & high-yield questions audit (critical first)
   const weightRank: Record<RubricWeight, number> = {
@@ -354,7 +449,8 @@ export function scoreInterview(
 
   return {
     totalScore,
-    gradeLabel: computeGradeLabel(totalScore),
+    passedOsce,
+    gradeLabel: computeGradeLabel(totalScore, criticalSafetyOmission),
     criticalSafetyOmission,
     missedSafetyQuestions,
     competencies,
@@ -376,6 +472,18 @@ export function scoreInterview(
       matchedWorkupIds,
       missedWorkupIds,
       contraindicatedWorkupIds,
+    },
+    closingReview: selectedClosing
+      ? {
+          selectedOption: selectedClosing,
+          recommendedOption: recommendedClosing,
+          matched: closingMatched,
+        }
+      : undefined,
+    screeningReview: {
+      orderedTargetedCount: orderedOrderableTargeted.length,
+      totalTargetedOrderable: orderableCaseTools.length,
+      orderedDistractorCount,
     },
   };
 }

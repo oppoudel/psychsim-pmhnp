@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -13,13 +13,15 @@ import {
   createCaseTemplate,
   validateClinicalCase,
 } from '../engine/caseValidator';
-import { ClinicalCase } from '../types/clinical';
+import { CaseSummary, ClinicalCase } from '../types/clinical';
+import { CaseBuilderTab } from './CaseBuilderTab';
 
 interface CaseInspectorModalProps {
   isOpen: boolean;
   onClose: () => void;
-  allCases: ClinicalCase[];
-  customCaseIds: Set<string>;
+  caseSummaries: CaseSummary[];
+  customCases: ClinicalCase[];
+  onLoadBuiltInCase: (id: string) => Promise<ClinicalCase | undefined>;
   onImportCase: (c: ClinicalCase) => void;
   onDeleteCustomCase: (id: string) => void;
 }
@@ -27,25 +29,61 @@ interface CaseInspectorModalProps {
 export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
   isOpen,
   onClose,
-  allCases,
-  customCaseIds,
+  caseSummaries,
+  customCases,
+  onLoadBuiltInCase,
   onImportCase,
   onDeleteCustomCase,
 }) => {
-  const [tab, setTab] = useState<'inspect' | 'import'>('inspect');
+  const [tab, setTab] = useState<'inspect' | 'import' | 'builder'>('inspect');
   const [selectedId, setSelectedId] = useState<string>('template');
+  const [inspectedCase, setInspectedCase] = useState<ClinicalCase | null>(null);
+  const [loadingCase, setLoadingCase] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [importText, setImportText] = useState('');
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    let active = true;
+    if (!isOpen || selectedId === 'template') {
+      setInspectedCase(null);
+      return;
+    }
+    const custom = customCases.find((c) => c.id === selectedId);
+    if (custom) {
+      setInspectedCase(custom);
+      return;
+    }
+    setLoadingCase(true);
+    onLoadBuiltInCase(selectedId)
+      .then((loaded) => {
+        if (active) setInspectedCase(loaded ?? null);
+      })
+      .finally(() => {
+        if (active) setLoadingCase(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, selectedId, customCases, onLoadBuiltInCase]);
+
   const inspectedJson = useMemo(() => {
     if (selectedId === 'template') {
       return JSON.stringify(createCaseTemplate(), null, 2);
     }
-    const found = allCases.find((c) => c.id === selectedId);
-    return found ? JSON.stringify(found, null, 2) : '';
-  }, [selectedId, allCases]);
+    if (!inspectedCase) return '';
+    return JSON.stringify(inspectedCase, null, 2);
+  }, [selectedId, inspectedCase]);
 
   const parsedImport = useMemo(() => {
     if (!importText.trim()) return null;
@@ -103,20 +141,23 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
     setImportText('');
   };
 
-  const customList = allCases.filter((c) => customCaseIds.has(c.id));
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1e26]/50 p-4 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Case inspector, JSON import, and visual builder"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1e26]/50 p-4 backdrop-blur-xs"
+    >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
           <div>
             <h2 className="font-display text-clinical-heading font-bold text-[var(--text-primary)]">
-              Case schema inspector and JSON import
+              Case schema inspector, JSON import, and visual builder
             </h2>
             <p className="mt-0.5 text-clinical-sm text-[var(--text-muted)]">
-              Inspect built-in DSM-5-TR case JSON, export a starter template, or
-              validate and import custom cases locally.
+              Inspect built-in DSM-5-TR case JSON, author new cases visually, or
+              validate and import JSON locally.
             </p>
           </div>
           <button
@@ -130,7 +171,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
         </div>
 
         {/* Underline Tabs */}
-        <div className="flex border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6">
+        <div className="flex flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6">
           <button
             type="button"
             onClick={() => setTab('inspect')}
@@ -140,7 +181,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            Inspect and export schema
+            Inspect and export JSON
           </button>
           <button
             type="button"
@@ -151,7 +192,18 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            Import custom JSON case ({customList.length})
+            Import JSON ({customCases.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('builder')}
+            className={`border-b-2 px-4 py-2.5 text-clinical-sm font-semibold transition-[border-color,color] duration-150 ease-clinical ${
+              tab === 'builder'
+                ? 'border-[var(--accent)] text-[var(--accent)]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Visual case builder
           </button>
         </div>
 
@@ -169,10 +221,10 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                   <option value="template">
                     Starter blank case template (ClinicalCase schema)
                   </option>
-                  {allCases.map((c) => (
+                  {caseSummaries.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.caseNumber ? `Case ${c.caseNumber}: ` : ''}
-                      {c.title} ({c.questions.length} questions)
+                      {c.title}
                     </option>
                   ))}
                 </select>
@@ -180,8 +232,9 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    disabled={loadingCase || !inspectedJson}
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)] disabled:opacity-50"
                   >
                     {copied ? (
                       <>
@@ -197,8 +250,9 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                   </button>
                   <button
                     type="button"
+                    disabled={loadingCase || !inspectedJson}
                     onClick={handleDownload}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:opacity-50"
                   >
                     <Download className="h-4 w-4" />
                     Export .json
@@ -207,10 +261,10 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
               </div>
 
               <pre className="max-h-[460px] overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[#0f1e26] p-4 text-clinical-sm leading-relaxed text-[#e6edf2] clinical-scroll">
-                {inspectedJson}
+                {loadingCase ? 'Loading case JSON...' : inspectedJson}
               </pre>
             </>
-          ) : (
+          ) : tab === 'import' ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)]">
@@ -320,13 +374,13 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 </div>
               )}
 
-              {customList.length > 0 && (
+              {customCases.length > 0 && (
                 <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
                   <h3 className="text-clinical-sm font-bold text-[var(--text-secondary)]">
                     Saved custom cases
                   </h3>
                   <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-                    {customList.map((c) => (
+                    {customCases.map((c) => (
                       <div
                         key={c.id}
                         className="flex items-center justify-between px-3.5 py-2.5 text-clinical-sm"
@@ -353,6 +407,8 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 </div>
               )}
             </>
+          ) : (
+            <CaseBuilderTab onSaveCase={onImportCase} />
           )}
         </div>
       </div>

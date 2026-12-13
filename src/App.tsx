@@ -1,39 +1,78 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CaseInspectorModal } from './components/CaseInspectorModal';
 import { CaseLibrary } from './components/CaseLibrary';
+import { ClosingCommunicationScreen } from './components/ClosingCommunicationScreen';
 import { DebriefScreen } from './components/DebriefScreen';
 import { FormulationScreen } from './components/FormulationScreen';
 import { LayoutShell } from './components/LayoutShell';
 import { InterviewWorkspace } from './components/interview/InterviewWorkspace';
-import { BUILT_IN_CASES } from './data/cases';
+import { BUILT_IN_CASE_MANIFEST } from './data/cases/manifest';
 import { usePsychSimStore } from './store/usePsychSimStore';
+import { CaseSummary } from './types/clinical';
 
 export function App() {
   const {
     completedCases,
+    attemptHistory,
     customCases,
     preferredMode,
     activeView,
     activeSession,
+    loadedBuiltInCases,
+    isLoadingCase,
     setPreferredMode,
+    ensureCaseLoaded,
     startCase,
+    resumeActiveSession,
+    discardActiveSession,
     exitToLibrary,
     askQuestion,
+    administerScreening,
     setDifferentialTag,
     toggleCriterion,
     goToFormulation,
     returnToInterview,
     submitFormulation,
+    selectClosingResponse,
+    completeClosingAndScore,
     importCustomCase,
     deleteCustomCase,
   } = usePsychSimStore();
 
   const [inspectorOpen, setInspectorOpen] = useState(false);
 
-  const allCases = useMemo(
-    () => [...BUILT_IN_CASES, ...customCases],
+  // Hydrate persisted activeSession case chunk after a page reload
+  useEffect(() => {
+    if (activeView === 'workspace' && activeSession) {
+      void ensureCaseLoaded(activeSession.caseId);
+    }
+  }, [activeView, activeSession, ensureCaseLoaded]);
+
+  const customSummaries: CaseSummary[] = useMemo(
+    () =>
+      customCases.map((c) => ({
+        id: c.id,
+        caseNumber: c.caseNumber,
+        title: c.title,
+        difficulty: c.difficulty,
+        estimatedMinutes: c.estimatedMinutes,
+        timeBudgetMinutes: c.timeBudgetMinutes,
+        clinicalDomainTag: c.clinicalDomainTag,
+        chiefComplaint: c.chiefComplaint,
+        patientName: c.patientProfile.name,
+        patientAge: c.patientProfile.age,
+        patientPronouns: c.patientProfile.pronouns,
+        setting: c.patientProfile.setting,
+        riskLevel: c.hiddenDiagnosis.riskLevel,
+      })),
     [customCases],
   );
+
+  const allSummaries = useMemo(
+    () => [...BUILT_IN_CASE_MANIFEST, ...customSummaries],
+    [customSummaries],
+  );
+
   const customCaseIds = useMemo(
     () => new Set(customCases.map((c) => c.id)),
     [customCases],
@@ -41,8 +80,11 @@ export function App() {
 
   const activeCase = useMemo(() => {
     if (!activeSession) return undefined;
-    return allCases.find((c) => c.id === activeSession.caseId);
-  }, [allCases, activeSession]);
+    return (
+      customCases.find((c) => c.id === activeSession.caseId) ??
+      loadedBuiltInCases[activeSession.caseId]
+    );
+  }, [customCases, loadedBuiltInCases, activeSession]);
 
   return (
     <>
@@ -60,14 +102,24 @@ export function App() {
         }
         onExitToLibrary={activeView === 'workspace' ? exitToLibrary : undefined}
       >
-        {activeView === 'library' || !activeSession || !activeCase ? (
+        {activeView === 'workspace' && activeSession && !activeCase ? (
+          <div className="flex flex-1 items-center justify-center p-12 text-clinical-body text-[var(--text-muted)]">
+            {isLoadingCase
+              ? 'Loading clinical case scenario...'
+              : 'Unable to load clinical case.'}
+          </div>
+        ) : activeView === 'library' || !activeSession || !activeCase ? (
           <CaseLibrary
-            cases={allCases}
+            cases={allSummaries}
             customCaseIds={customCaseIds}
             completedCases={completedCases}
+            attemptHistory={attemptHistory}
+            activeSession={activeSession}
             preferredMode={preferredMode}
             onSelectMode={setPreferredMode}
-            onStartCase={startCase}
+            onStartCase={(id, mode) => void startCase(id, mode)}
+            onResumeSession={() => void resumeActiveSession()}
+            onDiscardSession={discardActiveSession}
             onOpenInspector={() => setInspectorOpen(true)}
           />
         ) : activeSession.phase === 'interview' ? (
@@ -75,6 +127,7 @@ export function App() {
             clinicalCase={activeCase}
             session={activeSession}
             onAskQuestion={askQuestion}
+            onAdministerScreening={administerScreening}
             onSetDifferentialTag={setDifferentialTag}
             onToggleCriterion={toggleCriterion}
             onConcludeInterview={goToFormulation}
@@ -86,12 +139,19 @@ export function App() {
             onReturnToInterview={returnToInterview}
             onSubmitFormulation={submitFormulation}
           />
+        ) : activeSession.phase === 'closing' ? (
+          <ClosingCommunicationScreen
+            clinicalCase={activeCase}
+            session={activeSession}
+            onSelectOption={selectClosingResponse}
+            onCompleteDebrief={completeClosingAndScore}
+          />
         ) : activeSession.debrief ? (
           <DebriefScreen
             clinicalCase={activeCase}
             session={activeSession}
             debrief={activeSession.debrief}
-            onRetryCase={() => startCase(activeCase.id, activeSession.mode)}
+            onRetryCase={() => void startCase(activeCase.id, activeSession.mode)}
             onReturnToLibrary={exitToLibrary}
           />
         ) : null}
@@ -100,8 +160,9 @@ export function App() {
       <CaseInspectorModal
         isOpen={inspectorOpen}
         onClose={() => setInspectorOpen(false)}
-        allCases={allCases}
-        customCaseIds={customCaseIds}
+        caseSummaries={allSummaries}
+        customCases={customCases}
+        onLoadBuiltInCase={ensureCaseLoaded}
         onImportCase={importCustomCase}
         onDeleteCustomCase={deleteCustomCase}
       />

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
   ChevronDown,
@@ -60,6 +60,29 @@ export const QuestionAndScratchpadPane: React.FC<
   );
   const [search, setSearch] = useState('');
   const [askedExpanded, setAskedExpanded] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inField =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT';
+      if (inField) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        setActiveTab('questions');
+        setTimeout(() => searchInputRef.current?.focus(), 0);
+      } else if (e.key === '1') {
+        setActiveTab('questions');
+      } else if (e.key === '2') {
+        setActiveTab('scratchpad');
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
 
   const partitions = useMemo(
     () => getQuestionPartitions(clinicalCase, session),
@@ -132,10 +155,11 @@ export const QuestionAndScratchpadPane: React.FC<
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search follow-up questions"
+                placeholder="Search follow-up questions (press /)"
                 className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] py-2 pl-9 pr-3 text-clinical-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
               />
             </div>

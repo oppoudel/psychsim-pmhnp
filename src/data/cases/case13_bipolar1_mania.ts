@@ -6,7 +6,7 @@ export const case13Bipolar1Mania: ClinicalCase = {
   title: '"I haven\'t needed sleep in five days and I\'m launching three companies"',
   difficulty: 'Intermediate',
   estimatedMinutes: 16,
-  timeBudgetMinutes: 20,
+  timeBudgetMinutes: 25,
   clinicalDomainTag: 'Bipolar I Disorder — Acute Mania with Psychotic Features',
   chiefComplaint:
     '"I haven\'t needed sleep in five days and I\'m launching three companies—honestly my sister dragged me here for no reason."',

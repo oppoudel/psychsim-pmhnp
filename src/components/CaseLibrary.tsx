@@ -1,19 +1,33 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, FileJson, Search } from 'lucide-react';
 import {
+  ArrowRight,
+  BookOpen,
+  FileJson,
+  Play,
+  Search,
+  Trash2,
+} from 'lucide-react';
+import {
+  AttemptHistoryRecord,
   CaseCompletionRecord,
-  ClinicalCase,
+  CaseSummary,
+  CompetencyId,
   Difficulty,
   InterviewMode,
+  InterviewSessionState,
 } from '../types/clinical';
 
 interface CaseLibraryProps {
-  cases: ClinicalCase[];
+  cases: CaseSummary[];
   customCaseIds: Set<string>;
   completedCases: Record<string, CaseCompletionRecord>;
+  attemptHistory: AttemptHistoryRecord[];
+  activeSession: InterviewSessionState | null;
   preferredMode: InterviewMode;
   onSelectMode: (mode: InterviewMode) => void;
   onStartCase: (caseId: string, mode: InterviewMode) => void;
+  onResumeSession: () => void;
+  onDiscardSession: () => void;
   onOpenInspector: () => void;
 }
 
@@ -30,13 +44,25 @@ const DIFFICULTY_FILTERS: Array<'All' | Difficulty> = [
   'Complex',
 ];
 
+const COMPETENCY_LABELS: Array<{ id: CompetencyId; label: string }> = [
+  { id: 'technique', label: 'Technique & Rapport' },
+  { id: 'symptoms', label: 'Symptom Exploration' },
+  { id: 'differential', label: 'Differential Rigor' },
+  { id: 'safety', label: 'Safety Assessment' },
+  { id: 'accuracy', label: 'Diagnosis & Workup' },
+];
+
 export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   cases,
   customCaseIds,
   completedCases,
+  attemptHistory,
+  activeSession,
   preferredMode,
   onSelectMode,
   onStartCase,
+  onResumeSession,
+  onDiscardSession,
   onOpenInspector,
 }) => {
   const [search, setSearch] = useState('');
@@ -71,7 +97,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
         c.title.toLowerCase().includes(q) ||
         c.chiefComplaint.toLowerCase().includes(q) ||
         c.clinicalDomainTag.toLowerCase().includes(q) ||
-        c.patientProfile.name.toLowerCase().includes(q) ||
+        c.patientName.toLowerCase().includes(q) ||
         String(c.caseNumber ?? '').includes(q)
       );
     });
@@ -95,6 +121,54 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
     return Math.round(sum / records.length);
   }, [completedCases]);
 
+  const competencyAverages = useMemo(() => {
+    if (attemptHistory.length === 0) return null;
+    const totals: Record<CompetencyId, number> = {
+      technique: 0,
+      symptoms: 0,
+      differential: 0,
+      safety: 0,
+      accuracy: 0,
+    };
+    for (const attempt of attemptHistory) {
+      for (const { id } of COMPETENCY_LABELS) {
+        totals[id] += attempt.competencyScores[id] ?? 0;
+      }
+    }
+    const avgs = COMPETENCY_LABELS.map((c) => ({
+      id: c.id,
+      label: c.label,
+      avg: Math.round(totals[c.id] / attemptHistory.length),
+    }));
+    const weakest = [...avgs].sort((a, b) => a.avg - b.avg)[0];
+    return { avgs, weakest };
+  }, [attemptHistory]);
+
+  const recommendedCase = useMemo(() => {
+    if (!competencyAverages) return null;
+    const failedSafety = Object.values(completedCases).find(
+      (r) => !r.passedSafety,
+    );
+    if (failedSafety) {
+      return cases.find((c) => c.id === failedSafety.caseId) ?? null;
+    }
+    const unstarted = cases.filter((c) => !completedCases[c.id]);
+    if (unstarted.length === 0) return cases[0] ?? null;
+    if (competencyAverages.weakest.id === 'safety') {
+      return (
+        unstarted.find((c) => c.riskLevel === 'High') ??
+        unstarted.find((c) => c.riskLevel === 'Moderate') ??
+        unstarted[0]
+      );
+    }
+    return unstarted[0];
+  }, [competencyAverages, completedCases, cases]);
+
+  const activeCaseSummary = useMemo(() => {
+    if (!activeSession || activeSession.phase === 'debrief') return null;
+    return cases.find((c) => c.id === activeSession.caseId) ?? null;
+  }, [activeSession, cases]);
+
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       {/* Direct-to-content Clinical Masthead */}
@@ -104,8 +178,9 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
             Diagnostic interview cases
           </h1>
           <p className="text-clinical-body text-[var(--text-secondary)]">
-            Practice follow-up questioning, differential rule-outs, and safety
-            risk stratification across structured clinical encounters.
+            Practice follow-up questioning, screening selection, differential
+            rule-outs, and safety risk stratification across {cases.length}{' '}
+            clinical scenarios.
           </p>
           <p className="text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical pt-0.5">
             {completedCount} of {cases.length} completed
@@ -158,17 +233,104 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color,border-color,color] duration-150 ease-clinical hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <FileJson className="h-4 w-4" />
-              Inspect or import JSON
+              Inspect, import, or build case
             </button>
           </div>
 
           <p className="text-clinical-sm text-[var(--text-muted)]">
             {preferredMode === 'coach'
-              ? 'Coach mode displays question style tags and unlock hints without a timer.'
-              : 'OSCE exam mode hides all coaching tags and enforces the simulated time budget.'}
+              ? 'Coach mode displays question style tags, unlock hints, and screening interpretations.'
+              : 'OSCE exam mode hides coaching hints, enforces time budgets, and withholds orderable scales until ordered.'}
           </p>
         </div>
       </section>
+
+      {/* Auto-Saved Session Resume Bar */}
+      {activeCaseSummary && activeSession && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-5 py-3.5">
+          <div className="text-clinical-sm">
+            <span className="font-bold text-[var(--accent)]">
+              In-progress encounter saved:
+            </span>{' '}
+            <span className="font-semibold text-[var(--text-primary)]">
+              {activeCaseSummary.caseNumber
+                ? `Case ${activeCaseSummary.caseNumber}: `
+                : ''}
+              {activeCaseSummary.title}
+            </span>{' '}
+            <span className="text-[var(--text-secondary)] tabular-nums-clinical">
+              ({activeSession.transcript.length} questions ·{' '}
+              {activeSession.timeElapsed} min elapsed)
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onDiscardSession}
+              className="inline-flex items-center gap-1 text-clinical-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--danger)]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Discard
+            </button>
+            <button
+              type="button"
+              onClick={onResumeSession}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Resume interview
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Longitudinal Competency Analytics & Remediation Strip */}
+      {competencyAverages && (
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 flex-1">
+            {competencyAverages.avgs.map((c) => (
+              <div key={c.id}>
+                <div className="text-clinical-sm text-[var(--text-muted)]">
+                  {c.label}
+                </div>
+                <div
+                  className={`text-clinical-heading font-bold tabular-nums-clinical ${
+                    c.avg >= 80
+                      ? 'text-[var(--ok)]'
+                      : c.avg >= 65
+                        ? 'text-[var(--accent)]'
+                        : 'text-[var(--danger)]'
+                  }`}
+                >
+                  {c.avg}%
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {recommendedCase && (
+            <div className="flex flex-wrap items-center gap-3 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] pt-3 lg:pt-0 lg:pl-5 shrink-0">
+              <div className="text-clinical-sm">
+                <div className="text-[var(--text-muted)]">
+                  Focus area: {competencyAverages.weakest.label}
+                </div>
+                <div className="font-semibold text-[var(--text-primary)]">
+                  Recommended: Case {recommendedCase.caseNumber ?? ''}{' '}
+                  {recommendedCase.clinicalDomainTag}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onStartCase(recommendedCase.id, preferredMode)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                Practice next
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Filter Bar */}
       <section className="flex flex-wrap items-center gap-3">
@@ -292,8 +454,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                   </p>
 
                   <p className="mt-3 text-clinical-sm text-[var(--text-muted)]">
-                    {c.patientProfile.name}, {c.patientProfile.age}yo (
-                    {c.patientProfile.pronouns})
+                    {c.patientName}, {c.patientAge}yo ({c.patientPronouns})
                   </p>
                   <p className="mt-1 text-clinical-body italic text-[var(--text-secondary)] line-clamp-2">
                     {c.chiefComplaint}

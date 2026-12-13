@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { case01Bipolar2 } from '../../data/cases/case01_bipolar2';
 import {
+  administerScreeningTool,
   askQuestion,
   createInitialSession,
   getQuestionPartitions,
@@ -104,5 +105,32 @@ describe('simulationEngine', () => {
 
     session = toggleCriterion(session, 'crit-mde-mood');
     expect(session.checkedCriteriaIds).not.toContain('crit-mde-mood');
+  });
+
+  it('starts with intake screeners only and supports ordering targeted or distractor scales', () => {
+    let session = createInitialSession(case01Bipolar2, 'osce');
+    // PHQ-9 is intake; MDQ and C-SSRS are orderable (no Turn-0 bipolar spoiler!)
+    expect(session.administeredScreenings.map((s) => s.abbreviation)).toEqual([
+      'PHQ-9',
+    ]);
+
+    session = administerScreeningTool(case01Bipolar2, session, 'MDQ');
+    expect(session.timeElapsed).toBe(1);
+    const mdq = session.administeredScreenings.find(
+      (s) => s.abbreviation === 'MDQ',
+    );
+    expect(mdq?.isCaseTargeted).toBe(true);
+    expect(mdq?.status).toBe('positive');
+
+    session = administerScreeningTool(case01Bipolar2, session, 'AUDIT-C');
+    const audit = session.administeredScreenings.find(
+      (s) => s.abbreviation === 'AUDIT-C',
+    );
+    expect(audit?.isCaseTargeted).toBe(false);
+    expect(audit?.status).toBe('negative');
+
+    expect(() =>
+      administerScreeningTool(case01Bipolar2, session, 'MDQ'),
+    ).toThrow();
   });
 });

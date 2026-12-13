@@ -163,6 +163,8 @@ export type ScreeningStatus =
   | 'borderline'
   | 'negative';
 
+export type ScreeningAvailability = 'intake' | 'orderable';
+
 export interface ScreeningToolFinding {
   id: string;
   toolName: string;
@@ -172,6 +174,42 @@ export interface ScreeningToolFinding {
   status: ScreeningStatus;
   keyFindings: string[];
   clinicalSignificance: string;
+  availability?: ScreeningAvailability;
+  turnCost?: number;
+}
+
+export interface AdministeredScreeningRecord {
+  id: string;
+  abbreviation: string;
+  toolName: string;
+  score: string;
+  severity: string;
+  status: ScreeningStatus;
+  keyFindings: string[];
+  clinicalSignificance: string;
+  isCaseTargeted: boolean;
+  turnAdministered: number;
+}
+
+export type ClosingStyle =
+  | 'therapeutic'
+  | 'jargon'
+  | 'dismissive'
+  | 'acquiescent';
+
+export interface ClosingOption {
+  id: string;
+  text: string;
+  style: ClosingStyle;
+  isRecommended: boolean;
+  patientReaction: string;
+  feedback: string;
+}
+
+export interface ClosingCommunicationPrompt {
+  contextLabel: string;
+  patientPushback: string;
+  options: ClosingOption[];
 }
 
 export interface HiddenDiagnosis {
@@ -194,11 +232,28 @@ export interface ClinicalCase {
   chiefComplaint: string;
   patientProfile: PatientProfile;
   screeningTools?: ScreeningToolFinding[];
+  closingPrompt?: ClosingCommunicationPrompt;
   hiddenDiagnosis: HiddenDiagnosis;
   questions: QuestionNode[];
   criteriaChecklist: DiagnosticCriterion[];
   possibleDiagnoses: DiagnosisOption[];
   workupOptions: WorkupOption[];
+}
+
+export interface CaseSummary {
+  id: string;
+  caseNumber?: number;
+  title: string;
+  difficulty: Difficulty;
+  estimatedMinutes: number;
+  timeBudgetMinutes: number;
+  clinicalDomainTag: string;
+  chiefComplaint: string;
+  patientName: string;
+  patientAge: number;
+  patientPronouns: string;
+  setting: string;
+  riskLevel: RiskLevel;
 }
 
 export interface TranscriptEntry {
@@ -244,20 +299,24 @@ export interface InterviewSessionState {
   transcript: TranscriptEntry[];
   discoveredClues: ClinicalClue[];
   mseUpdates: MseUpdateEntry[];
+  administeredScreenings: AdministeredScreeningRecord[];
   differentialTags: Record<string, DifferentialStatus>;
   checkedCriteriaIds: string[];
-  phase: 'interview' | 'formulation' | 'debrief';
+  phase: 'interview' | 'formulation' | 'closing' | 'debrief';
   formulation?: FormulationSubmission;
+  selectedClosingOptionId?: string;
   debrief?: DebriefReport;
 }
 
+export type CompetencyId =
+  | 'technique'
+  | 'symptoms'
+  | 'differential'
+  | 'safety'
+  | 'accuracy';
+
 export interface CompetencyScore {
-  id:
-    | 'technique'
-    | 'symptoms'
-    | 'differential'
-    | 'safety'
-    | 'accuracy';
+  id: CompetencyId;
   label: string;
   weightPercent: number;
   rawScore: number;
@@ -291,6 +350,7 @@ export interface FormulationReview {
 
 export interface DebriefReport {
   totalScore: number;
+  passedOsce: boolean;
   gradeLabel: string;
   criticalSafetyOmission: boolean;
   missedSafetyQuestions: QuestionNode[];
@@ -298,6 +358,16 @@ export interface DebriefReport {
   missedCriticalAndHighQuestions: QuestionNode[];
   pivotMap: PivotMapItem[];
   formulationReview: FormulationReview;
+  closingReview?: {
+    selectedOption: ClosingOption;
+    recommendedOption: ClosingOption;
+    matched: boolean;
+  };
+  screeningReview: {
+    orderedTargetedCount: number;
+    totalTargetedOrderable: number;
+    orderedDistractorCount: number;
+  };
 }
 
 export interface CaseCompletionRecord {
@@ -307,6 +377,17 @@ export interface CaseCompletionRecord {
   lastCompletedAt: string;
   lastMode: InterviewMode;
   passedSafety: boolean;
+  passedOsce?: boolean;
+}
+
+export interface AttemptHistoryRecord {
+  caseId: string;
+  completedAt: string;
+  mode: InterviewMode;
+  totalScore: number;
+  passedOsce: boolean;
+  criticalSafetyOmission: boolean;
+  competencyScores: Record<CompetencyId, number>;
 }
 
 export interface ValidationResult {

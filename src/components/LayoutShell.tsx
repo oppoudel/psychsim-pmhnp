@@ -6,7 +6,7 @@ interface LayoutShellProps {
   children: React.ReactNode;
   activeCase?: ClinicalCase;
   activeMode?: InterviewMode;
-  activePhase?: 'interview' | 'formulation' | 'debrief';
+  activePhase?: 'interview' | 'formulation' | 'closing' | 'debrief';
   onExitToLibrary?: () => void;
 }
 
@@ -17,20 +17,9 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
   activePhase,
   onExitToLibrary,
 }) => {
-  const handleBackClick = () => {
-    if (!onExitToLibrary) return;
-    if (activePhase === 'interview' || activePhase === 'formulation') {
-      const confirmed = window.confirm(
-        'Return to the case library? Your current in-progress interview session will not be saved.',
-      );
-      if (!confirmed) return;
-    }
-    onExitToLibrary();
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs">
+      <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex h-full max-w-[1520px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
@@ -78,7 +67,12 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
             {onExitToLibrary && (
               <button
                 type="button"
-                onClick={handleBackClick}
+                onClick={onExitToLibrary}
+                title={
+                  activePhase === 'interview' || activePhase === 'formulation'
+                    ? 'Progress auto-saves locally so you can resume later'
+                    : undefined
+                }
                 className="inline-flex items-center gap-1.5 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[color] duration-150 ease-clinical hover:text-[var(--text-primary)]"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -91,7 +85,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
 
       <main className="flex-1 flex flex-col">{children}</main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-clinical-sm text-[var(--text-muted)] sm:px-6">
+      <footer className="no-print border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 text-clinical-sm text-[var(--text-muted)] sm:px-6">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[var(--accent)] shrink-0" />

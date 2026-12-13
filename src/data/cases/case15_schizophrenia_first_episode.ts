@@ -6,7 +6,7 @@ export const case15SchizophreniaFirstEpisode: ClinicalCase = {
   title: '"My coworkers are tapping my phone and talking about me in code"',
   difficulty: 'Intermediate',
   estimatedMinutes: 17,
-  timeBudgetMinutes: 22,
+  timeBudgetMinutes: 28,
   clinicalDomainTag: 'First-Episode Psychosis & Differential',
   chiefComplaint:
     '"My coworkers at the warehouse are tapping my phone and talking about me in code over the intercom—my brother made me come here."',
