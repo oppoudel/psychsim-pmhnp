@@ -242,31 +242,31 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       {/* Direct-to-content Clinical Masthead */}
-      <section className="flex flex-col gap-5 border-b border-[var(--border-subtle)] pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2 max-w-[65ch]">
-          <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--text-primary)]">
-            Diagnostic interview cases
-          </h1>
-          <p className="text-clinical-body text-[var(--text-secondary)]">
-            Practice follow-up questioning, screening selection, differential
-            rule-outs, and safety risk stratification across {cases.length}{' '}
-            clinical scenarios.
-          </p>
-          <p className="text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical pt-0.5">
-            {completedCount} of {cases.length} completed
-            {' · '}
-            Average best score:{' '}
-            <strong className="font-semibold text-[var(--text-primary)]">
-              {avgBestScore !== null ? `${avgBestScore}%` : 'No attempts yet'}
-            </strong>
-            {customCaseIds.size > 0
-              ? ` · ${customCaseIds.size} custom imported`
-              : ''}
-          </p>
-        </div>
+      <section className="space-y-5 border-b border-[var(--border-subtle)] pb-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 flex-1 max-w-[65ch] space-y-2">
+            <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-bold tracking-[-0.03em] leading-[1.12] text-[var(--text-primary)]">
+              Diagnostic interview cases
+            </h1>
+            <p className="text-clinical-body text-[var(--text-secondary)]">
+              Practice follow-up questioning, screening selection, differential
+              rule-outs, and safety risk stratification across {cases.length}{' '}
+              clinical scenarios.
+            </p>
+            <p className="text-clinical-sm text-[var(--text-muted)] tabular-nums-clinical pt-0.5">
+              {completedCount} of {cases.length} completed
+              {' · '}
+              Average best score:{' '}
+              <strong className="font-semibold text-[var(--text-primary)]">
+                {avgBestScore !== null ? `${avgBestScore}%` : 'No attempts yet'}
+              </strong>
+              {customCaseIds.size > 0
+                ? ` · ${customCaseIds.size} custom imported`
+                : ''}
+            </p>
+          </div>
 
-        <div className="flex flex-col items-start gap-2.5 lg:items-end shrink-0">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start gap-2 lg:items-end lg:text-right shrink-0">
             {/* Connected Segmented Mode Control */}
             <div
               role="group"
@@ -297,6 +297,16 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
               </button>
             </div>
 
+            <p className="max-w-[38ch] text-clinical-sm text-[var(--text-muted)]">
+              {preferredMode === 'coach'
+                ? 'Coach mode displays question style tags, unlock hints, and screening interpretations.'
+                : 'OSCE exam mode hides coaching hints, enforces time budgets, and withholds orderable scales until ordered.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleStartMystery}
@@ -330,7 +340,9 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                 Script concordance drill
               </button>
             )}
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2.5">
             {onOpenPortfolio && (
               <button
                 type="button"
@@ -351,12 +363,6 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
               Inspect, import, or build case
             </button>
           </div>
-
-          <p className="text-clinical-sm text-[var(--text-muted)]">
-            {preferredMode === 'coach'
-              ? 'Coach mode displays question style tags, unlock hints, and screening interpretations.'
-              : 'OSCE exam mode hides coaching hints, enforces time budgets, and withholds orderable scales until ordered.'}
-          </p>
         </div>
       </section>
 
@@ -402,7 +408,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
       {/* Longitudinal Competency Analytics & Remediation Strip */}
       {competencyAverages && (
         <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 flex-1">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 flex-1 min-w-0">
             {competencyAverages.avgs.map((c) => (
               <div key={c.id}>
                 <div className="text-clinical-sm text-[var(--text-muted)]">
