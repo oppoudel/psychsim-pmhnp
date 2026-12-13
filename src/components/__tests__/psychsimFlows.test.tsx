@@ -34,6 +34,9 @@ vi.hoisted(() => {
 });
 
 import { case01Bipolar2 } from '../../data/cases/case01_bipolar2';
+import { case02Hyperthyroidism } from '../../data/cases/case02_hyperthyroidism';
+import { case24Delirium } from '../../data/cases/case24_delirium';
+import { BUILT_IN_CASE_MANIFEST } from '../../data/cases/manifest';
 import { extractReviewItemsFromDebrief } from '../../engine/reviewQueue';
 import { scoreInterview } from '../../engine/scoringEngine';
 import {
@@ -43,10 +46,14 @@ import {
 } from '../../engine/simulationEngine';
 import { resolveTheme } from '../../hooks/useTheme';
 import { usePsychSimStore } from '../../store/usePsychSimStore';
+import { CaseInspectorModal } from '../CaseInspectorModal';
+import { CircuitSummaryScreen } from '../CircuitSummaryScreen';
 import { ClosingCommunicationScreen } from '../ClosingCommunicationScreen';
 import { DebriefScreen } from '../DebriefScreen';
 import { LayoutShell } from '../LayoutShell';
 import { ReviewDrillModal } from '../ReviewDrillModal';
+import { ScriptConcordanceModal } from '../ScriptConcordanceModal';
+import { PatientChartPane } from '../interview/PatientChartPane';
 import { QuestionAndScratchpadPane } from '../interview/QuestionAndScratchpadPane';
 import { TranscriptPane } from '../interview/TranscriptPane';
 
@@ -364,7 +371,7 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
     expect(usePsychSimStore.getState().activeSession?.phase).toBe('closing');
 
     store.selectClosingResponse('close-therapeutic');
-    store.completeClosingAndScore();
+    await store.completeClosingAndScore();
 
     store = usePsychSimStore.getState();
     expect(store.activeSession?.phase).toBe('debrief');
@@ -405,5 +412,198 @@ describe('PsychSim UI Component & Store Integration Flows', () => {
     });
     fireEvent.click(toggleBtn);
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it('guards uncompleted built-in case JSON behind a spoiler warning in CaseInspectorModal', async () => {
+    const summary = BUILT_IN_CASE_MANIFEST[0];
+    render(
+      <CaseInspectorModal
+        isOpen={true}
+        onClose={() => {}}
+        caseSummaries={[summary]}
+        customCases={[]}
+        completedCaseIds={new Set()}
+        onLoadBuiltInCase={async () => case01Bipolar2}
+        onImportCase={() => {}}
+        onDeleteCustomCase={() => {}}
+      />,
+    );
+
+    const select = screen.getByLabelText('Select case to inspect');
+    fireEvent.change(select, { target: { value: summary.id } });
+
+    expect(
+      screen.getByText('Spoiler protection for uncompleted case'),
+    ).toBeTruthy();
+    const revealBtn = screen.getByRole('button', {
+      name: 'Reveal hidden diagnostic schema',
+    });
+    fireEvent.click(revealBtn);
+    expect(
+      screen.queryByText('Spoiler protection for uncompleted case'),
+    ).toBeNull();
+  });
+
+  it('hides Targeted Assessment label in PatientChartPane and sets ARIA progressbars', () => {
+    const session = createInitialSession(case24Delirium, 'osce');
+    render(
+      <PatientChartPane
+        clinicalCase={case24Delirium}
+        session={session}
+        onAdministerScreening={() => {}}
+      />,
+    );
+
+    expect(screen.queryByText(/Targeted Assessment/)).toBeNull();
+    expect(screen.getByText(/4AT \(4 A's Test for Delirium\)/)).toBeTruthy();
+
+    const progressbars = screen.getAllByRole('progressbar');
+    expect(progressbars.length).toBeGreaterThanOrEqual(2);
+    expect(progressbars[0].getAttribute('aria-valuenow')).toBe('45');
+  });
+
+  it('renders Cognitive Bias Audit, Differential Evidence Matrix, Active OSCE SOAP, Stanley-Brown, and SBAR tabs in DebriefScreen', () => {
+    let session = createInitialSession(case24Delirium, 'osce');
+    session = askQuestion(
+      case24Delirium,
+      session,
+      case24Delirium.questions[0].id,
+    );
+    session = selectClosingOption(session, 'close-therapeutic');
+    const formulation = {
+      primaryDiagnosisId: 'dx-dementia',
+      ruleOutIds: [],
+      riskLevel: 'High' as const,
+      riskFactors: [],
+      workupIds: [],
+    };
+    const debrief = scoreInterview(case24Delirium, session, formulation);
+
+    render(
+      <DebriefScreen
+        clinicalCase={case24Delirium}
+        session={{ ...session, phase: 'debrief', formulation, debrief }}
+        debrief={debrief}
+        onRetryCase={() => {}}
+        onReturnToLibrary={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('Cognitive reasoning and bias audit')).toBeTruthy();
+    expect(screen.getByText('Differential evidence matrix')).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Psychiatric SOAP note/i }),
+    );
+    expect(screen.getByText('Active OSCE SOAP documentation')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Compare with reference SOAP' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Stanley-Brown safety plan' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'SBAR handoff' }),
+    ).toBeTruthy();
+  });
+
+  it('runs a multi-station OSCE circuit with deferred debrief and renders CircuitSummaryScreen', async () => {
+    usePsychSimStore.setState({
+      completedCases: {},
+      attemptHistory: [],
+      customCases: [case01Bipolar2, case02Hyperthyroidism],
+      preferredMode: 'osce',
+      recallMode: false,
+      reviewQueue: [],
+      activeCircuit: null,
+      activeView: 'library',
+      activeSession: null,
+      loadedBuiltInCases: {
+        [case01Bipolar2.id]: case01Bipolar2,
+        [case02Hyperthyroidism.id]: case02Hyperthyroidism,
+      },
+      isLoadingCase: false,
+    });
+
+    await usePsychSimStore
+      .getState()
+      .startOsceCircuit([case01Bipolar2.id, case02Hyperthyroidism.id], 'osce');
+
+    let store = usePsychSimStore.getState();
+    expect(store.activeCircuit?.currentStationIndex).toBe(0);
+    expect(store.activeSession?.caseId).toBe(case01Bipolar2.id);
+
+    // Complete Station 1 -> should immediately advance to Station 2 (debrief deferred!)
+    store.askQuestion('q-hpi-open');
+    store.goToFormulation();
+    store.submitFormulation({
+      primaryDiagnosisId: case01Bipolar2.hiddenDiagnosis.primaryDiagnosisId,
+      ruleOutIds: [],
+      riskLevel: 'Moderate',
+      riskFactors: [],
+      workupIds: [],
+    });
+    store.selectClosingResponse('close-therapeutic');
+    await store.completeClosingAndScore();
+
+    store = usePsychSimStore.getState();
+    expect(store.activeCircuit?.completed).toBe(false);
+    expect(store.activeCircuit?.currentStationIndex).toBe(1);
+    expect(store.activeSession?.caseId).toBe(case02Hyperthyroidism.id);
+    expect(store.activeSession?.phase).toBe('interview');
+
+    // Complete Station 2 -> circuit completes!
+    store.askQuestion('q-hpi-open');
+    store.goToFormulation();
+    store.submitFormulation({
+      primaryDiagnosisId:
+        case02Hyperthyroidism.hiddenDiagnosis.primaryDiagnosisId,
+      ruleOutIds: [],
+      riskLevel: 'Low',
+      riskFactors: [],
+      workupIds: [],
+    });
+    store.selectClosingResponse('close-therapeutic');
+    await store.completeClosingAndScore();
+
+    store = usePsychSimStore.getState();
+    expect(store.activeCircuit?.completed).toBe(true);
+    expect(store.activeCircuit?.completedStations).toHaveLength(2);
+
+    const onInspect = vi.fn();
+    render(
+      <CircuitSummaryScreen
+        circuit={store.activeCircuit!}
+        onInspectStationDebrief={onInspect}
+        onExitCircuit={() => {}}
+      />,
+    );
+    expect(screen.getByText('Circuit scorecard')).toBeTruthy();
+    expect(screen.getByText('Station 1')).toBeTruthy();
+    expect(screen.getByText('Station 2')).toBeTruthy();
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Review full debrief/i })[0],
+    );
+    expect(onInspect).toHaveBeenCalledWith(0);
+  });
+
+  it('loads and runs ScriptConcordanceModal interactively', async () => {
+    render(
+      <ScriptConcordanceModal
+        isOpen={true}
+        caseSummaries={[BUILT_IN_CASE_MANIFEST[0], BUILT_IN_CASE_MANIFEST[1]]}
+        customCases={[case01Bipolar2, case02Hyperthyroidism]}
+        onLoadBuiltInCase={async () => case01Bipolar2}
+        onClose={() => {}}
+      />,
+    );
+
+    const optionBtn = await screen.findByRole('button', {
+      name: /\+2 Strongly supports/i,
+    });
+    fireEvent.click(optionBtn);
+    expect(
+      screen.getByRole('button', { name: /Next vignette|Finish set/i }),
+    ).toBeTruthy();
   });
 });

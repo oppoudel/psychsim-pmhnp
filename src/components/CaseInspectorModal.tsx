@@ -21,6 +21,7 @@ interface CaseInspectorModalProps {
   onClose: () => void;
   caseSummaries: CaseSummary[];
   customCases: ClinicalCase[];
+  completedCaseIds?: ReadonlySet<string>;
   onLoadBuiltInCase: (id: string) => Promise<ClinicalCase | undefined>;
   onImportCase: (c: ClinicalCase) => void;
   onDeleteCustomCase: (id: string) => void;
@@ -31,6 +32,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
   onClose,
   caseSummaries,
   customCases,
+  completedCaseIds,
   onLoadBuiltInCase,
   onImportCase,
   onDeleteCustomCase,
@@ -40,6 +42,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
   const [inspectedCase, setInspectedCase] = useState<ClinicalCase | null>(null);
   const [loadingCase, setLoadingCase] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [spoilerRevealed, setSpoilerRevealed] = useState(false);
 
   const [importText, setImportText] = useState('');
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
@@ -54,6 +57,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
   }, [isOpen, onClose]);
 
   useEffect(() => {
+    setSpoilerRevealed(false);
     let active = true;
     if (!isOpen || selectedId === 'template') {
       setInspectedCase(null);
@@ -99,6 +103,14 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
       };
     }
   }, [importText]);
+
+  const isCustomSelected = customCases.some((c) => c.id === selectedId);
+  const isSpoilerGated =
+    selectedId !== 'template' &&
+    !isCustomSelected &&
+    Boolean(completedCaseIds) &&
+    !completedCaseIds?.has(selectedId) &&
+    !spoilerRevealed;
 
   if (!isOpen) return null;
 
@@ -232,7 +244,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={loadingCase || !inspectedJson}
+                    disabled={loadingCase || !inspectedJson || isSpoilerGated}
                     onClick={handleCopy}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle)] disabled:opacity-50"
                   >
@@ -250,7 +262,7 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    disabled={loadingCase || !inspectedJson}
+                    disabled={loadingCase || !inspectedJson || isSpoilerGated}
                     onClick={handleDownload}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:opacity-50"
                   >
@@ -260,9 +272,29 @@ export const CaseInspectorModal: React.FC<CaseInspectorModalProps> = ({
                 </div>
               </div>
 
-              <pre className="max-h-[460px] overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[#0f1e26] p-4 text-clinical-sm leading-relaxed text-[#e6edf2] clinical-scroll">
-                {loadingCase ? 'Loading case JSON...' : inspectedJson}
-              </pre>
+              {isSpoilerGated ? (
+                <div className="rounded-xl border border-[var(--warn-border)] bg-[var(--warn-soft)] p-6 space-y-3">
+                  <h3 className="text-clinical-heading font-bold text-[var(--warn)]">
+                    Spoiler protection for uncompleted case
+                  </h3>
+                  <p className="text-clinical-sm text-[var(--text-primary)] max-w-[65ch]">
+                    Inspecting this case JSON exposes its hidden DSM-5-TR
+                    diagnosis, critical pivot questions, and scoring rubric
+                    before you have interviewed the patient.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSpoilerRevealed(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-clinical-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+                  >
+                    Reveal hidden diagnostic schema
+                  </button>
+                </div>
+              ) : (
+                <pre className="max-h-[460px] overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[#0f1e26] p-4 text-clinical-sm leading-relaxed text-[#e6edf2] clinical-scroll">
+                  {loadingCase ? 'Loading case JSON...' : inspectedJson}
+                </pre>
+              )}
             </>
           ) : tab === 'import' ? (
             <>

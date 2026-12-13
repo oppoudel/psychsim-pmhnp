@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { loadBuiltInCase } from '../data/cases/loader';
+import { detectCognitiveBiases } from '../engine/cognitiveBiasDetector';
+import { ProgressBackupPayload } from '../engine/portfolioAnalytics';
 import {
   extractReviewItemsFromDebrief,
   mergeReviewQueue,
@@ -24,6 +26,7 @@ import {
   FormulationSubmission,
   InterviewMode,
   InterviewSessionState,
+  OsceCircuitState,
   ReviewQueueItem,
   ReviewRating,
 } from '../types/clinical';
@@ -35,6 +38,7 @@ interface PsychSimState {
   preferredMode: InterviewMode;
   recallMode: boolean;
   reviewQueue: ReviewQueueItem[];
+  activeCircuit: OsceCircuitState | null;
   activeView: 'library' | 'workspace';
   activeSession: InterviewSessionState | null;
   loadedBuiltInCases: Record<string, ClinicalCase>;
@@ -46,6 +50,11 @@ interface PsychSimState {
   dismissReviewItem: (itemId: string) => void;
   ensureCaseLoaded: (caseId: string) => Promise<ClinicalCase | undefined>;
   startCase: (caseId: string, mode?: InterviewMode) => Promise<void>;
+  startOsceCircuit: (caseIds: string[], mode?: InterviewMode) => Promise<void>;
+  openCircuitStationDebrief: (stationIndex: number) => Promise<void>;
+  closeCircuitStationDebrief: () => void;
+  exitCircuit: () => void;
+  restoreProgressBackup: (payload: ProgressBackupPayload) => void;
   resumeActiveSession: () => Promise<void>;
   discardActiveSession: () => void;
   exitToLibrary: () => void;
@@ -72,6 +81,7 @@ export const usePsychSimStore = create<PsychSimState>()(
       preferredMode: 'coach',
       recallMode: false,
       reviewQueue: [],
+      activeCircuit: null,
       activeView: 'library',
       activeSession: null,
       loadedBuiltInCases: {},
@@ -136,9 +146,80 @@ export const usePsychSimStore = create<PsychSimState>()(
           sessionSeed,
         );
         set({
+          activeCircuit: null,
           activeView: 'workspace',
           activeSession: session,
           preferredMode: selectedMode,
+        });
+      },
+
+      startOsceCircuit: async (caseIds, mode = 'osce') => {
+        if (caseIds.length === 0) return;
+        const firstId = caseIds[0];
+        const firstCase = await get().ensureCaseLoaded(firstId);
+        if (!firstCase) return;
+        const attemptNumber =
+          (get().completedCases[firstId]?.attempts ?? 0) + 1;
+        const sessionSeed = `${firstId}:circuit-${attemptNumber}`;
+        const session = createInitialSession(firstCase, mode, sessionSeed);
+        const circuit: OsceCircuitState = {
+          id: `circuit-${Date.now()}`,
+          mode,
+          stationCaseIds: caseIds,
+          currentStationIndex: 0,
+          completedStations: [],
+          completed: false,
+        };
+        set({
+          activeCircuit: circuit,
+          activeView: 'workspace',
+          activeSession: session,
+          preferredMode: mode,
+        });
+      },
+
+      openCircuitStationDebrief: async (stationIndex) => {
+        const { activeCircuit } = get();
+        if (!activeCircuit) return;
+        const station = activeCircuit.completedStations[stationIndex];
+        if (!station) return;
+        await get().ensureCaseLoaded(station.caseId);
+        set({
+          activeCircuit: {
+            ...activeCircuit,
+            activeReviewStationIndex: stationIndex,
+          },
+          activeView: 'workspace',
+          activeSession: station.sessionSnapshot,
+        });
+      },
+
+      closeCircuitStationDebrief: () => {
+        const { activeCircuit } = get();
+        if (!activeCircuit) return;
+        set({
+          activeCircuit: {
+            ...activeCircuit,
+            activeReviewStationIndex: undefined,
+          },
+          activeView: 'workspace',
+        });
+      },
+
+      exitCircuit: () => {
+        set({
+          activeCircuit: null,
+          activeSession: null,
+          activeView: 'library',
+        });
+      },
+
+      restoreProgressBackup: (payload) => {
+        set({
+          completedCases: payload.completedCases,
+          attemptHistory: payload.attemptHistory,
+          reviewQueue: payload.reviewQueue,
+          customCases: payload.customCases,
         });
       },
 
@@ -254,9 +335,14 @@ export const usePsychSimStore = create<PsychSimState>()(
         });
       },
 
-      completeClosingAndScore: () => {
-        const { activeSession, completedCases, attemptHistory, reviewQueue } =
-          get();
+      completeClosingAndScore: async () => {
+        const {
+          activeSession,
+          completedCases,
+          attemptHistory,
+          reviewQueue,
+          activeCircuit,
+        } = get();
         if (!activeSession || !activeSession.formulation) return;
         const clinicalCase = get().findLoadedCaseById(activeSession.caseId);
         if (!clinicalCase) return;
@@ -266,6 +352,13 @@ export const usePsychSimStore = create<PsychSimState>()(
           activeSession,
           activeSession.formulation,
         );
+        const detectedBiasIds = detectCognitiveBiases(
+          clinicalCase,
+          activeSession,
+          activeSession.formulation,
+          debrief,
+        ).map((b) => b.id);
+
         const now = new Date().toISOString();
         const prev = completedCases[clinicalCase.id];
         const nextRecord: CaseCompletionRecord = {
@@ -298,6 +391,7 @@ export const usePsychSimStore = create<PsychSimState>()(
           criticalSafetyOmission: debrief.criticalSafetyOmission,
           criticalContraindicationSelected:
             debrief.criticalContraindicationSelected,
+          detectedBiasIds,
           competencyScores,
         };
 
@@ -312,12 +406,77 @@ export const usePsychSimStore = create<PsychSimState>()(
           now,
         );
 
-        set({
-          activeSession: {
-            ...activeSession,
-            phase: 'debrief',
+        const debriefSession: InterviewSessionState = {
+          ...activeSession,
+          phase: 'debrief',
+          debrief,
+        };
+
+        if (activeCircuit && !activeCircuit.completed) {
+          const stationResult = {
+            caseId: clinicalCase.id,
+            patientName: clinicalCase.patientProfile.name,
+            timeElapsed: activeSession.timeElapsed,
+            timeBudget: activeSession.timeBudget,
+            formulation: activeSession.formulation,
+            sessionSnapshot: debriefSession,
             debrief,
-          },
+          };
+          const nextCompletedStations = [
+            ...activeCircuit.completedStations,
+            stationResult,
+          ];
+          const nextStationIdx = activeCircuit.currentStationIndex + 1;
+
+          if (nextStationIdx < activeCircuit.stationCaseIds.length) {
+            const nextCaseId = activeCircuit.stationCaseIds[nextStationIdx];
+            const nextCase = await get().ensureCaseLoaded(nextCaseId);
+            if (nextCase) {
+              const attemptNumber =
+                (completedCases[nextCaseId]?.attempts ?? 0) + 1;
+              const nextSession = createInitialSession(
+                nextCase,
+                activeCircuit.mode,
+                `${nextCaseId}:circuit-${attemptNumber}`,
+              );
+              set({
+                activeCircuit: {
+                  ...activeCircuit,
+                  currentStationIndex: nextStationIdx,
+                  completedStations: nextCompletedStations,
+                },
+                activeSession: nextSession,
+                completedCases: {
+                  ...completedCases,
+                  [clinicalCase.id]: nextRecord,
+                },
+                attemptHistory: [...attemptHistory, nextAttempt],
+                reviewQueue: nextReviewQueue,
+              });
+              return;
+            }
+          }
+
+          set({
+            activeCircuit: {
+              ...activeCircuit,
+              completedStations: nextCompletedStations,
+              completed: true,
+              activeReviewStationIndex: undefined,
+            },
+            activeSession: debriefSession,
+            completedCases: {
+              ...completedCases,
+              [clinicalCase.id]: nextRecord,
+            },
+            attemptHistory: [...attemptHistory, nextAttempt],
+            reviewQueue: nextReviewQueue,
+          });
+          return;
+        }
+
+        set({
+          activeSession: debriefSession,
           completedCases: {
             ...completedCases,
             [clinicalCase.id]: nextRecord,
@@ -351,6 +510,7 @@ export const usePsychSimStore = create<PsychSimState>()(
         preferredMode: state.preferredMode,
         recallMode: state.recallMode,
         reviewQueue: state.reviewQueue,
+        activeCircuit: state.activeCircuit,
         activeSession: state.activeSession,
       }),
     },

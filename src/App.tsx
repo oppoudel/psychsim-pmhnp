@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CaseInspectorModal } from './components/CaseInspectorModal';
 import { CaseLibrary } from './components/CaseLibrary';
+import { CircuitSummaryScreen } from './components/CircuitSummaryScreen';
 import { ClosingCommunicationScreen } from './components/ClosingCommunicationScreen';
 import { DebriefScreen } from './components/DebriefScreen';
 import { FormulationScreen } from './components/FormulationScreen';
 import { LayoutShell } from './components/LayoutShell';
+import { PortfolioAndBackupModal } from './components/PortfolioAndBackupModal';
 import { ReviewDrillModal } from './components/ReviewDrillModal';
+import { ScriptConcordanceModal } from './components/ScriptConcordanceModal';
 import { InterviewWorkspace } from './components/interview/InterviewWorkspace';
 import { BUILT_IN_CASE_MANIFEST } from './data/cases/manifest';
 import { useHashRouter } from './hooks/useHashRouter';
@@ -21,6 +24,7 @@ export function App() {
     preferredMode,
     recallMode,
     reviewQueue,
+    activeCircuit,
     activeView,
     activeSession,
     loadedBuiltInCases,
@@ -31,6 +35,11 @@ export function App() {
     dismissReviewItem,
     ensureCaseLoaded,
     startCase,
+    startOsceCircuit,
+    openCircuitStationDebrief,
+    closeCircuitStationDebrief,
+    exitCircuit,
+    restoreProgressBackup,
     resumeActiveSession,
     discardActiveSession,
     exitToLibrary,
@@ -48,6 +57,8 @@ export function App() {
   } = usePsychSimStore();
 
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [sctOpen, setSctOpen] = useState(false);
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
   const [reviewDrillMode, setReviewDrillMode] = useState<'due' | 'all' | null>(
     null,
   );
@@ -95,12 +106,18 @@ export function App() {
     [allSummaries],
   );
 
+  const completedCaseIds = useMemo(
+    () => new Set(Object.keys(completedCases)),
+    [completedCases],
+  );
+
   useHashRouter({
     activeView,
     activeSession,
     preferredMode,
     validCaseIds,
     onStartCase: startCase,
+    onStartCircuit: startOsceCircuit,
     onResumeSession: resumeActiveSession,
     onExitToLibrary: exitToLibrary,
     onReturnToInterview: returnToInterview,
@@ -114,25 +131,56 @@ export function App() {
     );
   }, [customCases, loadedBuiltInCases, activeSession]);
 
+  const showCircuitSummary =
+    activeView === 'workspace' &&
+    Boolean(activeCircuit?.completed) &&
+    activeCircuit?.activeReviewStationIndex === undefined;
+
+  const isReviewingCircuitStation =
+    activeView === 'workspace' &&
+    Boolean(activeCircuit?.completed) &&
+    activeCircuit?.activeReviewStationIndex !== undefined;
+
   return (
     <>
       <LayoutShell
-        activeCase={activeView === 'workspace' ? activeCase : undefined}
+        activeCase={
+          activeView === 'workspace' && !showCircuitSummary
+            ? activeCase
+            : undefined
+        }
         activeMode={
-          activeView === 'workspace' && activeSession
+          activeView === 'workspace' && activeSession && !showCircuitSummary
             ? activeSession.mode
             : undefined
         }
         activePhase={
-          activeView === 'workspace' && activeSession
+          activeView === 'workspace' && activeSession && !showCircuitSummary
             ? activeSession.phase
+            : undefined
+        }
+        circuitProgress={
+          activeView === 'workspace' && activeCircuit
+            ? {
+                current: activeCircuit.currentStationIndex + 1,
+                total: activeCircuit.stationCaseIds.length,
+                completed: activeCircuit.completed,
+              }
             : undefined
         }
         theme={resolvedTheme}
         onToggleTheme={toggleTheme}
         onExitToLibrary={activeView === 'workspace' ? exitToLibrary : undefined}
       >
-        {activeView === 'workspace' && activeSession && !activeCase ? (
+        {showCircuitSummary && activeCircuit ? (
+          <CircuitSummaryScreen
+            circuit={activeCircuit}
+            onInspectStationDebrief={(idx) =>
+              void openCircuitStationDebrief(idx)
+            }
+            onExitCircuit={exitCircuit}
+          />
+        ) : activeView === 'workspace' && activeSession && !activeCase ? (
           <div className="flex flex-1 items-center justify-center p-12 text-clinical-body text-[var(--text-muted)]">
             {isLoadingCase
               ? 'Loading clinical case scenario...'
@@ -149,10 +197,13 @@ export function App() {
             reviewQueue={reviewQueue}
             onSelectMode={setPreferredMode}
             onStartCase={(id, mode) => void startCase(id, mode)}
+            onStartOsceCircuit={(ids, mode) => void startOsceCircuit(ids, mode)}
             onResumeSession={() => void resumeActiveSession()}
             onDiscardSession={discardActiveSession}
             onOpenInspector={() => setInspectorOpen(true)}
             onOpenReviewDrill={setReviewDrillMode}
+            onOpenScriptConcordance={() => setSctOpen(true)}
+            onOpenPortfolio={() => setPortfolioOpen(true)}
           />
         ) : activeSession.phase === 'interview' ? (
           <InterviewWorkspace
@@ -178,13 +229,15 @@ export function App() {
             clinicalCase={activeCase}
             session={activeSession}
             onSelectOption={selectClosingResponse}
-            onCompleteDebrief={completeClosingAndScore}
+            onCompleteDebrief={() => void completeClosingAndScore()}
           />
         ) : activeSession.debrief ? (
           <DebriefScreen
             clinicalCase={activeCase}
             session={activeSession}
             debrief={activeSession.debrief}
+            circuitReviewMode={isReviewingCircuitStation}
+            onReturnToCircuit={closeCircuitStationDebrief}
             onRetryCase={() => void startCase(activeCase.id, activeSession.mode)}
             onReturnToLibrary={exitToLibrary}
           />
@@ -196,6 +249,7 @@ export function App() {
         onClose={() => setInspectorOpen(false)}
         caseSummaries={allSummaries}
         customCases={customCases}
+        completedCaseIds={completedCaseIds}
         onLoadBuiltInCase={ensureCaseLoaded}
         onImportCase={importCustomCase}
         onDeleteCustomCase={deleteCustomCase}
@@ -207,6 +261,25 @@ export function App() {
         onRateItem={rateReviewItem}
         onDismissItem={dismissReviewItem}
         onClose={() => setReviewDrillMode(null)}
+      />
+
+      <ScriptConcordanceModal
+        isOpen={sctOpen}
+        caseSummaries={allSummaries}
+        customCases={customCases}
+        onLoadBuiltInCase={ensureCaseLoaded}
+        onClose={() => setSctOpen(false)}
+      />
+
+      <PortfolioAndBackupModal
+        isOpen={portfolioOpen}
+        onClose={() => setPortfolioOpen(false)}
+        caseSummaries={allSummaries}
+        completedCases={completedCases}
+        attemptHistory={attemptHistory}
+        reviewQueue={reviewQueue}
+        customCases={customCases}
+        onRestoreBackup={restoreProgressBackup}
       />
     </>
   );

@@ -4,7 +4,10 @@ import { BUILT_IN_CASE_MANIFEST } from '../../data/cases/manifest';
 import { validateClinicalCase } from '../caseValidator';
 import { getClosingPromptForCase } from '../closingCommunication';
 import { scoreInterview } from '../scoringEngine';
-import { getScreeningAvailability } from '../screeningCatalog';
+import {
+  getScreeningAvailability,
+  SCREENING_TOOL_CATALOG,
+} from '../screeningCatalog';
 import {
   administerScreeningTool,
   askQuestion,
@@ -55,6 +58,9 @@ describe('BUILT_IN_CASES integrity, manifest parity & OSCE winnability (60 DSM-5
       expect(clinicalCase.screeningTools!.length).toBeLessThanOrEqual(4);
       const scrIds = new Set(clinicalCase.screeningTools!.map((s) => s.id));
       expect(scrIds.size).toBe(clinicalCase.screeningTools!.length);
+      const catalogAbbrs = new Set(
+        SCREENING_TOOL_CATALOG.map((c) => c.abbreviation),
+      );
       for (const tool of clinicalCase.screeningTools!) {
         expect(tool.toolName.trim().length).toBeGreaterThan(0);
         expect(tool.abbreviation.trim().length).toBeGreaterThan(0);
@@ -62,6 +68,9 @@ describe('BUILT_IN_CASES integrity, manifest parity & OSCE winnability (60 DSM-5
         expect(tool.severity.trim().length).toBeGreaterThan(0);
         expect(tool.keyFindings.length).toBeGreaterThanOrEqual(1);
         expect(tool.clinicalSignificance.trim().length).toBeGreaterThan(0);
+        if (getScreeningAvailability(tool) === 'orderable') {
+          expect(catalogAbbrs.has(tool.abbreviation)).toBe(true);
+        }
       }
 
       for (const q of clinicalCase.questions) {

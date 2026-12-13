@@ -55,6 +55,15 @@ export const ReviewDrillModal: React.FC<ReviewDrillModalProps> = ({
 
   useEffect(() => {
     if (!mode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mode, onClose]);
+
+  useEffect(() => {
+    if (!mode) return;
     const nowIso = new Date().toISOString();
     const initialList =
       mode === 'due' ? getDueReviewItems(reviewQueue, nowIso) : reviewQueue;

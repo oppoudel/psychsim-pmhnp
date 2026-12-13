@@ -5,8 +5,11 @@ import {
   CheckCircle2,
   KeyRound,
   TimerOff,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { isTimeExpired } from '../../engine/simulationEngine';
+import { usePatientVoice } from '../../hooks/usePatientVoice';
 import { ClinicalCase, InterviewSessionState } from '../../types/clinical';
 
 interface TranscriptPaneProps {
@@ -23,6 +26,16 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const timeExpired = isTimeExpired(session);
   const isOsce = session.mode === 'osce';
+  const latestTurn = session.transcript[session.transcript.length - 1];
+  const {
+    supported: voiceSupported,
+    voiceEnabled,
+    toggleVoice,
+  } = usePatientVoice(
+    clinicalCase.patientProfile.name,
+    latestTurn?.patientResponse,
+    session.transcript.length,
+  );
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -31,14 +44,40 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
   return (
     <section className="flex min-h-[480px] flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:h-[calc(100vh-140px)] lg:min-h-0 overflow-hidden">
       {/* Transcript Header */}
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
         <h2 className="text-clinical-heading font-bold text-[var(--text-primary)]">
           Interview transcript
         </h2>
-        <span className="text-clinical-sm font-medium text-[var(--text-muted)] tabular-nums-clinical">
-          {session.transcript.length} question
-          {session.transcript.length === 1 ? '' : 's'} asked
-        </span>
+        <div className="flex items-center gap-3">
+          {voiceSupported && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              aria-label={
+                voiceEnabled ? 'Mute patient voice' : 'Enable patient voice'
+              }
+              title={
+                voiceEnabled ? 'Mute patient voice' : 'Enable patient voice'
+              }
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-clinical-sm font-semibold transition-[background-color,border-color,color] duration-150 ease-clinical ${
+                voiceEnabled
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {voiceEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+              <span>{voiceEnabled ? 'Voice on' : 'Voice off'}</span>
+            </button>
+          )}
+          <span className="text-clinical-sm font-medium text-[var(--text-muted)] tabular-nums-clinical">
+            {session.transcript.length} question
+            {session.transcript.length === 1 ? '' : 's'} asked
+          </span>
+        </div>
       </div>
 
       {/* Scrollable Transcript Feed */}

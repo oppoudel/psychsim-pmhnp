@@ -383,6 +383,12 @@ export interface CaseCompletionRecord {
   passedOsce?: boolean;
 }
 
+export type CognitiveBiasId =
+  | 'anchoring-confirmation'
+  | 'premature-closure'
+  | 'diagnostic-overshadowing'
+  | 'shotgun-workup';
+
 export interface AttemptHistoryRecord {
   caseId: string;
   completedAt: string;
@@ -391,7 +397,28 @@ export interface AttemptHistoryRecord {
   passedOsce: boolean;
   criticalSafetyOmission: boolean;
   criticalContraindicationSelected?: boolean;
+  detectedBiasIds?: CognitiveBiasId[];
   competencyScores: Record<CompetencyId, number>;
+}
+
+export interface CircuitStationResult {
+  caseId: string;
+  patientName: string;
+  timeElapsed: number;
+  timeBudget: number;
+  formulation: FormulationSubmission;
+  sessionSnapshot: InterviewSessionState;
+  debrief: DebriefReport;
+}
+
+export interface OsceCircuitState {
+  id: string;
+  mode: InterviewMode;
+  stationCaseIds: string[];
+  currentStationIndex: number;
+  completedStations: CircuitStationResult[];
+  completed: boolean;
+  activeReviewStationIndex?: number;
 }
 
 export interface ValidationResult {

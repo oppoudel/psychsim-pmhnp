@@ -9,6 +9,11 @@ export type HashRoute =
       caseToken: string;
       phase?: InterviewSessionState['phase'];
       mode?: InterviewMode;
+    }
+  | {
+      view: 'circuit';
+      caseTokens: string[];
+      mode?: InterviewMode;
     };
 
 const VALID_PHASES = new Set<InterviewSessionState['phase']>([
@@ -55,7 +60,32 @@ export function parseHashRoute(hash: string): HashRoute {
     };
   }
 
+  if (segments[0] === 'circuit' && segments[1]) {
+    const caseTokens = segments[1]
+      .split('-')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (caseTokens.length === 0) return { view: 'library' };
+    const params = new URLSearchParams(queryPart);
+    const rawMode = params.get('mode');
+    const mode: InterviewMode | undefined =
+      rawMode === 'coach' || rawMode === 'osce' ? rawMode : undefined;
+    return {
+      view: 'circuit',
+      caseTokens,
+      mode,
+    };
+  }
+
   return { view: 'library' };
+}
+
+export function buildCircuitShareHash(
+  caseIds: readonly string[],
+  mode: InterviewMode = 'osce',
+): string {
+  const slugs = caseIds.map((id) => getBlindCaseSlug(id)).join('-');
+  return `#/circuit/${slugs}?mode=${mode}`;
 }
 
 /**
@@ -95,6 +125,7 @@ interface UseHashRouterParams {
   preferredMode: InterviewMode;
   validCaseIds: ReadonlySet<string>;
   onStartCase: (caseId: string, mode?: InterviewMode) => Promise<void>;
+  onStartCircuit?: (caseIds: string[], mode?: InterviewMode) => Promise<void>;
   onResumeSession: () => Promise<void>;
   onExitToLibrary: () => void;
   onReturnToInterview: () => void;
@@ -121,6 +152,7 @@ export function useHashRouter(params: UseHashRouterParams): void {
       preferredMode,
       validCaseIds,
       onStartCase,
+      onStartCircuit,
       onResumeSession,
       onExitToLibrary,
       onReturnToInterview,
@@ -141,6 +173,19 @@ export function useHashRouter(params: UseHashRouterParams): void {
       } else {
         replaceHashSilently('#/library');
       }
+      return;
+    }
+
+    if (route.view === 'circuit') {
+      const resolvedIds = route.caseTokens
+        .map((tok) => resolveCaseIdFromToken(tok, validCaseIds))
+        .filter((id): id is string => Boolean(id));
+      if (resolvedIds.length === 0 || !onStartCircuit) {
+        replaceHashSilently('#/library');
+        return;
+      }
+      pendingCaseIdRef.current = resolvedIds[0];
+      void onStartCircuit(resolvedIds, route.mode ?? 'osce');
       return;
     }
 

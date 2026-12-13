@@ -46,6 +46,7 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
   const [mseExpanded, setMseExpanded] = useState(true);
   const [screeningExpanded, setScreeningExpanded] = useState(true);
   const [selectedTool, setSelectedTool] = useState('');
+  const [scaleFilter, setScaleFilter] = useState('');
 
   const { patientProfile } = clinicalCase;
   const administered = session.administeredScreenings ?? [];
@@ -60,6 +61,30 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
       ),
     [clinicalCase, administeredAbbrs],
   );
+
+  const groupedOrderableCatalog = useMemo(() => {
+    const q = scaleFilter.trim().toLowerCase();
+    const filtered = q
+      ? orderableCatalog.filter(
+          (item) =>
+            item.abbreviation.toLowerCase().includes(q) ||
+            item.toolName.toLowerCase().includes(q) ||
+            item.domain.toLowerCase().includes(q),
+        )
+      : orderableCatalog;
+    const byDomain = new Map<
+      string,
+      Array<{ abbreviation: string; toolName: string; domain: string }>
+    >();
+    for (const item of filtered) {
+      const list = byDomain.get(item.domain) ?? [];
+      list.push(item);
+      byDomain.set(item.domain, list);
+    }
+    return Array.from(byDomain.entries()).sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
+  }, [orderableCatalog, scaleFilter]);
 
   const rapportTier = getRapportTier(session.rapport);
   const rapportStyle = RAPPORT_BAR_STYLES[rapportTier];
@@ -89,6 +114,7 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
     if (!target || timeExpired) return;
     onAdministerScreening(target);
     setSelectedTool('');
+    setScaleFilter('');
     setScreeningExpanded(true);
   };
 
@@ -230,6 +256,15 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
                 >
                   Administer targeted scale (1 min)
                 </label>
+                <input
+                  type="text"
+                  value={scaleFilter}
+                  disabled={timeExpired}
+                  onChange={(e) => setScaleFilter(e.target.value)}
+                  placeholder="Filter scales (e.g. MDQ, 4AT, CIWA, C-SSRS)"
+                  aria-label="Filter screening scales"
+                  className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-clinical-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none disabled:opacity-50"
+                />
                 <div className="flex gap-2">
                   <select
                     id="order-screening-select"
@@ -239,10 +274,17 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
                     className="min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-clinical-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
                   >
                     <option value="">Select instrument...</option>
-                    {orderableCatalog.map((item) => (
-                      <option key={item.abbreviation} value={item.abbreviation}>
-                        {item.abbreviation} ({item.domain})
-                      </option>
+                    {groupedOrderableCatalog.map(([domain, items]) => (
+                      <optgroup key={domain} label={domain}>
+                        {items.map((item) => (
+                          <option
+                            key={item.abbreviation}
+                            value={item.abbreviation}
+                          >
+                            {item.abbreviation} ({item.toolName})
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   <button
@@ -274,7 +316,14 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
               {rapportTier} · {session.rapport}/100
             </span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div
+            role="progressbar"
+            aria-label="Therapeutic rapport"
+            aria-valuenow={session.rapport}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+          >
             <div
               className={`h-full rounded-full transition-[width] duration-200 ease-clinical ${rapportStyle.bar}`}
               style={{ width: `${session.rapport}%` }}
@@ -307,7 +356,14 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
             </span>
           </div>
           {session.mode === 'osce' && (
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+            <div
+              role="progressbar"
+              aria-label="OSCE time remaining"
+              aria-valuenow={timeRemaining}
+              aria-valuemin={0}
+              aria-valuemax={session.timeBudget}
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+            >
               <div
                 className={`h-full rounded-full transition-[width] duration-200 ease-clinical ${
                   timeRemaining <= 4

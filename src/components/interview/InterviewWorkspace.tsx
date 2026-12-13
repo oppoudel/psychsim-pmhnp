@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Keyboard } from 'lucide-react';
 import {
   ClinicalCase,
   DifferentialStatus,
@@ -34,9 +35,62 @@ export const InterviewWorkspace: React.FC<InterviewWorkspaceProps> = ({
   const [mobilePane, setMobilePane] = useState<
     'chart' | 'transcript' | 'questions'
   >('transcript');
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inField =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT';
+      if (inField) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setShowShortcuts((v) => !v);
+      } else if (e.key === 'Escape' && showShortcuts) {
+        setShowShortcuts(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showShortcuts]);
 
   return (
     <div className="mx-auto w-full max-w-[1520px] flex-1 px-3 py-4 sm:px-6">
+      <div className="mb-2 flex items-center justify-end relative">
+        <button
+          type="button"
+          onClick={() => setShowShortcuts((v) => !v)}
+          className="inline-flex items-center gap-1.5 text-clinical-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+        >
+          <Keyboard className="h-3.5 w-3.5" />
+          Shortcuts (?)
+        </button>
+        {showShortcuts && (
+          <div className="absolute right-0 top-7 z-20 w-72 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 shadow-lg text-clinical-sm space-y-1.5">
+            <div className="font-bold text-[var(--text-primary)]">
+              Interview keyboard shortcuts
+            </div>
+            <div className="flex justify-between text-[var(--text-secondary)]">
+              <span>Focus question search / recall</span>
+              <kbd className="font-mono font-bold text-[var(--text-primary)]">/</kbd>
+            </div>
+            <div className="flex justify-between text-[var(--text-secondary)]">
+              <span>Follow-up questions tab</span>
+              <kbd className="font-mono font-bold text-[var(--text-primary)]">1</kbd>
+            </div>
+            <div className="flex justify-between text-[var(--text-secondary)]">
+              <span>Differential scratchpad tab</span>
+              <kbd className="font-mono font-bold text-[var(--text-primary)]">2</kbd>
+            </div>
+            <div className="flex justify-between text-[var(--text-secondary)]">
+              <span>Toggle shortcuts legend</span>
+              <kbd className="font-mono font-bold text-[var(--text-primary)]">?</kbd>
+            </div>
+          </div>
+        )}
+      </div>
       {/* Connected Mobile / Tablet Segmented Pane Switcher */}
       <div
         role="group"

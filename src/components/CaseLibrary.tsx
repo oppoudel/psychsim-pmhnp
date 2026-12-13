@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   FileJson,
+  GitBranch,
   Layers,
   Play,
   Search,
@@ -10,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { pickMysteryCase } from '../engine/deterministicOrder';
+import { buildBalancedCircuitCaseIds } from '../engine/osceCircuit';
 import { getDueReviewItems } from '../engine/reviewQueue';
 import {
   AttemptHistoryRecord,
@@ -32,10 +35,13 @@ interface CaseLibraryProps {
   reviewQueue: ReviewQueueItem[];
   onSelectMode: (mode: InterviewMode) => void;
   onStartCase: (caseId: string, mode: InterviewMode) => void;
+  onStartOsceCircuit?: (caseIds: string[], mode: InterviewMode) => void;
   onResumeSession: () => void;
   onDiscardSession: () => void;
   onOpenInspector: () => void;
   onOpenReviewDrill: (mode: 'due' | 'all') => void;
+  onOpenScriptConcordance?: () => void;
+  onOpenPortfolio?: () => void;
 }
 
 const DIFFICULTY_TEXT_COLOR: Record<Difficulty, string> = {
@@ -69,10 +75,13 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   reviewQueue,
   onSelectMode,
   onStartCase,
+  onStartOsceCircuit,
   onResumeSession,
   onDiscardSession,
   onOpenInspector,
   onOpenReviewDrill,
+  onOpenScriptConcordance,
+  onOpenPortfolio,
 }) => {
   const [search, setSearch] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | Difficulty>(
@@ -217,6 +226,19 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
     onStartCase(picked.id, preferredMode);
   };
 
+  const handleStartCircuit = () => {
+    if (!onStartOsceCircuit || cases.length === 0) return;
+    const ids = buildBalancedCircuitCaseIds(
+      cases,
+      completedCases,
+      3,
+      `circuit:${completedCount}:${attemptHistory.length}:${mysteryNonce}`,
+    );
+    if (ids.length === 0) return;
+    setMysteryNonce((n) => n + 1);
+    onStartOsceCircuit(ids, 'osce');
+  };
+
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       {/* Direct-to-content Clinical Masthead */}
@@ -284,6 +306,41 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
               <Shuffle className="h-4 w-4" />
               {preferredMode === 'osce' ? 'Mystery OSCE' : 'Mystery case'}
             </button>
+
+            {onStartOsceCircuit && (
+              <button
+                type="button"
+                onClick={handleStartCircuit}
+                disabled={cases.length < 3}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--exam)] px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--exam-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
+              >
+                <Layers className="h-4 w-4" />
+                3-Station OSCE circuit
+              </button>
+            )}
+
+            {onOpenScriptConcordance && (
+              <button
+                type="button"
+                onClick={onOpenScriptConcordance}
+                disabled={cases.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color,border-color,color] duration-150 ease-clinical hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <GitBranch className="h-4 w-4" />
+                Script concordance drill
+              </button>
+            )}
+
+            {onOpenPortfolio && (
+              <button
+                type="button"
+                onClick={onOpenPortfolio}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color,border-color,color] duration-150 ease-clinical hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Award className="h-4 w-4" />
+                Portfolio & backup
+              </button>
+            )}
 
             <button
               type="button"

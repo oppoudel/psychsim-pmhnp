@@ -8,6 +8,7 @@ interface LayoutShellProps {
   activeCase?: ClinicalCase;
   activeMode?: InterviewMode;
   activePhase?: 'interview' | 'formulation' | 'closing' | 'debrief';
+  circuitProgress?: { current: number; total: number; completed: boolean };
   theme?: ResolvedTheme;
   onToggleTheme?: () => void;
   onExitToLibrary?: () => void;
@@ -18,6 +19,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
   activeCase,
   activeMode,
   activePhase,
+  circuitProgress,
   theme = 'light',
   onToggleTheme,
   onExitToLibrary,
@@ -48,7 +50,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
             {activeCase && (
               <div className="hidden sm:flex items-center gap-2 min-w-0 border-l border-[var(--border-subtle)] pl-3 text-clinical-sm text-[var(--text-muted)]">
                 <span className="truncate font-medium text-[var(--text-secondary)]">
-                  {activeCase.caseNumber
+                  {activeCase.caseNumber && activeMode !== 'osce'
                     ? `Case ${activeCase.caseNumber}: `
                     : ''}
                   {activeCase.patientProfile.name}
@@ -58,6 +60,13 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           </div>
 
           <nav className="flex items-center gap-5 shrink-0">
+            {circuitProgress && (
+              <span className="text-clinical-sm font-semibold text-[var(--accent)] tabular-nums-clinical">
+                {circuitProgress.completed
+                  ? `Circuit scorecard (${circuitProgress.total} stations)`
+                  : `Station ${circuitProgress.current} of ${circuitProgress.total} (Debrief deferred)`}
+              </span>
+            )}
             {activeMode && (
               <span
                 className={`text-clinical-sm font-semibold ${
