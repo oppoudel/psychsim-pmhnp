@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ResolvedTheme } from '../hooks/useTheme';
 import { ClinicalCase, InterviewMode } from '../types/clinical';
 
 interface LayoutShellProps {
@@ -7,6 +8,8 @@ interface LayoutShellProps {
   activeCase?: ClinicalCase;
   activeMode?: InterviewMode;
   activePhase?: 'interview' | 'formulation' | 'closing' | 'debrief';
+  theme?: ResolvedTheme;
+  onToggleTheme?: () => void;
   onExitToLibrary?: () => void;
 }
 
@@ -15,11 +18,13 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
   activeCase,
   activeMode,
   activePhase,
+  theme = 'light',
+  onToggleTheme,
   onExitToLibrary,
 }) => {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-xs">
+      <header className="no-print sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-xs">
         <div className="mx-auto flex h-full max-w-[1520px] items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-white">
@@ -77,6 +82,29 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
               >
                 <ArrowLeft className="h-4 w-4" />
                 Case library
+              </button>
+            )}
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={
+                  theme === 'dark'
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode'
+                }
+                title={
+                  theme === 'dark'
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode'
+                }
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-[background-color,border-color,color] duration-150 ease-clinical hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
               </button>
             )}
           </nav>

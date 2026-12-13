@@ -3,10 +3,14 @@ import {
   ArrowRight,
   BookOpen,
   FileJson,
+  Layers,
   Play,
   Search,
+  Shuffle,
   Trash2,
 } from 'lucide-react';
+import { pickMysteryCase } from '../engine/deterministicOrder';
+import { getDueReviewItems } from '../engine/reviewQueue';
 import {
   AttemptHistoryRecord,
   CaseCompletionRecord,
@@ -15,6 +19,7 @@ import {
   Difficulty,
   InterviewMode,
   InterviewSessionState,
+  ReviewQueueItem,
 } from '../types/clinical';
 
 interface CaseLibraryProps {
@@ -24,11 +29,13 @@ interface CaseLibraryProps {
   attemptHistory: AttemptHistoryRecord[];
   activeSession: InterviewSessionState | null;
   preferredMode: InterviewMode;
+  reviewQueue: ReviewQueueItem[];
   onSelectMode: (mode: InterviewMode) => void;
   onStartCase: (caseId: string, mode: InterviewMode) => void;
   onResumeSession: () => void;
   onDiscardSession: () => void;
   onOpenInspector: () => void;
+  onOpenReviewDrill: (mode: 'due' | 'all') => void;
 }
 
 const DIFFICULTY_TEXT_COLOR: Record<Difficulty, string> = {
@@ -59,11 +66,13 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   attemptHistory,
   activeSession,
   preferredMode,
+  reviewQueue,
   onSelectMode,
   onStartCase,
   onResumeSession,
   onDiscardSession,
   onOpenInspector,
+  onOpenReviewDrill,
 }) => {
   const [search, setSearch] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | Difficulty>(
@@ -73,6 +82,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
   const [statusFilter, setStatusFilter] = useState<
     'All' | 'Completed' | 'Unstarted'
   >('All');
+  const [mysteryNonce, setMysteryNonce] = useState(0);
 
   const getCareSettingBucket = (setting: string): string => {
     const s = setting.toLowerCase();
@@ -191,6 +201,22 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
     return cases.find((c) => c.id === activeSession.caseId) ?? null;
   }, [activeSession, cases]);
 
+  const dueReviewCount = useMemo(
+    () => getDueReviewItems(reviewQueue, new Date().toISOString()).length,
+    [reviewQueue],
+  );
+
+  const handleStartMystery = () => {
+    const picked = pickMysteryCase(cases, completedCases, {
+      difficultyFilter,
+      excludeCaseId: activeSession?.caseId,
+      salt: `${completedCount}:${attemptHistory.length}:${mysteryNonce}:${difficultyFilter}`,
+    });
+    if (!picked) return;
+    setMysteryNonce((n) => n + 1);
+    onStartCase(picked.id, preferredMode);
+  };
+
   return (
     <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 space-y-6">
       {/* Direct-to-content Clinical Masthead */}
@@ -248,6 +274,16 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                 OSCE exam mode
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={handleStartMystery}
+              disabled={cases.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
+            >
+              <Shuffle className="h-4 w-4" />
+              {preferredMode === 'osce' ? 'Mystery OSCE' : 'Mystery case'}
+            </button>
 
             <button
               type="button"
@@ -354,6 +390,54 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
         </section>
       )}
 
+      {/* Spaced-Repetition Pivot & Safety Drill Strip */}
+      {reviewQueue.length > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5">
+          <div className="flex items-start gap-3">
+            <Layers className="mt-0.5 h-5 w-5 text-[var(--accent)] shrink-0" />
+            <div className="text-clinical-sm">
+              <div className="font-bold text-[var(--text-primary)]">
+                Spaced-repetition pivot and safety queue
+              </div>
+              <div className="text-[var(--text-secondary)] tabular-nums-clinical">
+                <strong
+                  className={
+                    dueReviewCount > 0
+                      ? 'text-[var(--warn)]'
+                      : 'text-[var(--ok)]'
+                  }
+                >
+                  {dueReviewCount} card{dueReviewCount === 1 ? '' : 's'} due
+                  today
+                </strong>
+                {' · '}
+                {reviewQueue.length} total saved from missed critical inquiries,
+                diagnoses, and safety traps
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {dueReviewCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onOpenReviewDrill('due')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-clinical-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+              >
+                Review due cards ({dueReviewCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenReviewDrill('all')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              Practice full deck ({reviewQueue.length})
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Filter Bar */}
       <section className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
@@ -437,7 +521,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
             return (
               <article
                 key={c.id}
-                className="group flex flex-col justify-between bg-[var(--bg-surface)] p-5 transition-[background-color] duration-150 ease-clinical hover:bg-[#fafcfd]"
+                className="group flex flex-col justify-between bg-[var(--bg-surface)] p-5 transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-hover)]"
               >
                 <div>
                   {/* Plain typographic metadata line */}
@@ -491,7 +575,7 @@ export const CaseLibrary: React.FC<CaseLibraryProps> = ({
                     onClick={() => onStartCase(c.id, preferredMode)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical ${
                       preferredMode === 'osce'
-                        ? 'bg-[var(--exam)] hover:bg-[#152a45]'
+                        ? 'bg-[var(--exam)] hover:bg-[var(--exam-hover)]'
                         : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)]'
                     }`}
                   >

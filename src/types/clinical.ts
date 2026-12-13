@@ -291,6 +291,7 @@ export interface FormulationSubmission {
 export interface InterviewSessionState {
   caseId: string;
   mode: InterviewMode;
+  sessionSeed?: string;
   rapport: number;
   peakRapport: number;
   timeElapsed: number;
@@ -353,6 +354,7 @@ export interface DebriefReport {
   passedOsce: boolean;
   gradeLabel: string;
   criticalSafetyOmission: boolean;
+  criticalContraindicationSelected: boolean;
   missedSafetyQuestions: QuestionNode[];
   competencies: CompetencyScore[];
   missedCriticalAndHighQuestions: QuestionNode[];
@@ -377,6 +379,7 @@ export interface CaseCompletionRecord {
   lastCompletedAt: string;
   lastMode: InterviewMode;
   passedSafety: boolean;
+  passedPharmacotherapy?: boolean;
   passedOsce?: boolean;
 }
 
@@ -387,6 +390,7 @@ export interface AttemptHistoryRecord {
   totalScore: number;
   passedOsce: boolean;
   criticalSafetyOmission: boolean;
+  criticalContraindicationSelected?: boolean;
   competencyScores: Record<CompetencyId, number>;
 }
 
@@ -396,4 +400,30 @@ export interface ValidationResult {
   warnings: string[];
   reachableCount: number;
   totalQuestions: number;
+}
+
+export type ReviewCardKind =
+  | 'missed-question'
+  | 'diagnostic-pivot'
+  | 'contraindicated-trap';
+
+export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
+
+export interface ReviewQueueItem {
+  id: string;
+  caseId: string;
+  caseTitle: string;
+  patientSummary: string;
+  chiefComplaint: string;
+  kind: ReviewCardKind;
+  promptHeading: string;
+  promptCue: string;
+  answerTitle: string;
+  answerDetail: string;
+  categoryTag: string;
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  dueAt: string;
+  lastReviewedAt?: string;
 }

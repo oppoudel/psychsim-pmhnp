@@ -3,11 +3,14 @@ import {
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  CornerDownLeft,
   HelpCircle,
   Lock,
   Search,
   Square,
 } from 'lucide-react';
+import { deterministicShuffle } from '../../engine/deterministicOrder';
+import { matchRecallQuestions } from '../../engine/intentMatcher';
 import {
   getQuestionPartitions,
   isTimeExpired,
@@ -24,6 +27,8 @@ import {
 interface QuestionAndScratchpadPaneProps {
   clinicalCase: ClinicalCase;
   session: InterviewSessionState;
+  recallMode: boolean;
+  onToggleRecallMode: (enabled: boolean) => void;
   onAskQuestion: (questionId: string) => void;
   onSetDifferentialTag: (diagnosisId: string, status: DifferentialStatus) => void;
   onToggleCriterion: (criterionId: string) => void;
@@ -48,6 +53,8 @@ export const QuestionAndScratchpadPane: React.FC<
 > = ({
   clinicalCase,
   session,
+  recallMode,
+  onToggleRecallMode,
   onAskQuestion,
   onSetDifferentialTag,
   onToggleCriterion,
@@ -59,6 +66,7 @@ export const QuestionAndScratchpadPane: React.FC<
     'All',
   );
   const [search, setSearch] = useState('');
+  const [highlightedRecallIdx, setHighlightedRecallIdx] = useState(0);
   const [askedExpanded, setAskedExpanded] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -84,6 +92,22 @@ export const QuestionAndScratchpadPane: React.FC<
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
+  const isOsce = session.mode === 'osce';
+  const seedBase = session.sessionSeed ?? clinicalCase.id;
+
+  const shuffledDiagnoses = useMemo(
+    () => deterministicShuffle(clinicalCase.possibleDiagnoses, `${seedBase}:dx`),
+    [clinicalCase.possibleDiagnoses, seedBase],
+  );
+
+  const osceQuestionRankMap = useMemo(() => {
+    const shuffled = deterministicShuffle(
+      clinicalCase.questions,
+      `${seedBase}:q`,
+    );
+    return new Map(shuffled.map((q, idx) => [q.id, idx]));
+  }, [clinicalCase.questions, seedBase]);
+
   const partitions = useMemo(
     () => getQuestionPartitions(clinicalCase, session),
     [clinicalCase, session],
@@ -95,21 +119,59 @@ export const QuestionAndScratchpadPane: React.FC<
   );
 
   const filterMatch = (prompt: string, cat: QuestionCategory) => {
-    if (categoryFilter !== 'All' && cat !== categoryFilter) return false;
+    if (!isOsce && categoryFilter !== 'All' && cat !== categoryFilter) {
+      return false;
+    }
     const q = search.trim().toLowerCase();
     if (!q) return true;
-    return prompt.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
+    return isOsce
+      ? prompt.toLowerCase().includes(q)
+      : prompt.toLowerCase().includes(q) || cat.toLowerCase().includes(q);
   };
 
-  const filteredAvailable = partitions.available.filter((q) =>
-    filterMatch(q.promptText, q.category),
-  );
+  const filteredAvailable = useMemo(() => {
+    const list = partitions.available.filter((q) =>
+      filterMatch(q.promptText, q.category),
+    );
+    if (!isOsce) return list;
+    return list
+      .slice()
+      .sort(
+        (a, b) =>
+          (osceQuestionRankMap.get(a.id) ?? 0) -
+          (osceQuestionRankMap.get(b.id) ?? 0),
+      );
+  }, [partitions.available, isOsce, osceQuestionRankMap, categoryFilter, search]);
+
   const filteredLocked = partitions.locked.filter((item) =>
     filterMatch(item.question.promptText, item.question.category),
   );
   const filteredAsked = partitions.asked.filter((q) =>
     filterMatch(q.promptText, q.category),
   );
+
+  const recallResult = useMemo(() => {
+    if (!recallMode) {
+      return { matches: [], lockedTopicDetected: false };
+    }
+    return matchRecallQuestions(
+      search,
+      partitions.available,
+      partitions.locked.map((l) => l.question),
+      3,
+    );
+  }, [recallMode, search, partitions.available, partitions.locked]);
+
+  useEffect(() => {
+    setHighlightedRecallIdx(0);
+  }, [search, recallMode]);
+
+  const handleAskMatchedQuestion = (questionId: string) => {
+    if (timeExpired) return;
+    onAskQuestion(questionId);
+    setSearch('');
+    setHighlightedRecallIdx(0);
+  };
 
   const criteriaGroups = useMemo(() => {
     const groups: Record<string, typeof clinicalCase.criteriaChecklist> = {};
@@ -150,8 +212,40 @@ export const QuestionAndScratchpadPane: React.FC<
 
       {activeTab === 'questions' ? (
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Filter Controls */}
+          {/* Filter Controls & Question Mode Switcher */}
           <div className="border-b border-[var(--border-subtle)] p-3.5 space-y-2.5 bg-[var(--bg-surface)]">
+            <div
+              role="group"
+              aria-label="Question input mode"
+              className="grid grid-cols-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => onToggleRecallMode(false)}
+                className={`rounded-md py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
+                  !recallMode
+                    ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Question bank
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleRecallMode(true);
+                  setTimeout(() => searchInputRef.current?.focus(), 0);
+                }}
+                className={`rounded-md py-1.5 text-clinical-sm font-semibold transition-[background-color,color] duration-150 ease-clinical ${
+                  recallMode
+                    ? 'bg-[var(--bg-surface)] text-[var(--accent)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Active recall
+              </button>
+            </div>
+
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
@@ -159,38 +253,165 @@ export const QuestionAndScratchpadPane: React.FC<
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search follow-up questions (press /)"
+                onKeyDown={(e) => {
+                  if (!recallMode || recallResult.matches.length === 0) return;
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setHighlightedRecallIdx((i) =>
+                      Math.min(recallResult.matches.length - 1, i + 1),
+                    );
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setHighlightedRecallIdx((i) => Math.max(0, i - 1));
+                  } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const picked =
+                      recallResult.matches[highlightedRecallIdx] ??
+                      recallResult.matches[0];
+                    if (picked) {
+                      handleAskMatchedQuestion(picked.question.id);
+                    }
+                  }
+                }}
+                placeholder={
+                  recallMode
+                    ? 'Type a clinical question or topic (e.g. "less sleep", "safety plan")'
+                    : 'Search follow-up questions (press /)'
+                }
                 className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] py-2 pl-9 pr-3 text-clinical-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
               />
             </div>
 
-            <select
-              aria-label="Filter questions by clinical domain"
-              value={categoryFilter}
-              onChange={(e) =>
-                setCategoryFilter(e.target.value as 'All' | QuestionCategory)
-              }
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-            >
-              <option value="All">
-                All clinical domains ({partitions.available.length} available)
-              </option>
-              {QUESTION_CATEGORIES.map((cat) => {
-                const count = partitions.available.filter(
-                  (q) => q.category === cat,
-                ).length;
-                return (
-                  <option key={cat} value={cat}>
-                    {cat} ({count})
-                  </option>
-                );
-              })}
-            </select>
+            {!recallMode && !isOsce && (
+              <select
+                aria-label="Filter questions by clinical domain"
+                value={categoryFilter}
+                onChange={(e) =>
+                  setCategoryFilter(e.target.value as 'All' | QuestionCategory)
+                }
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-clinical-sm font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                <option value="All">
+                  All clinical domains ({partitions.available.length} available)
+                </option>
+                {QUESTION_CATEGORIES.map((cat) => {
+                  const count = partitions.available.filter(
+                    (q) => q.category === cat,
+                  ).length;
+                  return (
+                    <option key={cat} value={cat}>
+                      {cat} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            )}
           </div>
 
-          {/* Question Bank List */}
+          {/* Question List or Active Recall Command Palette */}
           <div className="flex-1 overflow-y-auto clinical-scroll divide-y divide-[var(--border-subtle)]">
-            {filteredAvailable.length === 0 ? (
+            {recallMode ? (
+              <div className="p-4 space-y-3">
+                {search.trim().length < 2 ? (
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2 text-clinical-sm text-[var(--text-secondary)]">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Active recall mode hides the prompt list.
+                    </p>
+                    <p>
+                      Type what you want to ask the patient in your own words
+                      (symptom history, safety screening, mood highs, substances,
+                      or medical mimics) and confirm the closest prompt below.
+                    </p>
+                    {!isOsce && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleRecallMode(false)}
+                        className="pt-1 text-clinical-sm font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Switch to question bank
+                      </button>
+                    )}
+                  </div>
+                ) : recallResult.matches.length === 0 ? (
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 space-y-2 text-clinical-sm text-[var(--text-secondary)]">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      No unlocked questions matched "{search.trim()}".
+                    </p>
+                    {recallResult.lockedTopicDetected ? (
+                      <p className="text-[var(--warn)] font-medium">
+                        That follow-up topic is currently locked. Build rapport or
+                        explore broader core history first to unlock deeper
+                        follow-ups.
+                      </p>
+                    ) : (
+                      <p className="text-[var(--text-muted)]">
+                        Try broader clinical phrasing (for example: sleep, mood,
+                        energy, safety, alcohol, medical history, or family).
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-clinical-sm text-[var(--text-muted)]">
+                      <span>Closest available prompts (click or press Enter)</span>
+                      <span className="tabular-nums-clinical">
+                        {recallResult.matches.length} shown
+                      </span>
+                    </div>
+                    <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+                      {recallResult.matches.map((match, idx) => {
+                        const q = match.question;
+                        const isHighlighted = idx === highlightedRecallIdx;
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            disabled={timeExpired}
+                            onClick={() => handleAskMatchedQuestion(q.id)}
+                            className={`w-full px-4 py-3 text-left transition-[background-color] duration-150 ease-clinical disabled:cursor-not-allowed disabled:opacity-50 ${
+                              isHighlighted
+                                ? 'bg-[var(--accent-soft)]'
+                                : 'hover:bg-[var(--bg-canvas)]'
+                            }`}
+                          >
+                            <div className="flex items-baseline justify-between gap-2 text-clinical-sm mb-1">
+                              {!isOsce ? (
+                                <span className="font-semibold text-[var(--accent)]">
+                                  {q.category}
+                                </span>
+                              ) : (
+                                <span className="font-medium text-[var(--text-muted)]">
+                                  Candidate match {idx + 1}
+                                </span>
+                              )}
+                              <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)] tabular-nums-clinical shrink-0">
+                                {session.mode === 'coach' && (
+                                  <>
+                                    <span
+                                      className={`font-semibold capitalize ${STYLE_TEXT_COLOR[q.style]}`}
+                                    >
+                                      {q.style}
+                                    </span>
+                                    {' · '}
+                                  </>
+                                )}
+                                {q.turnCost} min
+                                {isHighlighted && (
+                                  <CornerDownLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-clinical-body font-medium text-[var(--text-primary)] leading-snug">
+                              "{q.promptText}"
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : filteredAvailable.length === 0 ? (
               <p className="p-6 text-center text-clinical-sm text-[var(--text-muted)]">
                 No available questions match the current filter.
               </p>
@@ -204,9 +425,15 @@ export const QuestionAndScratchpadPane: React.FC<
                   className="w-full px-4 py-3.5 text-left transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-soft)]/50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <div className="flex items-baseline justify-between gap-2 text-clinical-sm mb-1">
-                    <span className="font-semibold text-[var(--accent)]">
-                      {q.category}
-                    </span>
+                    {!isOsce ? (
+                      <span className="font-semibold text-[var(--accent)]">
+                        {q.category}
+                      </span>
+                    ) : (
+                      <span className="font-medium text-[var(--text-muted)]">
+                        Follow-up prompt
+                      </span>
+                    )}
                     <span className="text-[var(--text-muted)] tabular-nums-clinical shrink-0">
                       {session.mode === 'coach' && (
                         <>
@@ -228,8 +455,8 @@ export const QuestionAndScratchpadPane: React.FC<
               ))
             )}
 
-            {/* Locked Follow-Ups */}
-            {filteredLocked.length > 0 && (
+            {/* Locked Follow-Ups (hidden in Recall Mode to keep the prompt list blind) */}
+            {!recallMode && filteredLocked.length > 0 && (
               <div className="bg-[var(--bg-canvas)] p-4 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-clinical-sm font-bold text-[var(--text-secondary)]">
                   <Lock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -282,7 +509,7 @@ export const QuestionAndScratchpadPane: React.FC<
                 <button
                   type="button"
                   onClick={() => setAskedExpanded((v) => !v)}
-                  className="flex w-full items-center justify-between rounded-lg bg-[var(--bg-subtle)] px-3.5 py-2.5 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[#e1e7ec]"
+                  className="flex w-full items-center justify-between rounded-lg bg-[var(--bg-subtle)] px-3.5 py-2.5 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color] duration-150 ease-clinical hover:bg-[var(--bg-subtle-hover)]"
                 >
                   <span>Asked questions ({filteredAsked.length})</span>
                   {askedExpanded ? (
@@ -321,7 +548,7 @@ export const QuestionAndScratchpadPane: React.FC<
             </div>
 
             <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-              {clinicalCase.possibleDiagnoses.map((dx) => {
+              {shuffledDiagnoses.map((dx) => {
                 const current = session.differentialTags[dx.id] ?? 'unreviewed';
                 return (
                   <div key={dx.id} className="p-3 space-y-2.5">
@@ -386,53 +613,61 @@ export const QuestionAndScratchpadPane: React.FC<
               </p>
             </div>
 
-            <div className="space-y-4">
-              {criteriaGroups.map(([group, items]) => (
-                <div key={group} className="space-y-1.5">
-                  <div className="text-clinical-sm font-bold text-[var(--accent)]">
-                    {group}
-                  </div>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-                    {items.map((item) => {
-                      const checked = session.checkedCriteriaIds.includes(
-                        item.id,
-                      );
-                      const hasLinkedClue =
-                        item.linkedClueIds?.some((id) =>
-                          discoveredClueIdSet.has(id),
-                        ) ?? false;
+            {isOsce ? (
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-clinical-sm text-[var(--text-muted)]">
+                Diagnostic criteria checklists are hidden in OSCE exam mode so
+                group headings do not hint at the diagnosis. Use the
+                differential tags above to track your working hypotheses.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {criteriaGroups.map(([group, items]) => (
+                  <div key={group} className="space-y-1.5">
+                    <div className="text-clinical-sm font-bold text-[var(--accent)]">
+                      {group}
+                    </div>
+                    <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
+                      {items.map((item) => {
+                        const checked = session.checkedCriteriaIds.includes(
+                          item.id,
+                        );
+                        const hasLinkedClue =
+                          item.linkedClueIds?.some((id) =>
+                            discoveredClueIdSet.has(id),
+                          ) ?? false;
 
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => onToggleCriterion(item.id)}
-                          className={`flex w-full items-start gap-2.5 px-3 py-2.5 text-left text-clinical-sm transition-[background-color] duration-150 ease-clinical ${
-                            checked
-                              ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)]'
-                          }`}
-                        >
-                          {checked ? (
-                            <CheckSquare className="h-4 w-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                          ) : (
-                            <Square className="h-4 w-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
-                          )}
-                          <span className="flex-1">
-                            {item.label}
-                            {hasLinkedClue && session.mode === 'coach' && (
-                              <span className="ml-2 font-semibold text-[var(--ok)]">
-                                (Evidence noted)
-                              </span>
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => onToggleCriterion(item.id)}
+                            className={`flex w-full items-start gap-2.5 px-3 py-2.5 text-left text-clinical-sm transition-[background-color] duration-150 ease-clinical ${
+                              checked
+                                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)]'
+                            }`}
+                          >
+                            {checked ? (
+                              <CheckSquare className="h-4 w-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                            ) : (
+                              <Square className="h-4 w-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
                             )}
-                          </span>
-                        </button>
-                      );
-                    })}
+                            <span className="flex-1">
+                              {item.label}
+                              {hasLinkedClue && session.mode === 'coach' && (
+                                <span className="ml-2 font-semibold text-[var(--ok)]">
+                                  (Evidence noted)
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

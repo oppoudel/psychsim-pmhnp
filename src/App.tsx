@@ -5,8 +5,11 @@ import { ClosingCommunicationScreen } from './components/ClosingCommunicationScr
 import { DebriefScreen } from './components/DebriefScreen';
 import { FormulationScreen } from './components/FormulationScreen';
 import { LayoutShell } from './components/LayoutShell';
+import { ReviewDrillModal } from './components/ReviewDrillModal';
 import { InterviewWorkspace } from './components/interview/InterviewWorkspace';
 import { BUILT_IN_CASE_MANIFEST } from './data/cases/manifest';
+import { useHashRouter } from './hooks/useHashRouter';
+import { useTheme } from './hooks/useTheme';
 import { usePsychSimStore } from './store/usePsychSimStore';
 import { CaseSummary } from './types/clinical';
 
@@ -16,11 +19,16 @@ export function App() {
     attemptHistory,
     customCases,
     preferredMode,
+    recallMode,
+    reviewQueue,
     activeView,
     activeSession,
     loadedBuiltInCases,
     isLoadingCase,
     setPreferredMode,
+    setRecallMode,
+    rateReviewItem,
+    dismissReviewItem,
     ensureCaseLoaded,
     startCase,
     resumeActiveSession,
@@ -40,6 +48,10 @@ export function App() {
   } = usePsychSimStore();
 
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [reviewDrillMode, setReviewDrillMode] = useState<'due' | 'all' | null>(
+    null,
+  );
+  const { resolvedTheme, toggleTheme } = useTheme();
 
   // Hydrate persisted activeSession case chunk after a page reload
   useEffect(() => {
@@ -78,6 +90,22 @@ export function App() {
     [customCases],
   );
 
+  const validCaseIds = useMemo(
+    () => new Set(allSummaries.map((c) => c.id)),
+    [allSummaries],
+  );
+
+  useHashRouter({
+    activeView,
+    activeSession,
+    preferredMode,
+    validCaseIds,
+    onStartCase: startCase,
+    onResumeSession: resumeActiveSession,
+    onExitToLibrary: exitToLibrary,
+    onReturnToInterview: returnToInterview,
+  });
+
   const activeCase = useMemo(() => {
     if (!activeSession) return undefined;
     return (
@@ -100,6 +128,8 @@ export function App() {
             ? activeSession.phase
             : undefined
         }
+        theme={resolvedTheme}
+        onToggleTheme={toggleTheme}
         onExitToLibrary={activeView === 'workspace' ? exitToLibrary : undefined}
       >
         {activeView === 'workspace' && activeSession && !activeCase ? (
@@ -116,16 +146,20 @@ export function App() {
             attemptHistory={attemptHistory}
             activeSession={activeSession}
             preferredMode={preferredMode}
+            reviewQueue={reviewQueue}
             onSelectMode={setPreferredMode}
             onStartCase={(id, mode) => void startCase(id, mode)}
             onResumeSession={() => void resumeActiveSession()}
             onDiscardSession={discardActiveSession}
             onOpenInspector={() => setInspectorOpen(true)}
+            onOpenReviewDrill={setReviewDrillMode}
           />
         ) : activeSession.phase === 'interview' ? (
           <InterviewWorkspace
             clinicalCase={activeCase}
             session={activeSession}
+            recallMode={recallMode}
+            onToggleRecallMode={setRecallMode}
             onAskQuestion={askQuestion}
             onAdministerScreening={administerScreening}
             onSetDifferentialTag={setDifferentialTag}
@@ -165,6 +199,14 @@ export function App() {
         onLoadBuiltInCase={ensureCaseLoaded}
         onImportCase={importCustomCase}
         onDeleteCustomCase={deleteCustomCase}
+      />
+
+      <ReviewDrillModal
+        mode={reviewDrillMode}
+        reviewQueue={reviewQueue}
+        onRateItem={rateReviewItem}
+        onDismissItem={dismissReviewItem}
+        onClose={() => setReviewDrillMode(null)}
       />
     </>
   );

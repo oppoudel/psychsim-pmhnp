@@ -44,9 +44,16 @@ const RISK_ORDER: Record<RiskLevel, number> = {
 function computeGradeLabel(
   score: number,
   criticalSafetyOmission: boolean,
+  criticalContraindicationSelected: boolean,
 ): string {
+  if (criticalSafetyOmission && criticalContraindicationSelected) {
+    return 'Remediation Required (Safety Omission & Contraindicated Plan)';
+  }
   if (criticalSafetyOmission) {
     return 'Remediation Required (Critical Safety Omission)';
+  }
+  if (criticalContraindicationSelected) {
+    return 'Remediation Required (Contraindicated Management Selected)';
   }
   if (score >= 90) return 'Distinction (OSCE Ready)';
   if (score >= 80) return 'Proficient (OSCE Pass)';
@@ -306,6 +313,7 @@ export function scoreInterview(
   const contraindicatedWorkupIds = clinicalCase.workupOptions
     .filter((w) => w.isContraindicated && selectedWorkupIds.has(w.id))
     .map((w) => w.id);
+  const criticalContraindicationSelected = contraindicatedWorkupIds.length > 0;
   const unindicatedOptionalCount = clinicalCase.workupOptions.filter(
     (w) =>
       !w.isRecommended &&
@@ -392,12 +400,17 @@ export function scoreInterview(
       weightPercent: 15,
       rawScore: accuracyRaw,
       weightedPoints: Number(((accuracyRaw * 15) / 100).toFixed(1)),
-      summary: primaryDiagnosisCorrect
-        ? 'Primary DSM-5-TR diagnosis and clinical disposition aligned with case evidence.'
-        : 'Primary diagnosis or workup selection diverged from key case findings.',
+      summary: criticalContraindicationSelected
+        ? 'CRITICAL MANAGEMENT SAFETY ALERT: Selected one or more contraindicated pharmacotherapy or workup orders (automatic OSCE remediation trigger).'
+        : primaryDiagnosisCorrect
+          ? 'Primary DSM-5-TR diagnosis and clinical disposition aligned with case evidence.'
+          : 'Primary diagnosis or workup selection diverged from key case findings.',
       highlights: [
         `Primary diagnosis: ${primaryDiagnosisCorrect ? 'Correct' : 'Incorrect'}`,
         `Recommended workup items selected: ${matchedWorkupIds.length}/${recommendedWorkupIds.size}`,
+        ...(criticalContraindicationSelected
+          ? [`Contraindicated orders selected: ${contraindicatedWorkupIds.length}`]
+          : []),
       ],
     },
   ];
@@ -410,7 +423,10 @@ export function scoreInterview(
     ),
   );
 
-  const passedOsce = !criticalSafetyOmission && totalScore >= 80;
+  const passedOsce =
+    !criticalSafetyOmission &&
+    !criticalContraindicationSelected &&
+    totalScore >= 80;
 
   // Missed critical & high-yield questions audit (critical first)
   const weightRank: Record<RubricWeight, number> = {
@@ -450,8 +466,13 @@ export function scoreInterview(
   return {
     totalScore,
     passedOsce,
-    gradeLabel: computeGradeLabel(totalScore, criticalSafetyOmission),
+    gradeLabel: computeGradeLabel(
+      totalScore,
+      criticalSafetyOmission,
+      criticalContraindicationSelected,
+    ),
     criticalSafetyOmission,
+    criticalContraindicationSelected,
     missedSafetyQuestions,
     competencies,
     missedCriticalAndHighQuestions,

@@ -229,7 +229,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
             onChange={(e) =>
               setDraft({ ...draft, difficulty: e.target.value as Difficulty })
             }
-            className="w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-3 py-2 text-clinical-sm"
           >
             <option value="Foundational">Foundational</option>
             <option value="Intermediate">Intermediate</option>
@@ -301,7 +301,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                 },
               })
             }
-            className="w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-clinical-sm"
+            className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-3 py-2 text-clinical-sm"
           >
             <option value="Low">Low</option>
             <option value="Moderate">Moderate</option>
@@ -426,7 +426,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                       category: e.target.value as QuestionCategory,
                     })
                   }
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 >
                   {QUESTION_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -441,7 +441,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                       style: e.target.value as QuestionStyle,
                     })
                   }
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 >
                   {STYLES.map((st) => (
                     <option key={st} value={st}>
@@ -456,7 +456,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                       rubricWeight: e.target.value as RubricWeight,
                     })
                   }
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 >
                   {WEIGHTS.map((w) => (
                     <option key={w} value={w}>
@@ -473,7 +473,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                     })
                   }
                   aria-label="Rapport delta"
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 />
               </div>
 
@@ -484,7 +484,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                   updateQuestion(idx, { promptText: e.target.value })
                 }
                 placeholder="Clinician prompt"
-                className="w-full rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                className="w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
               />
 
               <div className="grid gap-2 sm:grid-cols-2">
@@ -497,7 +497,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                     })
                   }
                   placeholder="Guarded patient response"
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 />
                 <input
                   type="text"
@@ -508,7 +508,7 @@ export const CaseBuilderTab: React.FC<CaseBuilderTabProps> = ({
                     })
                   }
                   placeholder="Open disclosure response"
-                  className="rounded border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-clinical-sm"
+                  className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-2.5 py-1.5 text-clinical-sm"
                 />
               </div>
             </div>

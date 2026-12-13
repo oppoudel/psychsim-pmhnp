@@ -11,6 +11,8 @@ import { TranscriptPane } from './TranscriptPane';
 interface InterviewWorkspaceProps {
   clinicalCase: ClinicalCase;
   session: InterviewSessionState;
+  recallMode: boolean;
+  onToggleRecallMode: (enabled: boolean) => void;
   onAskQuestion: (questionId: string) => void;
   onAdministerScreening: (abbreviation: string) => void;
   onSetDifferentialTag: (diagnosisId: string, status: DifferentialStatus) => void;
@@ -21,6 +23,8 @@ interface InterviewWorkspaceProps {
 export const InterviewWorkspace: React.FC<InterviewWorkspaceProps> = ({
   clinicalCase,
   session,
+  recallMode,
+  onToggleRecallMode,
   onAskQuestion,
   onAdministerScreening,
   onSetDifferentialTag,
@@ -100,6 +104,8 @@ export const InterviewWorkspace: React.FC<InterviewWorkspaceProps> = ({
           <QuestionAndScratchpadPane
             clinicalCase={clinicalCase}
             session={session}
+            recallMode={recallMode}
+            onToggleRecallMode={onToggleRecallMode}
             onAskQuestion={onAskQuestion}
             onSetDifferentialTag={onSetDifferentialTag}
             onToggleCriterion={onToggleCriterion}

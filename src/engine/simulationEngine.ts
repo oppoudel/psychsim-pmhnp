@@ -34,6 +34,7 @@ export function getRapportTier(rapport: number): RapportTier {
 export function createInitialSession(
   clinicalCase: ClinicalCase,
   mode: InterviewMode,
+  sessionSeed?: string,
 ): InterviewSessionState {
   const differentialTags: Record<string, DifferentialStatus> = {};
   for (const dx of clinicalCase.possibleDiagnoses) {
@@ -60,6 +61,7 @@ export function createInitialSession(
   return {
     caseId: clinicalCase.id,
     mode,
+    sessionSeed: sessionSeed ?? `${clinicalCase.id}:attempt-1`,
     rapport: INITIAL_RAPPORT,
     peakRapport: INITIAL_RAPPORT,
     timeElapsed: 0,
@@ -386,6 +388,9 @@ export function selectClosingOption(
   state: InterviewSessionState,
   optionId: string,
 ): InterviewSessionState {
+  if (state.selectedClosingOptionId) {
+    return state;
+  }
   return {
     ...state,
     selectedClosingOptionId: optionId,

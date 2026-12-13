@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { loadBuiltInCase } from '../data/cases/loader';
+import {
+  extractReviewItemsFromDebrief,
+  mergeReviewQueue,
+  scheduleReviewItem,
+} from '../engine/reviewQueue';
 import { scoreInterview } from '../engine/scoringEngine';
 import {
   administerScreeningTool as engineAdministerScreening,
@@ -19,6 +24,8 @@ import {
   FormulationSubmission,
   InterviewMode,
   InterviewSessionState,
+  ReviewQueueItem,
+  ReviewRating,
 } from '../types/clinical';
 
 interface PsychSimState {
@@ -26,12 +33,17 @@ interface PsychSimState {
   attemptHistory: AttemptHistoryRecord[];
   customCases: ClinicalCase[];
   preferredMode: InterviewMode;
+  recallMode: boolean;
+  reviewQueue: ReviewQueueItem[];
   activeView: 'library' | 'workspace';
   activeSession: InterviewSessionState | null;
   loadedBuiltInCases: Record<string, ClinicalCase>;
   isLoadingCase: boolean;
 
   setPreferredMode: (mode: InterviewMode) => void;
+  setRecallMode: (enabled: boolean) => void;
+  rateReviewItem: (itemId: string, rating: ReviewRating) => void;
+  dismissReviewItem: (itemId: string) => void;
   ensureCaseLoaded: (caseId: string) => Promise<ClinicalCase | undefined>;
   startCase: (caseId: string, mode?: InterviewMode) => Promise<void>;
   resumeActiveSession: () => Promise<void>;
@@ -58,12 +70,31 @@ export const usePsychSimStore = create<PsychSimState>()(
       attemptHistory: [],
       customCases: [],
       preferredMode: 'coach',
+      recallMode: false,
+      reviewQueue: [],
       activeView: 'library',
       activeSession: null,
       loadedBuiltInCases: {},
       isLoadingCase: false,
 
       setPreferredMode: (mode) => set({ preferredMode: mode }),
+
+      setRecallMode: (enabled) => set({ recallMode: enabled }),
+
+      rateReviewItem: (itemId, rating) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          reviewQueue: state.reviewQueue.map((item) =>
+            item.id === itemId ? scheduleReviewItem(item, rating, now) : item,
+          ),
+        }));
+      },
+
+      dismissReviewItem: (itemId) => {
+        set((state) => ({
+          reviewQueue: state.reviewQueue.filter((item) => item.id !== itemId),
+        }));
+      },
 
       findLoadedCaseById: (caseId) => {
         const { customCases, loadedBuiltInCases } = get();
@@ -97,7 +128,13 @@ export const usePsychSimStore = create<PsychSimState>()(
         const clinicalCase = await get().ensureCaseLoaded(caseId);
         if (!clinicalCase) return;
         const selectedMode = mode ?? get().preferredMode;
-        const session = createInitialSession(clinicalCase, selectedMode);
+        const attemptNumber = (get().completedCases[caseId]?.attempts ?? 0) + 1;
+        const sessionSeed = `${caseId}:attempt-${attemptNumber}`;
+        const session = createInitialSession(
+          clinicalCase,
+          selectedMode,
+          sessionSeed,
+        );
         set({
           activeView: 'workspace',
           activeSession: session,
@@ -218,7 +255,8 @@ export const usePsychSimStore = create<PsychSimState>()(
       },
 
       completeClosingAndScore: () => {
-        const { activeSession, completedCases, attemptHistory } = get();
+        const { activeSession, completedCases, attemptHistory, reviewQueue } =
+          get();
         if (!activeSession || !activeSession.formulation) return;
         const clinicalCase = get().findLoadedCaseById(activeSession.caseId);
         if (!clinicalCase) return;
@@ -239,6 +277,7 @@ export const usePsychSimStore = create<PsychSimState>()(
           lastCompletedAt: now,
           lastMode: activeSession.mode,
           passedSafety: !debrief.criticalSafetyOmission,
+          passedPharmacotherapy: !debrief.criticalContraindicationSelected,
           passedOsce: debrief.passedOsce,
         };
 
@@ -257,8 +296,21 @@ export const usePsychSimStore = create<PsychSimState>()(
           totalScore: debrief.totalScore,
           passedOsce: debrief.passedOsce,
           criticalSafetyOmission: debrief.criticalSafetyOmission,
+          criticalContraindicationSelected:
+            debrief.criticalContraindicationSelected,
           competencyScores,
         };
+
+        const extractedCards = extractReviewItemsFromDebrief(
+          clinicalCase,
+          debrief,
+          now,
+        );
+        const nextReviewQueue = mergeReviewQueue(
+          reviewQueue,
+          extractedCards,
+          now,
+        );
 
         set({
           activeSession: {
@@ -271,6 +323,7 @@ export const usePsychSimStore = create<PsychSimState>()(
             [clinicalCase.id]: nextRecord,
           },
           attemptHistory: [...attemptHistory, nextAttempt],
+          reviewQueue: nextReviewQueue,
         });
       },
 
@@ -296,6 +349,8 @@ export const usePsychSimStore = create<PsychSimState>()(
         attemptHistory: state.attemptHistory,
         customCases: state.customCases,
         preferredMode: state.preferredMode,
+        recallMode: state.recallMode,
+        reviewQueue: state.reviewQueue,
         activeSession: state.activeSession,
       }),
     },

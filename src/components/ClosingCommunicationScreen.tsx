@@ -1,6 +1,7 @@
-import React from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CheckCircle2, Lock } from 'lucide-react';
 import { getClosingPromptForCase } from '../engine/closingCommunication';
+import { deterministicShuffle } from '../engine/deterministicOrder';
 import { ClinicalCase, InterviewSessionState } from '../types/clinical';
 
 interface ClosingCommunicationScreenProps {
@@ -13,10 +14,34 @@ interface ClosingCommunicationScreenProps {
 export const ClosingCommunicationScreen: React.FC<
   ClosingCommunicationScreenProps
 > = ({ clinicalCase, session, onSelectOption, onCompleteDebrief }) => {
-  const prompt = getClosingPromptForCase(clinicalCase);
-  const selectedOption = prompt.options.find(
-    (o) => o.id === session.selectedClosingOptionId,
+  const prompt = useMemo(
+    () =>
+      getClosingPromptForCase(
+        clinicalCase,
+        session.formulation?.primaryDiagnosisId,
+      ),
+    [clinicalCase, session.formulation?.primaryDiagnosisId],
   );
+
+  const seedBase = session.sessionSeed ?? clinicalCase.id;
+  const shuffledOptions = useMemo(
+    () => deterministicShuffle(prompt.options, `${seedBase}:closing`),
+    [prompt.options, seedBase],
+  );
+
+  const [draftOptionId, setDraftOptionId] = useState<string | undefined>(
+    session.selectedClosingOptionId,
+  );
+
+  useEffect(() => {
+    setDraftOptionId(session.selectedClosingOptionId);
+  }, [session.selectedClosingOptionId]);
+
+  const isCommitted = Boolean(session.selectedClosingOptionId);
+  const activeOptionId = session.selectedClosingOptionId ?? draftOptionId;
+  const committedOption = isCommitted
+    ? prompt.options.find((o) => o.id === session.selectedClosingOptionId)
+    : undefined;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 space-y-6">
@@ -43,21 +68,36 @@ export const ClosingCommunicationScreen: React.FC<
 
         {/* Clinician Response Options */}
         <section className="p-6 space-y-3">
-          <h2 className="text-clinical-heading font-bold text-[var(--text-primary)]">
-            Select your closing response
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-clinical-heading font-bold text-[var(--text-primary)]">
+              Select your closing response
+            </h2>
+            {isCommitted && (
+              <span className="inline-flex items-center gap-1.5 text-clinical-sm font-semibold text-[var(--text-muted)]">
+                <Lock className="h-3.5 w-3.5" />
+                Response locked in
+              </span>
+            )}
+          </div>
           <div className="space-y-2.5">
-            {prompt.options.map((opt) => {
-              const isSelected = session.selectedClosingOptionId === opt.id;
+            {shuffledOptions.map((opt) => {
+              const isSelected = activeOptionId === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => onSelectOption(opt.id)}
-                  className={`w-full rounded-lg border p-4 text-left transition-[background-color,border-color] duration-150 ease-clinical ${
+                  disabled={isCommitted}
+                  onClick={() => {
+                    if (!isCommitted) {
+                      setDraftOptionId(opt.id);
+                    }
+                  }}
+                  className={`w-full rounded-lg border p-4 text-left transition-[background-color,border-color,opacity] duration-150 ease-clinical ${
                     isSelected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-canvas)]'
+                      : isCommitted
+                        ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-60 cursor-not-allowed'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-canvas)]'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -89,8 +129,8 @@ export const ClosingCommunicationScreen: React.FC<
           </div>
         </section>
 
-        {/* Immediate Patient Reaction once selected */}
-        {selectedOption && (
+        {/* Immediate Patient Reaction once delivered and locked */}
+        {committedOption && (
           <section
             aria-live="polite"
             className="bg-[var(--bg-canvas)] p-6 space-y-2"
@@ -99,30 +139,45 @@ export const ClosingCommunicationScreen: React.FC<
               Patient reaction
             </div>
             <p className="text-clinical-body italic text-[var(--text-secondary)] max-w-[65ch]">
-              {selectedOption.patientReaction}
+              {committedOption.patientReaction}
             </p>
           </section>
         )}
 
-        {/* Submit to Debrief */}
+        {/* Deliver or Submit to Debrief */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
           <div className="flex items-center gap-2 text-clinical-sm text-[var(--text-muted)]">
             <CheckCircle2 className="h-4 w-4 text-[var(--accent)] shrink-0" />
             <span>
-              {selectedOption
-                ? 'Ready to review your full OSCE debrief and SOAP note.'
-                : 'Choose the response that best balances empathy, clarity, and safety.'}
+              {isCommitted
+                ? 'Closing response delivered. Proceed to review your full OSCE debrief and SOAP note.'
+                : 'Select your response and deliver it to hear how the patient reacts. Your choice locks in once delivered.'}
             </span>
           </div>
-          <button
-            type="button"
-            disabled={!selectedOption}
-            onClick={onCompleteDebrief}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
-          >
-            View full OSCE debrief
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          {!isCommitted ? (
+            <button
+              type="button"
+              disabled={!draftOptionId}
+              onClick={() => {
+                if (draftOptionId) {
+                  onSelectOption(draftOptionId);
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
+            >
+              Deliver closing response
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onCompleteDebrief}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-clinical-sm font-semibold text-white transition-[background-color] duration-150 ease-clinical hover:bg-[var(--accent-hover)]"
+            >
+              Proceed to OSCE debrief
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
     </div>

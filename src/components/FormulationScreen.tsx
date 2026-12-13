@@ -6,6 +6,7 @@ import {
   FileText,
   Send,
 } from 'lucide-react';
+import { deterministicShuffle } from '../engine/deterministicOrder';
 import { isTimeExpired } from '../engine/simulationEngine';
 import {
   ClinicalCase,
@@ -91,12 +92,22 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
     });
   };
 
+  const seedBase = session.sessionSeed ?? clinicalCase.id;
+
+  const shuffledDiagnoses = useMemo(
+    () => deterministicShuffle(clinicalCase.possibleDiagnoses, `${seedBase}:dx`),
+    [clinicalCase.possibleDiagnoses, seedBase],
+  );
+
   const groupedWorkup = useMemo(() => {
     return WORKUP_CATEGORIES.map((cat) => ({
       category: cat,
-      items: clinicalCase.workupOptions.filter((w) => w.category === cat),
+      items: deterministicShuffle(
+        clinicalCase.workupOptions.filter((w) => w.category === cat),
+        `${seedBase}:wu:${cat}`,
+      ),
     })).filter((g) => g.items.length > 0);
-  }, [clinicalCase.workupOptions]);
+  }, [clinicalCase.workupOptions, seedBase]);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-7 sm:px-6 space-y-6">
@@ -223,7 +234,7 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {clinicalCase.possibleDiagnoses.map((dx) => {
+            {shuffledDiagnoses.map((dx) => {
               const isSelected = primaryDiagnosisId === dx.id;
               const scratchTag = session.differentialTags[dx.id];
               return (
@@ -273,7 +284,7 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            {clinicalCase.possibleDiagnoses
+            {shuffledDiagnoses
               .filter((dx) => dx.id !== primaryDiagnosisId)
               .map((dx) => {
                 const checked = ruleOutIds.includes(dx.id);

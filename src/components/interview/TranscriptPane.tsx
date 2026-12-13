@@ -22,6 +22,7 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
 }) => {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const timeExpired = isTimeExpired(session);
+  const isOsce = session.mode === 'osce';
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -70,9 +71,10 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
             <div key={entry.turnNumber} className="space-y-3">
               {/* Clinician Prompt */}
               <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-xl rounded-tr-xs bg-[#152933] px-4 py-3 text-white">
-                  <div className="mb-1 text-clinical-sm text-[#b9ccd6] tabular-nums-clinical">
-                    Clinician · Turn {entry.turnNumber} · {entry.category}
+                <div className="max-w-[85%] rounded-xl rounded-tr-xs bg-[var(--clinician-bubble)] px-4 py-3 text-white">
+                  <div className="mb-1 text-clinical-sm text-[var(--clinician-bubble-meta)] tabular-nums-clinical">
+                    Clinician · Turn {entry.turnNumber}
+                    {!isOsce ? ` · ${entry.category}` : ''}
                     {session.mode === 'coach' ? ` · ${entry.style}` : ''}
                   </div>
                   <p className="text-clinical-body leading-relaxed">
@@ -164,8 +166,8 @@ export const TranscriptPane: React.FC<TranscriptPaneProps> = ({
                       <span>
                         Unlocked {entry.unlockedQuestionIds.length} follow-up
                         question
-                        {entry.unlockedQuestionIds.length === 1 ? '' : 's'} (
-                        {unlockedSummary})
+                        {entry.unlockedQuestionIds.length === 1 ? '' : 's'}
+                        {!isOsce ? ` (${unlockedSummary})` : ''}
                       </span>
                     </div>
                   )}

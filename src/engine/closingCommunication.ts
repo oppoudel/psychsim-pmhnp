@@ -2,15 +2,18 @@ import { ClinicalCase, ClosingCommunicationPrompt } from '../types/clinical';
 
 export function getClosingPromptForCase(
   clinicalCase: ClinicalCase,
+  selectedPrimaryDiagnosisId?: string,
 ): ClosingCommunicationPrompt {
   if (clinicalCase.closingPrompt) {
     return clinicalCase.closingPrompt;
   }
 
-  const primaryDx = clinicalCase.possibleDiagnoses.find(
-    (d) => d.id === clinicalCase.hiddenDiagnosis.primaryDiagnosisId,
-  );
-  const dxName = primaryDx?.name ?? 'this diagnosis';
+  const selectedDx = selectedPrimaryDiagnosisId
+    ? clinicalCase.possibleDiagnoses.find(
+        (d) => d.id === selectedPrimaryDiagnosisId,
+      )
+    : undefined;
+  const dxName = selectedDx?.name ?? 'this working diagnosis';
   const isHighRisk = clinicalCase.hiddenDiagnosis.riskLevel === 'High';
   const hasContraindicated = clinicalCase.workupOptions.some(
     (w) => w.isContraindicated,
