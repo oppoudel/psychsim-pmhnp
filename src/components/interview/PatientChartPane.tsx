@@ -1,0 +1,333 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertOctagon,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
+import { getRapportTier } from '../../engine/simulationEngine';
+import {
+  ClinicalCase,
+  ClinicalClue,
+  InterviewSessionState,
+  QUESTION_CATEGORIES,
+} from '../../types/clinical';
+
+interface PatientChartPaneProps {
+  clinicalCase: ClinicalCase;
+  session: InterviewSessionState;
+}
+
+const RAPPORT_BAR_STYLES = {
+  Guarded: { bar: 'bg-[var(--danger)]', text: 'text-[var(--danger)]' },
+  Neutral: { bar: 'bg-[var(--warn)]', text: 'text-[var(--warn)]' },
+  Engaged: { bar: 'bg-[var(--accent)]', text: 'text-[var(--accent)]' },
+  Trusting: { bar: 'bg-[var(--ok)]', text: 'text-[var(--ok)]' },
+};
+
+export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
+  clinicalCase,
+  session,
+}) => {
+  const [mseExpanded, setMseExpanded] = useState(true);
+  const { patientProfile } = clinicalCase;
+  const rapportTier = getRapportTier(session.rapport);
+  const rapportStyle = RAPPORT_BAR_STYLES[rapportTier];
+
+  const timeRemaining = Math.max(0, session.timeBudget - session.timeElapsed);
+  const timePercent = Math.min(
+    100,
+    Math.round((timeRemaining / Math.max(1, session.timeBudget)) * 100),
+  );
+  const isOsceLowTime = session.mode === 'osce' && timeRemaining <= 4;
+
+  const groupedClues = useMemo(() => {
+    const map: Record<string, ClinicalClue[]> = {};
+    for (const cat of QUESTION_CATEGORIES) {
+      map[cat] = [];
+    }
+    for (const clue of session.discoveredClues) {
+      if (!map[clue.domain]) map[clue.domain] = [];
+      map[clue.domain].push(clue);
+    }
+    return Object.entries(map).filter(([, list]) => list.length > 0);
+  }, [session.discoveredClues]);
+
+  return (
+    <aside className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)] lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto clinical-scroll">
+      {/* Demographics & Chief Complaint */}
+      <section className="p-4 space-y-3">
+        <div>
+          <h2 className="text-clinical-heading font-bold text-[var(--text-primary)]">
+            {patientProfile.name}
+          </h2>
+          <p className="text-clinical-sm text-[var(--text-muted)]">
+            {patientProfile.age}yo · {patientProfile.pronouns} ·{' '}
+            {patientProfile.occupation}
+          </p>
+          <p className="mt-0.5 text-clinical-sm font-medium text-[var(--accent)]">
+            {patientProfile.setting}
+          </p>
+        </div>
+
+        <blockquote className="border-l-2 border-[var(--accent)] pl-3 text-clinical-sm italic text-[var(--text-secondary)]">
+          {clinicalCase.chiefComplaint}
+        </blockquote>
+      </section>
+
+      {/* Triage Vitals Ledger */}
+      <section className="p-4">
+        <h3 className="text-clinical-sm font-bold text-[var(--text-primary)] mb-2.5">
+          Triage vitals
+        </h3>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-clinical-sm tabular-nums-clinical">
+          <div>
+            <dt className="text-[var(--text-muted)]">Blood pressure</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {patientProfile.vitals.bp}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[var(--text-muted)]">Heart rate</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {patientProfile.vitals.hr}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[var(--text-muted)]">Resp / SpO2</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {patientProfile.vitals.rr} · {patientProfile.vitals.spo2}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[var(--text-muted)]">Temperature</dt>
+            <dd className="font-semibold text-[var(--text-primary)]">
+              {patientProfile.vitals.temp}
+            </dd>
+          </div>
+          {(patientProfile.vitals.weight || patientProfile.vitals.bmi) && (
+            <div className="col-span-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2">
+              <span className="text-[var(--text-muted)]">
+                Weight:{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {patientProfile.vitals.weight ?? 'Not recorded'}
+                </strong>
+              </span>
+              <span className="text-[var(--text-muted)]">
+                BMI:{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {patientProfile.vitals.bmi ?? 'Not recorded'}
+                </strong>
+              </span>
+            </div>
+          )}
+        </dl>
+      </section>
+
+      {/* Rapport & Simulated Time */}
+      <section className="p-4 space-y-4">
+        <div>
+          <div className="flex items-baseline justify-between text-clinical-sm">
+            <span className="font-semibold text-[var(--text-primary)]">
+              Therapeutic rapport
+            </span>
+            <span
+              className={`font-bold tabular-nums-clinical ${rapportStyle.text}`}
+            >
+              {rapportTier} · {session.rapport}/100
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+            <div
+              className={`h-full rounded-full transition-[width] duration-200 ease-clinical ${rapportStyle.bar}`}
+              style={{ width: `${session.rapport}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-clinical-sm text-[var(--text-muted)]">
+            {session.rapport >= 55
+              ? 'Engaged alliance: sharing fuller clinical detail.'
+              : 'Below 55: patient responses remain guarded.'}
+          </p>
+        </div>
+
+        <div className="border-t border-[var(--border-subtle)] pt-3.5">
+          <div className="flex items-baseline justify-between text-clinical-sm">
+            <span className="font-semibold text-[var(--text-primary)]">
+              {session.mode === 'osce'
+                ? 'OSCE time remaining'
+                : 'Simulated time elapsed'}
+            </span>
+            <span
+              className={`font-bold tabular-nums-clinical ${
+                isOsceLowTime
+                  ? 'text-[var(--danger)]'
+                  : 'text-[var(--text-primary)]'
+              }`}
+            >
+              {session.mode === 'osce'
+                ? `${timeRemaining} / ${session.timeBudget} min`
+                : `${session.timeElapsed} min (${clinicalCase.estimatedMinutes}m target)`}
+            </span>
+          </div>
+          {session.mode === 'osce' && (
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+              <div
+                className={`h-full rounded-full transition-[width] duration-200 ease-clinical ${
+                  timeRemaining <= 4
+                    ? 'bg-[var(--danger)]'
+                    : timeRemaining <= 8
+                      ? 'bg-[var(--warn)]'
+                      : 'bg-[var(--exam)]'
+                }`}
+                style={{ width: `${timePercent}%` }}
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Live Mental Status Exam */}
+      <section className="p-4">
+        <button
+          type="button"
+          onClick={() => setMseExpanded((v) => !v)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
+            Mental status exam
+            {session.mseUpdates.length > 0 && (
+              <span className="ml-2 font-semibold text-[var(--exam)] tabular-nums-clinical">
+                (+{session.mseUpdates.length} live)
+              </span>
+            )}
+          </span>
+          {mseExpanded ? (
+            <ChevronUp className="h-4 w-4 text-[var(--text-muted)]" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" />
+          )}
+        </button>
+
+        {mseExpanded && (
+          <div className="mt-3 space-y-3 text-clinical-sm">
+            {session.mseUpdates.length > 0 && (
+              <div className="space-y-2">
+                {session.mseUpdates.map((u) => (
+                  <div
+                    key={`${u.turnNumber}-${u.questionId}`}
+                    className="border-l-2 border-[var(--exam)] bg-[var(--exam-soft)] px-3 py-2 text-[var(--text-primary)]"
+                  >
+                    <span className="font-semibold text-[var(--exam)] tabular-nums-clinical">
+                      Turn {u.turnNumber}:{' '}
+                    </span>
+                    {u.observation}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <dl className="space-y-1.5 text-[var(--text-secondary)]">
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Appearance:{' '}
+                </dt>
+                <dd className="inline">{patientProfile.initialMSE.appearance}</dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Behavior:{' '}
+                </dt>
+                <dd className="inline">{patientProfile.initialMSE.behavior}</dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Speech:{' '}
+                </dt>
+                <dd className="inline">{patientProfile.initialMSE.speech}</dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Mood and affect:{' '}
+                </dt>
+                <dd className="inline">
+                  {patientProfile.initialMSE.mood};{' '}
+                  {patientProfile.initialMSE.affect}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Thought:{' '}
+                </dt>
+                <dd className="inline">
+                  {patientProfile.initialMSE.thoughtProcess}.{' '}
+                  {patientProfile.initialMSE.thoughtContent}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Perceptions:{' '}
+                </dt>
+                <dd className="inline">
+                  {patientProfile.initialMSE.perceptions}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold text-[var(--text-primary)]">
+                  Cognition and insight:{' '}
+                </dt>
+                <dd className="inline">
+                  {patientProfile.initialMSE.cognition}.{' '}
+                  {patientProfile.initialMSE.insightJudgment}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </section>
+
+      {/* Discovered Clues Log */}
+      <section className="p-4">
+        <div className="flex items-baseline justify-between">
+          <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+            Discovered clues
+          </h3>
+          <span className="text-clinical-sm font-semibold text-[var(--text-muted)] tabular-nums-clinical">
+            {session.discoveredClues.length}
+          </span>
+        </div>
+
+        {groupedClues.length === 0 ? (
+          <p className="mt-2 text-clinical-sm text-[var(--text-muted)]">
+            Ask follow-up questions to uncover diagnostic clues and red flags.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-3">
+            {groupedClues.map(([domain, clues]) => (
+              <div key={domain}>
+                <div className="text-clinical-sm font-semibold text-[var(--text-muted)] mb-1.5">
+                  {domain}
+                </div>
+                <ul className="space-y-1.5">
+                  {clues.map((clue) => (
+                    <li
+                      key={clue.id}
+                      className={`flex items-start gap-2 border-l-2 px-2.5 py-1.5 text-clinical-sm ${
+                        clue.isRedFlag
+                          ? 'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)] font-medium'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {clue.isRedFlag && (
+                        <AlertOctagon className="h-4 w-4 text-[var(--danger)] shrink-0 mt-0.5" />
+                      )}
+                      <span>{clue.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </aside>
+  );
+};
