@@ -38,6 +38,53 @@ export const case21BingeEatingDisorder: ClinicalCase = {
       insightJudgment: 'Good; recognizes eating feels out of control and voluntarily sought care',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c21-bes',
+      toolName: 'Binge Eating Scale',
+      abbreviation: 'BES',
+      score: '31 / 46',
+      severity: 'Severe binge eating pathology (cutoff >= 27)',
+      status: 'positive',
+      keyFindings: [
+        'Strong sense of loss of control during discrete evening eating episodes (2-3x/week for 6 months)',
+        'Endorses rapid eating until painfully full, eating without physical hunger, and eating alone in secrecy',
+        'Intense post-binge disgust, guilt, and preoccupation with eating habits following 1,100-kcal crash diet onset',
+      ],
+      clinicalSignificance:
+        'Quantifies severe behavioral and cognitive binge-eating pathology (>=27 cutoff), supporting DSM-5-TR Binge-Eating Disorder, Moderate severity.',
+    },
+    {
+      id: 'scr-c21-edeq',
+      toolName: 'Eating Disorder Examination Questionnaire',
+      abbreviation: 'EDE-Q',
+      score: 'Global 3.6 / 6 (10-12 OBEs / 28 days)',
+      severity: 'Elevated eating disorder psychopathology without compensatory purging',
+      status: 'positive',
+      keyFindings: [
+        'Reports 10-12 objective binge episodes (2-3x/week) over the past 28 days with clear loss of control',
+        'Zero self-induced vomiting, laxative/diuretic misuse, prolonged fasting, or driven compensatory exercise (0/28 days)',
+        'Elevated Eating Concern and Shape/Weight Concern subscales paired with irregular daytime lunch skipping',
+      ],
+      clinicalSignificance:
+        'Differentiates Binge-Eating Disorder from Bulimia Nervosa by documenting frequent objective binge episodes alongside complete absence of compensatory behaviors.',
+    },
+    {
+      id: 'scr-c21-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '9 / 27',
+      severity: 'Mild-to-moderate depressive distress secondary to binge shame',
+      status: 'borderline',
+      keyFindings: [
+        'Endorses episodic guilt/self-disgust after binges and sporadic post-binge reflux sleep disruption',
+        'Preserved daytime hedonic capacity (enjoys work, friends, hobbies), normal energy, and intact concentration',
+        'Item 9 (suicidal ideation) = 0; denies SI, intent, plan, or NSSI despite post-binge shame',
+      ],
+      clinicalSignificance:
+        'Confirms mood distress is circumscribed around binge episodes rather than Major Depressive Disorder with Atypical Features, guiding focus toward CBT-E and lisdexamfetamine.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-bed',
     keyRuleOutIds: ['dx-bulimia', 'dx-mdd-atypical', 'dx-hypothyroid'],

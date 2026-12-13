@@ -38,6 +38,53 @@ export const case23AlzheimersNcd: ClinicalCase = {
       insightJudgment: 'Poor regarding cognitive deficits (anosognosia); fair social judgment',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c23-moca',
+      toolName: 'Montreal Cognitive Assessment',
+      abbreviation: 'MoCA',
+      score: '17 / 30',
+      severity: 'Moderate cognitive impairment (normal cutoff >= 26)',
+      status: 'positive',
+      keyFindings: [
+        'Delayed Recall = 0/5 (effortful near-miss guessing) alongside impaired Visuospatial/Executive clock and trail-making tasks',
+        'Intact Digit Span and backward attention (spells WORLD backward accurately), plus preserved remote autobiographical memory',
+        'Disoriented to exact date/day while remaining alert and oriented to person and clinic',
+      ],
+      clinicalSignificance:
+        'Demonstrates a classic amnestic-executive deficit profile with preserved basic attention, strongly supporting Alzheimer\'s Major Neurocognitive Disorder over delirium or pseudodementia.',
+    },
+    {
+      id: 'scr-c23-gds15',
+      toolName: 'Geriatric Depression Scale-15',
+      abbreviation: 'GDS-15',
+      score: '2 / 15',
+      severity: 'Normal mood screen (cutoff >= 5 for depression)',
+      status: 'negative',
+      keyFindings: [
+        'Retains baseline enjoyment of watching baseball, sitting on the porch with his wife, and visiting with his grandson',
+        'Denies pervasive sadness, hopelessness, worthlessness, or suicidal ideation',
+        'Points limited to mild irritation at family "fussing" rather than depressive anhedonia or apathy',
+      ],
+      clinicalSignificance:
+        'Normal score (<5) combined with effortful recall near-misses rules out Depressive Pseudodementia and prevents misattributing progressive dementia to late-life depression.',
+    },
+    {
+      id: 'scr-c23-cam',
+      toolName: 'Confusion Assessment Method',
+      abbreviation: 'CAM',
+      score: 'Negative (0 / 4 core features)',
+      severity: 'Negative for acute delirium',
+      status: 'negative',
+      keyFindings: [
+        'Feature 1 negative: gradual 18-month progressive decline without acute onset or diurnal waxing/waning',
+        'Feature 2 negative: alert and attentive during interview (accurate backward spelling)',
+        'Afebrile (98.2°F), zero anticholinergic/sedative medications, and no visual hallucinations or fluctuating consciousness',
+      ],
+      clinicalSignificance:
+        'Definitively rules out acute delirium as the cause of his wallet paranoia and disorientation, shifting workup toward reversible dementia labs, brain MRI, and driving/stove safety.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-alzheimers',
     keyRuleOutIds: ['dx-delirium', 'dx-pseudodementia', 'dx-vascular-ncd'],

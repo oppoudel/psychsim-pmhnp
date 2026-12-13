@@ -38,6 +38,53 @@ export const case27SomaticSymptomDisorder: ClinicalCase = {
       insightJudgment: 'Limited regarding psychological/visceral amplification; intact reality testing and judgment in daily life',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c27-sss8',
+      toolName: 'Somatic Symptom Scale-8',
+      abbreviation: 'SSS-8',
+      score: '15 / 32',
+      severity: 'High somatic symptom burden (cutoff >= 12)',
+      status: 'positive',
+      keyFindings: [
+        'Severe stomach or bowel problems (4/4) with daily 5-8/10 burning epigastric pain and bloating x 3 years',
+        'Moderate-to-severe trouble sleeping (3/4) and fatigue (3/4) tied to late-night symptom researching',
+        'Moderate tension headaches and back pain (2-3/4) alongside persistent GI vigilance',
+      ],
+      clinicalSignificance:
+        'Establishes DSM-5-TR Criterion A by confirming genuine, distressing physical pain, differentiating Somatic Symptom Disorder from Illness Anxiety Disorder.',
+    },
+    {
+      id: 'scr-c27-ssd12',
+      toolName: 'Somatic Symptom Disorder-B Criteria Scale',
+      abbreviation: 'SSD-12',
+      score: '34 / 48',
+      severity: 'Positive Criterion B cognitive, affective, and behavioral preoccupation (cutoff >= 23)',
+      status: 'positive',
+      keyFindings: [
+        'Cognitive domain (12/16): persistent conviction of missed occult pancreatic or gastric malignancy',
+        'Affective domain (11/16): intense health dread despite normal EGD, colonoscopy, and 2 contrast CTs',
+        'Behavioral domain (11/16): spends 2-3 hours/day body-checking, weighing daily, and consulting 6 doctors',
+      ],
+      clinicalSignificance:
+        'Directly validates disproportionate cognitive, affective, and behavioral health preoccupation required for Somatic Symptom Disorder and guides CBT.',
+    },
+    {
+      id: 'scr-c27-whiteley7',
+      toolName: 'Whiteley Index-7',
+      abbreviation: 'Whiteley-7',
+      score: '6 / 7',
+      severity: 'Elevated illness worry and persistent disbelief of medical reassurance',
+      status: 'elevated',
+      keyFindings: [
+        'Endorses persistent fear of undiagnosed cancer despite unremarkable GI labs, scopes, and tumor markers',
+        'Brief 24-hour reassurance after normal CT scans rebounds quickly into catastrophic illness worry',
+        'Difficulty trusting negative medical workups, anchored by uncle\'s delayed gastric cancer diagnosis',
+      ],
+      clinicalSignificance:
+        'Quantifies health anxiety and reassurance-seeking cycles, supporting a single scheduled primary-care medical home instead of repeat ER imaging.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-ssd',
     keyRuleOutIds: ['dx-iad', 'dx-gad', 'dx-factitious'],

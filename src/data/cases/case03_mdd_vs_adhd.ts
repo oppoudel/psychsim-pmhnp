@@ -38,6 +38,53 @@ export const case03MddVsAdhd: ClinicalCase = {
       insightJudgment: 'Partial; attributes cognitive slowing to ADHD and downplays evening alcohol use',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c03-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '18 / 27',
+      severity: 'Moderately severe depression (range 15-19)',
+      status: 'positive',
+      keyFindings: [
+        'Daily anhedonia, depressed mood, early morning awakening (4 a.m.), fatigue, and poor concentration',
+        'Endorses feeling like a failure and "dead weight" to his family nearly every day',
+        'Item 9 (thoughts of being better off dead) = 1 (several days): passive SI regarding life insurance',
+      ],
+      clinicalSignificance:
+        'Confirms a moderately severe Major Depressive Episode driving his 4-month cognitive slowing and flags Item 9 suicidal ideation requiring formal safety stratification.',
+    },
+    {
+      id: 'scr-c03-asrs',
+      toolName: 'Adult ADHD Self-Report Scale (Part A)',
+      abbreviation: 'ASRS v1.1',
+      score: '4 / 6 shaded items',
+      severity: 'Positive adult screen (cutoff >= 4), confounded by acute MDE onset',
+      status: 'elevated',
+      keyFindings: [
+        'Endorses current adult difficulty wrapping up financial spreadsheets, sustaining attention, and organizing tasks',
+        'Zero childhood symptoms prior to age 12: honor roll student, math team, and MBA with honors',
+        'Executive dysfunction emerged subacutely 4 months ago alongside insomnia, anhedonia, and nightly alcohol',
+      ],
+      clinicalSignificance:
+        'Illustrates how MDD and sleep deprivation produce false-positive adult ADHD scores; absence of childhood onset (<12 years) rules out ADHD and avoids inappropriate stimulant prescribing.',
+    },
+    {
+      id: 'scr-c03-auditc',
+      toolName: 'Alcohol Use Disorders Identification Test-Consumption',
+      abbreviation: 'AUDIT-C',
+      score: '8 / 12',
+      severity: 'Positive hazardous drinking screen (men cutoff >= 4)',
+      status: 'positive',
+      keyFindings: [
+        'Frequency: drinks almost daily (3-4 nights/week to nightly) over the past 3 months',
+        'Quantity: 3-4 strong bourbons between 8 and 10 p.m. to self-medicate insomnia and racing thoughts',
+        'Escalating tolerance and two failed attempts to cut back on weeknights without morning tremors',
+      ],
+      clinicalSignificance:
+        'Identifies hazardous alcohol self-medication meeting mild-to-moderate Alcohol Use Disorder criteria, necessitating LFTs/GGT, withdrawal monitoring, and integrated relapse counseling alongside MDD treatment.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-mdd-anxious',
     keyRuleOutIds: ['dx-adult-adhd', 'dx-aud', 'dx-adjustment'],

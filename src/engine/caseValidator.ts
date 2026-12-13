@@ -5,6 +5,7 @@ import {
   QuestionNode,
   QuestionStyle,
   RubricWeight,
+  ScreeningStatus,
   ValidationResult,
 } from '../types/clinical';
 import {
@@ -34,6 +35,12 @@ const VALID_WEIGHTS = new Set<RubricWeight>([
   'standard',
   'low-yield',
   'counterproductive',
+]);
+const VALID_SCREENING_STATUSES = new Set<ScreeningStatus>([
+  'positive',
+  'elevated',
+  'borderline',
+  'negative',
 ]);
 
 export function validateClinicalCase(raw: unknown): ValidationResult {
@@ -206,6 +213,42 @@ export function validateClinicalCase(raw: unknown): ValidationResult {
     warnings.push('Case has no questions marked with "isPivotQuestion: true".');
   }
 
+  // Validate screeningTools when provided
+  if (c.screeningTools !== undefined) {
+    if (!Array.isArray(c.screeningTools)) {
+      errors.push('Field "screeningTools" must be an array when provided.');
+    } else {
+      const screeningIds = new Set<string>();
+      for (const s of c.screeningTools) {
+        if (!s.id || !s.toolName || !s.abbreviation || !s.score || !s.severity) {
+          errors.push(
+            'Each item in "screeningTools" requires "id", "toolName", "abbreviation", "score", and "severity".',
+          );
+          continue;
+        }
+        if (screeningIds.has(s.id)) {
+          errors.push(`Duplicate screeningTool id "${s.id}".`);
+        }
+        screeningIds.add(s.id);
+        if (!VALID_SCREENING_STATUSES.has(s.status)) {
+          errors.push(
+            `Screening tool "${s.id}" has invalid status "${String(s.status)}".`,
+          );
+        }
+        if (!Array.isArray(s.keyFindings) || s.keyFindings.length === 0) {
+          errors.push(
+            `Screening tool "${s.id}" must include at least one entry in "keyFindings".`,
+          );
+        }
+        if (!s.clinicalSignificance?.trim()) {
+          errors.push(
+            `Screening tool "${s.id}" must include non-empty "clinicalSignificance".`,
+          );
+        }
+      }
+    }
+  }
+
   // Validate unlockConditions references
   for (const q of questions) {
     for (const reqId of q.unlockConditions?.requiredQuestionIds ?? []) {
@@ -313,6 +356,36 @@ export function createCaseTemplate(): ClinicalCase {
         insightJudgment: 'Good; seeking medical/psychiatric help',
       },
     },
+    screeningTools: [
+      {
+        id: 'scr-gad7',
+        toolName: 'Generalized Anxiety Disorder-7',
+        abbreviation: 'GAD-7',
+        score: '16 / 21',
+        severity: 'Severe anxiety symptom score',
+        status: 'positive',
+        keyFindings: [
+          'Nearly daily restlessness, irritability, and sleep disturbance',
+          'High somatic autonomic endorsement overlapping with medical mimics',
+        ],
+        clinicalSignificance:
+          'Elevated GAD-7 quantifies symptom severity but cannot differentiate primary GAD from endocrine/cardiac mimics.',
+      },
+      {
+        id: 'scr-phq9',
+        toolName: 'Patient Health Questionnaire-9',
+        abbreviation: 'PHQ-9',
+        score: '7 / 27',
+        severity: 'Mild depressive symptoms',
+        status: 'borderline',
+        keyFindings: [
+          'Elevated fatigue and sleep items secondary to hyperarousal',
+          'Item 9 (suicidal ideation) = 0',
+        ],
+        clinicalSignificance:
+          'Helps rule out primary Major Depressive Disorder as the principal driver.',
+      },
+    ],
     hiddenDiagnosis: {
       primaryDiagnosisId: 'dx-gad',
       keyRuleOutIds: ['dx-panic'],

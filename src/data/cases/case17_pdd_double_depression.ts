@@ -40,6 +40,53 @@ export const case17PddDoubleDepression: ClinicalCase = {
         'Limited regarding treatability (views 4-year depression as personality); fair willingness to attend for wife',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c17-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '18 / 27',
+      severity: 'Moderately severe acute Major Depressive Episode (15-19 range)',
+      status: 'positive',
+      keyFindings: [
+        'Acute 6-week worsening with pervasive anhedonia, 9-lb unintentional weight loss, and 4:30 a.m. early-morning awakening',
+        'Severe indecisiveness causing missed CAD site-plan deadlines and crushing guilt toward wife and two children',
+        'Item 9 (suicidal ideation) = 1 (several days; passive wish for heart to stop and fleeting overpass thought, zero intent or plan)',
+      ],
+      clinicalSignificance:
+        'Quantifies the acute 6-week superimposed Major Depressive Episode ("Double Depression") and flags Item 9 passive SI for Stanley-Brown safety planning and 2-week follow-up.',
+    },
+    {
+      id: 'scr-c17-qids',
+      toolName: 'Quick Inventory of Depressive Symptomatology (Self-Report)',
+      abbreviation: 'QIDS-SR16',
+      score: '16 / 27',
+      severity: 'Severe current depressive burden over >4-year chronic dysthymic baseline',
+      status: 'positive',
+      keyFindings: [
+        'Captures >4-year chronic baseline of daily gray mood, low energy, low self-esteem, and hopelessness without >2-month remission',
+        'Acute insomnia, appetite/weight drop, and psychomotor slowing compound baseline dysthymic symptomatology',
+        'Clear premorbid euthymic functioning prior to age 37 refutes patient belief that chronic depression is his personality',
+      ],
+      clinicalSignificance:
+        'Supports Persistent Depressive Disorder with Intermittent MDE (F34.1) over single-episode MDD, guiding combined SSRI pharmacotherapy and CBASP/CBT psychotherapy.',
+    },
+    {
+      id: 'scr-c17-mdq',
+      toolName: 'Mood Disorder Questionnaire',
+      abbreviation: 'MDQ',
+      score: '0 / 13 endorsed',
+      severity: 'Negative bipolar spectrum screen (cutoff >= 7 with clustering)',
+      status: 'negative',
+      keyFindings: [
+        'Denies lifetime episodes of elevated mood, grandiosity, decreased need for sleep, or pressured speech',
+        'Longitudinal course shows continuous unipolar dysthymia since age 37 with an acute 6-week depressive drop',
+        'Antidepressant-naive with minimal alcohol use (<= 1 beer/week) and zero illicit substances',
+      ],
+      clinicalSignificance:
+        'Rules out Bipolar II Disorder before initiating first-line SSRI therapy alongside baseline medical labs (TSH, CBC, CMP, Vitamin B12, HbA1c).',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-pdd-double',
     keyRuleOutIds: ['dx-mdd-single', 'dx-hypothyroid', 'dx-gad'],

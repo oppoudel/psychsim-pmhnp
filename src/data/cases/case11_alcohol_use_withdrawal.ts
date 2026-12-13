@@ -38,6 +38,53 @@ export const case11AlcoholUseWithdrawal: ClinicalCase = {
       insightJudgment: 'Limited initially regarding withdrawal danger; judgment impaired around morning driving/alcohol',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c11-audit',
+      toolName: 'Alcohol Use Disorders Identification Test',
+      abbreviation: 'AUDIT',
+      score: '29 / 40',
+      severity: 'Severe hazardous drinking and probable dependence (cutoff >= 20)',
+      status: 'positive',
+      keyFindings: [
+        'Daily intake of 6 to 8 standard vodka drinks starting with a 7 a.m. eye-opener shot and heavy evening pours',
+        'Endorses marked tolerance, 2 failed cold-turkey quit attempts (18-hour rebound tremor/nausea), 3 blackouts this year, and missed shifts',
+        'Hazardous use confirmed by driving his pickup on the highway after taking a morning vodka shot to stop hand tremor',
+      ],
+      clinicalSignificance:
+        'Establishes severe Alcohol Use Disorder with physiological dependence and poor nutrition (Wernicke risk), requiring medically supervised detox and Thiamine before glucose.',
+    },
+    {
+      id: 'scr-c11-ciwaar',
+      toolName: 'Clinical Institute Withdrawal Assessment for Alcohol, Revised',
+      abbreviation: 'CIWA-Ar',
+      score: '14 / 67',
+      severity: 'Moderate acute alcohol withdrawal (score 8 to 15)',
+      status: 'positive',
+      keyFindings: [
+        'Objective autonomic instability: BP 148/92 mmHg, HR 102 bpm, damp forehead/palms, and visible bilateral hand tremor',
+        'Endorses morning nausea/dry heaves, marked agitation/jitteriness, and 3:30 a.m. diaphoretic awakenings',
+        'Alert and oriented x4 without alcoholic hallucinosis or tactile disturbances at intake',
+      ],
+      clinicalSignificance:
+        'Signals moderate active alcohol withdrawal progressing toward seizure/DT risk, mandating inpatient or monitored medical detox instead of outpatient take-home benzodiazepines.',
+    },
+    {
+      id: 'scr-c11-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '13 / 21',
+      severity: 'Moderate anxiety symptoms (withdrawal-confounded)',
+      status: 'elevated',
+      keyFindings: [
+        'Reports severe morning nervousness, restlessness, poor sleep, and dread peaking around 5:30 a.m.',
+        'Symptoms resolve within 20 minutes after morning vodka and were completely absent prior to heavy drinking 2 years ago',
+        'No lifetime panic disorder, pre-alcohol chronic worry, or episodic hypomania',
+      ],
+      clinicalSignificance:
+        'Demonstrates that elevated GAD-7 anxiety reflects daily inter-dose alcohol withdrawal rather than primary GAD, preventing inappropriate outpatient alprazolam prescribing.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-aud-severe',
     keyRuleOutIds: ['dx-gad', 'dx-essential-tremor', 'dx-bipolar2'],

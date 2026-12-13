@@ -38,6 +38,53 @@ export const case06MddBereavement: ClinicalCase = {
       insightJudgment: 'Fair; uncertain whether her state is normal grief or clinical depression',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c06-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '19 / 27',
+      severity: 'Moderately severe depression (range 15-19)',
+      status: 'positive',
+      keyFindings: [
+        'Pervasive depressed/hollow mood, global anhedonia (even with 4-year-old granddaughter), and 14-lb weight loss',
+        'Observable psychomotor retardation, 3:30 a.m. terminal insomnia, and pervasive worthlessness ("pathetic burden")',
+        'Item 9 (thoughts of being better off dead) = 2 (more than half the days)',
+      ],
+      clinicalSignificance:
+        'Establishes a moderately severe Major Depressive Episode distinguished from uncomplicated bereavement by global anhedonia, worthlessness, and severe neurovegetative decline.',
+    },
+    {
+      id: 'scr-c06-pg13r',
+      toolName: 'Prolonged Grief Disorder Revised Scale',
+      abbreviation: 'PG-13-R',
+      score: '26 / 50',
+      severity: 'Subthreshold for primary PGD (cutoff >= 30 at >= 12 months)',
+      status: 'borderline',
+      keyFindings: [
+        'Bereavement occurred 10 months ago, below the DSM-5-TR >= 12-month adult duration threshold for PGD',
+        'Initial grief waves shifted 4 months ago into pervasive emptiness uncoupled from reminders of her mother',
+        'Distress is dominated by global self-loathing and burdensomeness rather than separation yearning',
+      ],
+      clinicalSignificance:
+        'Argues against primary Prolonged Grief Disorder on both temporal (<12 months) and phenomenological grounds, confirming Major Depressive Disorder as the primary diagnostic target.',
+    },
+    {
+      id: 'scr-c06-cssrs',
+      toolName: 'Columbia-Suicide Severity Rating Scale (Screener)',
+      abbreviation: 'C-SSRS',
+      score: '1 / 6 (Moderate Risk)',
+      severity: 'Passive suicidal ideation without active intent, plan, or lethal means',
+      status: 'elevated',
+      keyFindings: [
+        'Item 1 positive: wishes heart would stop at 3:30 a.m. to stop hurting and burdening her daughter',
+        'Items 2-6 negative: denies active suicidal thoughts, plan, intent, stockpiled pills, or lifetime attempts',
+        'Home safety verified: no firearms, mother\'s hospice medications disposed; anchored by daughter and granddaughter',
+      ],
+      clinicalSignificance:
+        'Stratifies acute safety risk as Moderate (passive SI with perceived burdensomeness), requiring a collaborative safety plan, close outpatient follow-up, and prompt antidepressant initiation.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-mdd-moderate',
     keyRuleOutIds: ['dx-prolonged-grief', 'dx-uncomplicated-grief', 'dx-hypothyroid'],

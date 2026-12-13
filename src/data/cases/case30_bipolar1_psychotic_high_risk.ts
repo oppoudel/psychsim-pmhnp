@@ -38,6 +38,53 @@ export const case30Bipolar1PsychoticHighRisk: ClinicalCase = {
       insightJudgment: 'Poor/fragile; recognizes stopping lithium worsened things yet feels compelled by delusional guilt',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c30-cssrs',
+      toolName: 'Columbia-Suicide Severity Rating Scale (Screener)',
+      abbreviation: 'C-SSRS',
+      score: '5 / 5 Active Ideation (High Acute Risk)',
+      severity: 'High acute suicide risk with command voices, rehearsed plan, intent, and means access',
+      status: 'positive',
+      keyFindings: [
+        'Items 1-5 all positive: persistent command AVH to jump, rehearsed on 5th-floor garage ledge at 5 a.m. today',
+        'Active intent if discharged alone tonight; unlocked key-fob garage access plus leftover lithium/ibuprofen at home',
+        'Item 6 negative (no prior attempts); sister Sarah serves as lone fragile protective anchor',
+      ],
+      clinicalSignificance:
+        'Mandates immediate acute inpatient psychiatric hospitalization with 1:1 suicide precautions and lethal means restriction, contraindicating outpatient safety contracting.',
+    },
+    {
+      id: 'scr-c30-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '25 / 27',
+      severity: 'Severe depression with Item 9 = 3 (nearly every day)',
+      status: 'positive',
+      keyFindings: [
+        'Item 9 (thoughts of being better off dead or hurting self) = 3 (nearly every day) with command voices',
+        'Maximum scores (3/3) across depressed mood, anhedonia, 3 a.m. awakening, anorexia (10-lb loss in 3 wks), and guilt',
+        'Marked psychomotor retardation and inability to perform architectural drafting, prompting medical leave',
+      ],
+      clinicalSignificance:
+        'Quantifies severe Bipolar I depressive relapse after abrupt lithium cessation; prior hospitalized mania requires mood-stabilizer plus atypical antipsychotic therapy rather than unopposed antidepressants.',
+    },
+    {
+      id: 'scr-c30-bprs',
+      toolName: 'Brief Psychiatric Rating Scale',
+      abbreviation: 'BPRS',
+      score: '64 / 126',
+      severity: 'Marked mood-congruent nihilistic delusions and command auditory hallucinations',
+      status: 'positive',
+      keyFindings: [
+        'Severe Depressive Mood (7/7), Guilt Feelings (7/7), and Motor Retardation (6/7) with 4-5 sec response latency',
+        'Marked Unusual Thought Content (6/7): nihilistic delusions ("hollow/rotted organs," "tainted bloodline")',
+        'Marked Hallucinatory Behavior (6/7): relentless command auditory hallucinations ordering suicide x 4 days',
+      ],
+      clinicalSignificance:
+        'Documents severe mood-congruent psychotic features confined strictly to the mood episode (4 years psychosis-free on lithium), distinguishing Bipolar I Psychotic Depression from Schizoaffective Disorder.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-bipolar1-dep-psychotic',
     keyRuleOutIds: ['dx-schizoaffective', 'dx-mdd-psychotic', 'dx-substance-mood'],

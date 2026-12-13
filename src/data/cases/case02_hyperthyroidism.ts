@@ -38,6 +38,53 @@ export const case02Hyperthyroidism: ClinicalCase = {
       insightJudgment: 'Partial; attributes all somatic surges to psychological panic attacks',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c02-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '16 / 21',
+      severity: 'Severe anxiety (cutoff >= 15)',
+      status: 'positive',
+      keyFindings: [
+        'Scores 3 (nearly every day) on feeling nervous/on edge, trouble relaxing, and marked restlessness',
+        'Reports daily irritability ("snapping at team") and sleep disruption over 3 months',
+        'Premorbid worry baseline was absent until spring, pointing to secondary somatic arousal',
+      ],
+      clinicalSignificance:
+        'Captures severe autonomic restlessness and hyperarousal but is nonspecific, requiring medical rule-out before diagnosing primary Generalized Anxiety Disorder.',
+    },
+    {
+      id: 'scr-c02-pdss',
+      toolName: 'Panic Disorder Severity Scale',
+      abbreviation: 'PDSS',
+      score: '12 / 28',
+      severity: 'Moderate panic symptom overlap (cutoff >= 8)',
+      status: 'elevated',
+      keyFindings: [
+        'Endorses recurrent heart-pounding surges and fear of losing control during exertion or stress',
+        'Somatic jitteriness and tachycardia persist continuously at rest rather than returning to baseline',
+        'No agoraphobic avoidance: continues commuting, dining out, and attempting gym workouts',
+      ],
+      clinicalSignificance:
+        'Demonstrates moderate panic-like physical distress from adrenergic surges while highlighting continuous resting symptoms and lack of agoraphobia atypical for primary Panic Disorder.',
+    },
+    {
+      id: 'scr-c02-waynes',
+      toolName: "Wayne's Hyperthyroidism Clinical Index",
+      abbreviation: "Wayne's Index",
+      score: '26 (scale -25 to +45)',
+      severity: 'Positive for clinical hyperthyroidism (toxic cutoff > 19)',
+      status: 'positive',
+      keyFindings: [
+        'Resting sinus tachycardia (HR 106 bpm, +3) and visible fine bilateral hand tremor on extension (+1)',
+        'Unintentional 12-lb weight loss over 3 months (+3) despite markedly increased appetite (+3)',
+        'Marked heat intolerance (+5), profuse diaphoresis (+3), exertional dyspnea, and frequent loose stools',
+      ],
+      clinicalSignificance:
+        'Exceeds the toxic thyrotoxicosis threshold (>19), strongly prioritizing Anxiety Disorder Due to Hyperthyroidism over Panic Disorder and prompting urgent TSH/Free T4 and ECG.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-anxiety-hyperthyroid',
     keyRuleOutIds: ['dx-panic', 'dx-gad', 'dx-stimulant-anxiety'],

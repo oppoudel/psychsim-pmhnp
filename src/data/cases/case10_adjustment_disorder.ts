@@ -38,6 +38,53 @@ export const case10AdjustmentDisorder: ClinicalCase = {
       insightJudgment: 'Good; clearly links distress to divorce transition and seeks practical coping support',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c10-adnm20',
+      toolName: 'Adjustment Disorder New Module-20',
+      abbreviation: 'ADNM-20',
+      score: '54 / 80',
+      severity: 'Positive adjustment disorder screen (cutoff >= 47.5)',
+      status: 'positive',
+      keyFindings: [
+        'Identifies divorce finalization 2 months ago as the precipitating stressor with symptom onset 6 weeks ago (<3 months)',
+        'Elevated preoccupation and failure-to-adapt items centered on empty-apartment weekends, co-parenting logistics, and post-divorce finances',
+        'Maintains intact daytime occupational functioning as a high school teacher and athletic coordinator',
+      ],
+      clinicalSignificance:
+        'Supports Adjustment Disorder with Mixed Anxiety and Depressed Mood tied directly to a recent life transition rather than an autonomous depressive or anxiety disorder.',
+    },
+    {
+      id: 'scr-c10-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '7 / 27',
+      severity: 'Mild subthreshold depressive symptoms',
+      status: 'borderline',
+      keyFindings: [
+        'Endorses evening tearfulness on kid-free weekends, 30 to 45 minute sleep-onset latency, and brief initial appetite dip',
+        'Preserves genuine enjoyment parenting his 2 children, watching games with his brother, and coaching track (<5 SIGECAPS)',
+        'Item 9 (suicidal ideation) = 0; denies worthlessness, guilt, psychomotor change, or self-harm',
+      ],
+      clinicalSignificance:
+        'Documents subthreshold depressive severity that rules out a Major Depressive Episode and supports brief problem-focused psychotherapy over premature SSRI initiation.',
+    },
+    {
+      id: 'scr-c10-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '8 / 21',
+      severity: 'Mild situational anxiety (subthreshold < 10)',
+      status: 'borderline',
+      keyFindings: [
+        'Reports evening worry restricted to single-income budgeting, legal fees, and solo custody scheduling',
+        '6-week symptom duration falls well short of the 6-month GAD criterion, with calm baseline functioning beforehand',
+        'Denies panic attacks, daytime impairment at school, or trauma-related flashbacks and hypervigilance',
+      ],
+      clinicalSignificance:
+        'Confirms stressor-bound anxiety below the GAD diagnostic threshold and argues against initiating benzodiazepines or chronic anxiolytic medication.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-adj-mixed',
     keyRuleOutIds: ['dx-mdd', 'dx-gad', 'dx-ptsd'],

@@ -38,6 +38,53 @@ export const case13Bipolar1Mania: ClinicalCase = {
       insightJudgment: 'Poor; denies illness and insists sister overreacted; severely impaired financial and driving judgment',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c13-ymrs',
+      toolName: 'Young Mania Rating Scale',
+      abbreviation: 'YMRS',
+      score: '38 / 60',
+      severity: 'Severe acute mania (severe threshold >= 26)',
+      status: 'positive',
+      keyFindings: [
+        'Maximal ratings on elevated/irritable mood, psychomotor agitation, 1 hr/night sleep for 8 days, and loud pressured speech',
+        'Flight of ideas and mood-congruent grandiose delusions of secret billionaire recruitment via binary email timestamps (insight = 4/4)',
+        'Marked impairment and risk: $18,000 credit-card spending spree, 3 a.m. CEO equity demand, 95 mph driving, and balcony railing risk',
+      ],
+      clinicalSignificance:
+        'Quantifies severe Bipolar I acute mania with psychotic features, separating it from Bipolar II hypomania and supporting acute inpatient stabilization with antimanic therapy.',
+    },
+    {
+      id: 'scr-c13-asrm',
+      toolName: 'Altman Self-Rating Mania Scale',
+      abbreviation: 'ASRM',
+      score: '16 / 20',
+      severity: 'Positive acute mania self-report (cutoff >= 6)',
+      status: 'positive',
+      keyFindings: [
+        'Self-rates feeling maximally cheerful, self-confident ("genius bandwidth"), talkative, and energized on 1 hour of sleep',
+        'Endorses markedly increased goal-directed activity launching three software startups simultaneously',
+        'Captures acute subjective manic elevation despite poor insight into hospitalization need',
+      ],
+      clinicalSignificance:
+        'Documents self-reported manic symptoms well above the >= 6 cutoff, complementing clinician-rated YMRS and collateral timeline from sister Brianna.',
+    },
+    {
+      id: 'scr-c13-cssrs',
+      toolName: 'Columbia-Suicide Severity Rating Scale (Screener)',
+      abbreviation: 'C-SSRS',
+      score: '0 / 6 (Negative SI; high behavioral risk)',
+      severity: 'Negative suicidal ideation; high accidental lethality risk',
+      status: 'negative',
+      keyFindings: [
+        'Items 1 to 5 negative: denies passive death wish, active suicidal ideation, intent, or plan ("I feel untouchable")',
+        'Item 6 negative: zero lifetime suicide attempts or self-harm, including during prior depressive episode at age 22',
+        'High accidental lethality risk driven by manic invincibility: 95 mph highway driving and standing on apartment balcony railing',
+      ],
+      clinicalSignificance:
+        'Rules out overt suicidal intent while underscoring that severe acute mania carries high accidental injury risk requiring inpatient containment and safeguarding of keys and credit cards.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-bipolar1-mania',
     keyRuleOutIds: ['dx-stimulant-intox', 'dx-bipolar2-hypo', 'dx-schizoaffective'],

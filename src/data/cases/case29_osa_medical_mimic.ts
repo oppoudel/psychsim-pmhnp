@@ -38,6 +38,53 @@ export const case29OsaMedicalMimic: ClinicalCase = {
       insightJudgment: 'Fair; recognizes physical exhaustion feels different from classic sadness but unsure why',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c29-stopbang',
+      toolName: 'STOP-BANG Obstructive Sleep Apnea Screen',
+      abbreviation: 'STOP-BANG',
+      score: '7 / 8',
+      severity: 'High risk for moderate-to-severe Obstructive Sleep Apnea (cutoff >= 5)',
+      status: 'positive',
+      keyFindings: [
+        'Positive for wall-shaking snoring, severe daily fatigue, partner-witnessed 20-sec apneas, and HTN (150/92 mmHg)',
+        'Additional points for age 52 (>50), male sex, and thick 17.5-inch neck circumference',
+        'BMI 34.8 sits just under the 35 kg/m2 cutoff after 25-lb post-injury weight gain',
+      ],
+      clinicalSignificance:
+        'Establishes high pretest probability for OSA as the medical mimic driving fatigue and resistant hypertension, prioritizing urgent overnight polysomnography.',
+    },
+    {
+      id: 'scr-c29-ess',
+      toolName: 'Epworth Sleepiness Scale',
+      abbreviation: 'ESS',
+      score: '19 / 24',
+      severity: 'Severe excessive daytime sleepiness with driving safety red flag (>= 16)',
+      status: 'positive',
+      keyFindings: [
+        'High dozing propensity (3/3) while watching TV, sitting quietly after lunch, and in afternoon meetings',
+        'Positive Item 8 (stopped in traffic): two microsleeps at red lights during the past month',
+        'Drives 250-300 miles/week for field claims work, creating an acute motor-vehicle crash hazard',
+      ],
+      clinicalSignificance:
+        'Separates true hypersomnolence from depressive fatigue and mandates immediate driving-cessation counseling and remote desk accommodation pending CPAP.',
+    },
+    {
+      id: 'scr-c29-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '11 / 27',
+      severity: 'Moderate somatic/fatigue-driven score without core melancholia or guilt',
+      status: 'elevated',
+      keyFindings: [
+        'Score concentrated in disrupted sleep (3), severe low energy (3), and afternoon concentration fog (2)',
+        'Preserved hedonic enjoyment on rested weekends and zero guilt or worthlessness (0)',
+        'Item 9 (suicidal ideation) = 0 (not at all); strongly future-oriented around wife and children',
+      ],
+      clinicalSignificance:
+        'Shows how nocturnal hypoxia and sleep fragmentation inflate somatic PHQ-9 items, preventing inappropriate SSRI escalation or antipsychotic augmentation for mislabeled TRD.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-osa',
     keyRuleOutIds: ['dx-trd-mdd', 'dx-pdd', 'dx-hypothyroid'],

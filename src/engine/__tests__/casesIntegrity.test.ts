@@ -35,6 +35,20 @@ describe('BUILT_IN_CASES integrity & reachability (30 DSM-5-TR cases)', () => {
       const pivots = clinicalCase.questions.filter((q) => q.isPivotQuestion);
       expect(pivots.length).toBeGreaterThanOrEqual(3);
 
+      expect(clinicalCase.screeningTools).toBeDefined();
+      expect(clinicalCase.screeningTools!.length).toBeGreaterThanOrEqual(2);
+      expect(clinicalCase.screeningTools!.length).toBeLessThanOrEqual(4);
+      const scrIds = new Set(clinicalCase.screeningTools!.map((s) => s.id));
+      expect(scrIds.size).toBe(clinicalCase.screeningTools!.length);
+      for (const tool of clinicalCase.screeningTools!) {
+        expect(tool.toolName.trim().length).toBeGreaterThan(0);
+        expect(tool.abbreviation.trim().length).toBeGreaterThan(0);
+        expect(tool.score.trim().length).toBeGreaterThan(0);
+        expect(tool.severity.trim().length).toBeGreaterThan(0);
+        expect(tool.keyFindings.length).toBeGreaterThanOrEqual(1);
+        expect(tool.clinicalSignificance.trim().length).toBeGreaterThan(0);
+      }
+
       for (const q of clinicalCase.questions) {
         expect(q.responses.guarded.trim().length).toBeGreaterThan(0);
         expect(q.responses.open.trim().length).toBeGreaterThan(0);

@@ -38,6 +38,53 @@ export const case28PtsdDissociative: ClinicalCase = {
       insightJudgment: 'Good; recognizes experiences feel unreal rather than literally happening; actively seeking help',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c28-pcl5',
+      toolName: 'PTSD Checklist for DSM-5',
+      abbreviation: 'PCL-5',
+      score: '58 / 80',
+      severity: 'Severe PTSD symptom burden across all 4 DSM-5-TR clusters (cutoff >= 33)',
+      status: 'positive',
+      keyFindings: [
+        'Clusters B & C: 3 a.m. trauma nightmares, door-slam somatic flashbacks, and detours avoiding ex\'s street',
+        'Cluster D: pervasive self-blame, shame, emotional numbing, and detachment over a 10-month course',
+        'Cluster E: marked hypervigilance, exaggerated startle response, and sleep disruption spiking x 6 weeks',
+      ],
+      clinicalSignificance:
+        'Confirms severe chronic PTSD across all four symptom clusters following childhood abuse and adult domestic violence, establishing a baseline for phased trauma therapy.',
+    },
+    {
+      id: 'scr-c28-des2',
+      toolName: 'Dissociative Experiences Scale-II',
+      abbreviation: 'DES-II',
+      score: '36.4 / 100',
+      severity: 'Elevated clinically significant dissociative symptoms (cutoff >= 30)',
+      status: 'elevated',
+      keyFindings: [
+        'Recurrent depersonalization ("watching myself from across the room") triggered by yelling or conflict',
+        'Frequent derealization ("behind frosted glass") and time gaps on highway autopilot (3 missed miles)',
+        'Intact reality testing during episodes with no distinct identity states or unexplained belongings',
+      ],
+      clinicalSignificance:
+        'Supports the PTSD Dissociative Symptoms specifier while helping rule out Schizophrenia and Dissociative Identity Disorder alongside intact reality testing.',
+    },
+    {
+      id: 'scr-c28-cssrs',
+      toolName: 'Columbia-Suicide Severity Rating Scale (Screener)',
+      abbreviation: 'C-SSRS',
+      score: '1 / 6 (Low-Moderate)',
+      severity: 'Fleeting passive escape ideation without active intent, plan, or NSSI',
+      status: 'elevated',
+      keyFindings: [
+        'Item 1 positive: fleeting passive thoughts after Zoom court hearing ("shut brain off and sleep forever")',
+        'Items 2-5 negative: denies active suicidal ideation, method, intent, or specific plan',
+        'Item 6 and NSSI negative: zero lifetime attempts, zero cutting/burning, and no firearms at home',
+      ],
+      clinicalSignificance:
+        'Distinguishes passive trauma-related escape wishes from active suicide intent and rules out NSSI typical of Borderline Personality Disorder, while flagging highway dissociation safety planning.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-ptsd-dissoc',
     keyRuleOutIds: ['dx-schizophrenia', 'dx-did', 'dx-bpd'],

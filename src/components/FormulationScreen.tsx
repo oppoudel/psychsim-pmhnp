@@ -121,8 +121,10 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-clinical-sm font-semibold text-[var(--text-secondary)] transition-[background-color,border-color] duration-150 ease-clinical hover:border-[var(--accent)]"
           >
             <FileText className="h-4 w-4 text-[var(--accent)]" />
-            {showCluesDrawer ? 'Hide clues' : 'Review gathered clues'} (
-            {session.discoveredClues.length})
+            {showCluesDrawer
+              ? 'Hide clues and screening'
+              : 'Review clues and screening tools'}{' '}
+            ({session.discoveredClues.length})
           </button>
 
           {!timeExpired && (
@@ -139,33 +141,67 @@ export const FormulationScreen: React.FC<FormulationScreenProps> = ({
       </div>
 
       {showCluesDrawer && (
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">
-          <h2 className="text-clinical-sm font-bold text-[var(--text-primary)]">
-            Clues uncovered during interview
-          </h2>
-          {session.discoveredClues.length === 0 ? (
-            <p className="text-clinical-sm text-[var(--text-muted)]">
-              No clues uncovered yet.
-            </p>
-          ) : (
-            <ul className="space-y-1.5">
-              {session.discoveredClues.map((clue) => (
-                <li
-                  key={clue.id}
-                  className={`flex items-start gap-2 border-l-2 px-3 py-1.5 text-clinical-sm ${
-                    clue.isRedFlag
-                      ? 'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)] font-medium'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {clue.isRedFlag && (
-                    <AlertOctagon className="h-4 w-4 text-[var(--danger)] shrink-0 mt-0.5" />
-                  )}
-                  <span>{clue.label}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-4">
+          {(clinicalCase.screeningTools?.length ?? 0) > 0 && (
+            <div className="space-y-2">
+              <h2 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+                Validated screening tool results
+              </h2>
+              <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
+                {clinicalCase.screeningTools!.map((tool) => (
+                  <div key={tool.id} className="p-3 text-clinical-sm space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {tool.abbreviation} ({tool.toolName})
+                      </span>
+                      <span className="font-bold tabular-nums-clinical text-[var(--text-primary)]">
+                        {tool.score} · {tool.severity}
+                      </span>
+                    </div>
+                    <ul className="list-disc pl-4 text-[var(--text-secondary)] space-y-0.5">
+                      {tool.keyFindings.map((f, idx) => (
+                        <li key={idx}>{f}</li>
+                      ))}
+                    </ul>
+                    {session.mode === 'coach' && (
+                      <p className="text-[var(--text-muted)]">
+                        {tool.clinicalSignificance}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
+
+          <div className="space-y-2">
+            <h2 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+              Clues uncovered during interview
+            </h2>
+            {session.discoveredClues.length === 0 ? (
+              <p className="text-clinical-sm text-[var(--text-muted)]">
+                No clues uncovered yet.
+              </p>
+            ) : (
+              <ul className="space-y-1.5">
+                {session.discoveredClues.map((clue) => (
+                  <li
+                    key={clue.id}
+                    className={`flex items-start gap-2 border-l-2 px-3 py-1.5 text-clinical-sm ${
+                      clue.isRedFlag
+                        ? 'border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)] font-medium'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {clue.isRedFlag && (
+                      <AlertOctagon className="h-4 w-4 text-[var(--danger)] shrink-0 mt-0.5" />
+                    )}
+                    <span>{clue.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
 

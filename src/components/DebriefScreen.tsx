@@ -282,6 +282,49 @@ export const DebriefScreen: React.FC<DebriefScreenProps> = ({
           </div>
         </div>
 
+        {(clinicalCase.screeningTools?.length ?? 0) > 0 && (
+          <div className="space-y-2.5">
+            <h3 className="text-clinical-sm font-bold text-[var(--text-primary)]">
+              Validated screening tool findings
+            </h3>
+            <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
+              {clinicalCase.screeningTools!.map((tool) => {
+                const statusColor =
+                  tool.status === 'positive'
+                    ? 'text-[var(--danger)]'
+                    : tool.status === 'elevated'
+                      ? 'text-[var(--warn)]'
+                      : tool.status === 'borderline'
+                        ? 'text-[var(--exam)]'
+                        : 'text-[var(--ok)]';
+
+                return (
+                  <div key={tool.id} className="p-3.5 text-clinical-sm space-y-1.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {tool.abbreviation} ({tool.toolName})
+                      </span>
+                      <span
+                        className={`font-bold tabular-nums-clinical shrink-0 ${statusColor}`}
+                      >
+                        {tool.score} · {tool.severity}
+                      </span>
+                    </div>
+                    <ul className="list-disc pl-5 text-[var(--text-secondary)] space-y-0.5">
+                      {tool.keyFindings.map((f, idx) => (
+                        <li key={idx}>{f}</li>
+                      ))}
+                    </ul>
+                    <p className="border-l-2 border-[var(--border-strong)] pl-3 text-[var(--text-muted)]">
+                      {tool.clinicalSignificance}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4">
           <div className="text-clinical-sm font-bold text-[var(--accent)]">
             Case teaching synthesis

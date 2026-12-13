@@ -38,6 +38,53 @@ export const case26CannabisPsychosis: ClinicalCase = {
       insightJudgment: 'Partial and improving; recognizes beliefs sound extreme today after 36 hours away from dorm',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c26-cuditr',
+      toolName: 'Cannabis Use Disorder Identification Test-Revised',
+      abbreviation: 'CUDIT-R',
+      score: '14 / 32',
+      severity: 'Positive screen for possible Cannabis Use Disorder (cutoff >= 12)',
+      status: 'positive',
+      keyFindings: [
+        'Consumed half a gram of 90% THC live-resin wax cartridge over 4 days during finals',
+        'Escalating concentrate use ("blinkers") despite prior mild THC-related paranoia',
+        'Acute paranoid beliefs and dorm flight erupted directly after heavy THC binge',
+      ],
+      clinicalSignificance:
+        'Identifies high-potency THC concentrate exposure as the proximate precipitant of acute psychosis and anchors abstinence-focused intervention.',
+    },
+    {
+      id: 'scr-c26-bprs',
+      toolName: 'Brief Psychiatric Rating Scale',
+      abbreviation: 'BPRS',
+      score: '44 / 126',
+      severity: 'Moderately elevated acute suspiciousness and anxiety, resolving off THC',
+      status: 'elevated',
+      keyFindings: [
+        'Elevated Suspiciousness (5/7) and Unusual Thought Content (5/7) regarding dorm vent poisoning',
+        'Hallucinatory Behavior mild and resolving (2/7): transient HVAC whispering 2 days ago, none today',
+        'Elevated Anxiety (5/7) and Tension (4/7) with returning partial insight after 36 hours abstinent',
+      ],
+      clinicalSignificance:
+        'Quantifies acute persecutory ideation and autonomic distress while tracking rapid symptom softening after 36 hours of THC cessation.',
+    },
+    {
+      id: 'scr-c26-pqb',
+      toolName: 'Prodromal Questionnaire-Brief (Premorbid Baseline)',
+      abbreviation: 'PQ-B',
+      score: '1 / 21 endorsed (Distress: 3)',
+      severity: 'Negative premorbid psychosis risk screen prior to THC binge',
+      status: 'negative',
+      keyFindings: [
+        'Zero attenuated positive symptoms, perceptual anomalies, or passivity beliefs prior to finals week',
+        'Intact premorbid functioning with 3.7 GPA, intramural soccer captaincy, and steady relationship',
+        'Only isolated brief self-consciousness during a single cannabis flower episode last fall',
+      ],
+      clinicalSignificance:
+        'Absence of a gradual premorbid prodrome strongly favors Cannabis-Induced Psychotic Disorder over Schizophrenia.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-cannabis-psychosis',
     keyRuleOutIds: ['dx-schizophrenia', 'dx-brief-psychotic', 'dx-bipolar1-psychotic'],

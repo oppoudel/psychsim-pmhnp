@@ -38,6 +38,53 @@ export const case08Ptsd: ClinicalCase = {
       insightJudgment: 'Fair; recognizes trauma link to symptoms but minimizing evening alcohol use',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c08-pcl5',
+      toolName: 'PTSD Checklist for DSM-5',
+      abbreviation: 'PCL-5',
+      score: '58 / 80',
+      severity: 'Severe PTSD symptom burden (cutoff >= 33)',
+      status: 'positive',
+      keyFindings: [
+        'Elevated across all 4 DSM-5-TR clusters: intrusion (nightmares, siren flashbacks), avoidance (I-95, EMS peers), negative cognitions/mood (survivor guilt, numbing), and arousal (hypervigilance, startle, insomnia)',
+        'Symptoms have persisted for 5 months since the fatal I-95 collision (>1 month duration threshold)',
+        'Marked occupational impairment requiring transfer from ambulance duty to modified desk work',
+      ],
+      clinicalSignificance:
+        'Confirms clinically significant PTSD across all symptom clusters, rules out Acute Stress Disorder given the 5-month course, and establishes a baseline for tracking trauma-focused therapy and SSRI response.',
+    },
+    {
+      id: 'scr-c08-pcptsd5',
+      toolName: 'Primary Care PTSD Screen for DSM-5',
+      abbreviation: 'PC-PTSD-5',
+      score: '5 / 5',
+      severity: 'Positive trauma screen (cutoff >= 3)',
+      status: 'positive',
+      keyFindings: [
+        'Criterion A trauma confirmed: witnessed fatal trapped-driver highway collision 5 months ago',
+        'Endorses all 5 screen items: trauma nightmares, avoidance of highway/crew, constant hypervigilance, emotional detachment, and persistent survivor guilt',
+        'Positive trauma distress is accompanied by passive suicidal wishes on sleepless nights without active intent or plan',
+      ],
+      clinicalSignificance:
+        'Rapidly differentiates posttraumatic pathology from primary MDD or GAD and prompts structured safety planning around off-site firearm storage.',
+    },
+    {
+      id: 'scr-c08-auditc',
+      toolName: 'Alcohol Use Disorders Identification Test-Consumption',
+      abbreviation: 'AUDIT-C',
+      score: '6 / 12',
+      severity: 'Positive hazardous drinking screen (male cutoff >= 4)',
+      status: 'positive',
+      keyFindings: [
+        'Pours 3 to 4 strong whiskeys most evenings for the past 2 months to suppress nightmares and fall asleep',
+        'Strictly evening home use after his son is asleep; denies daytime drinking, morning tremors, or withdrawal over a 3-day alcohol-free weekend',
+        'No pre-trauma heavy drinking history; alcohol escalation followed post-collision insomnia and hyperarousal',
+      ],
+      clinicalSignificance:
+        'Identifies secondary alcohol self-medication worsening REM sleep fragmentation and warns clinicians to avoid benzodiazepines while addressing evening whiskey tapering.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-ptsd',
     keyRuleOutIds: ['dx-asd', 'dx-mdd', 'dx-aud'],

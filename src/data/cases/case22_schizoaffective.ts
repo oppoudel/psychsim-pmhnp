@@ -38,6 +38,53 @@ export const case22Schizoaffective: ClinicalCase = {
       insightJudgment: 'Partial; recognizes depression as an illness but views neighbor surveillance as plausible',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c22-panss',
+      toolName: 'Positive and Negative Syndrome Scale',
+      abbreviation: 'PANSS',
+      score: 'Positive Subscale 24 / 49 (Total 78)',
+      severity: 'Moderately severe active psychosis persisting outside mood episodes',
+      status: 'positive',
+      keyFindings: [
+        'Marked elevations on Hallucinatory Behavior (P3: two commenting/arguing male voices) and Delusions (P1: 3-year radiator emitter belief)',
+        'Suspiciousness/persecution (P6) and blunted affect/emotional withdrawal (N1-N2) noted on MSE',
+        'Longitudinal timeline confirms P1/P3 symptoms persisted daily during 3.5-week and 4-week euthymic periods',
+      ],
+      clinicalSignificance:
+        'Quantifies primary positive psychotic symptoms occurring independently of mood episodes (Criterion B), ruling out MDD with Psychotic Features and establishing need for antipsychotic therapy.',
+    },
+    {
+      id: 'scr-c22-cdss',
+      toolName: 'Calgary Depression Scale for Schizophrenia',
+      abbreviation: 'CDSS',
+      score: '14 / 27',
+      severity: 'Positive for major depression in psychotic illness (cutoff >= 6)',
+      status: 'positive',
+      keyFindings: [
+        'Separates true depressed mood, hopelessness, guilt, and early 4 a.m. awakening from negative symptoms or psychomotor slowing',
+        'Item 8 (suicidality) = 1: passive death wishes over the past 2 weeks without active plan, intent, or command AVHs',
+        'Confirms acute 6-week Major Depressive Episode superimposed on persistent psychotic symptoms',
+      ],
+      clinicalSignificance:
+        'Validated specifically for psychotic disorders (>=6 cutoff) to confirm true syndromal depression independent of negative symptoms and quantify suicide risk.',
+    },
+    {
+      id: 'scr-c22-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '19 / 27',
+      severity: 'Moderately severe depressive episode (present majority of 4-year illness)',
+      status: 'positive',
+      keyFindings: [
+        'Meets full current MDE severity: heavy mood, anhedonia, early awakening, anorexia, psychomotor slowing, and poor reading focus for 6 weeks',
+        'Item 9 = 1 (several days of passive SI; zero lifetime suicide attempts or firearms/stockpiled pills at home)',
+        'Longitudinal history confirms MDEs occupied ~70% (~3 of 4 years) of total illness duration with zero lifetime mania',
+      ],
+      clinicalSignificance:
+        'Documents current moderately severe depressive burden and supports Schizoaffective Disorder, Depressive Type (Criterion C mood majority >50%), ruling out Schizophrenia.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-schizoaffective-dep',
     keyRuleOutIds: ['dx-mdd-psychotic', 'dx-schizophrenia', 'dx-bipolar1-psychotic'],

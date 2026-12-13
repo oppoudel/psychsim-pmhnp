@@ -157,6 +157,23 @@ export interface WorkupOption {
   rationale: string;
 }
 
+export type ScreeningStatus =
+  | 'positive'
+  | 'elevated'
+  | 'borderline'
+  | 'negative';
+
+export interface ScreeningToolFinding {
+  id: string;
+  toolName: string;
+  abbreviation: string;
+  score: string;
+  severity: string;
+  status: ScreeningStatus;
+  keyFindings: string[];
+  clinicalSignificance: string;
+}
+
 export interface HiddenDiagnosis {
   primaryDiagnosisId: string;
   keyRuleOutIds: string[];
@@ -176,6 +193,7 @@ export interface ClinicalCase {
   clinicalDomainTag: string;
   chiefComplaint: string;
   patientProfile: PatientProfile;
+  screeningTools?: ScreeningToolFinding[];
   hiddenDiagnosis: HiddenDiagnosis;
   questions: QuestionNode[];
   criteriaChecklist: DiagnosticCriterion[];

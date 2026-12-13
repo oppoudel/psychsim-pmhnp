@@ -40,6 +40,53 @@ export const case16BorderlinePd: ClinicalCase = {
         'Fair; recognizes destructive relationship patterns and seeks skills, though impulsive under abandonment distress',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c16-msibpd',
+      toolName: 'McLean Screening Instrument for Borderline Personality Disorder',
+      abbreviation: 'MSI-BPD',
+      score: '9 / 10',
+      severity: 'Positive BPD screen (cutoff >= 7)',
+      status: 'positive',
+      keyFindings: [
+        'Endorses frantic abandonment avoidance (28 texts, preemptive breakup threats), idealization/devaluation, and chronic emptiness since age 18',
+        'Positive for recurrent superficial NSSI since age 19, multi-area impulsivity (spending, reckless driving, weekend binge drinking), and intense anger',
+        'Confirms transient stress-related depersonalization and brief reactive suspiciousness resolving within hours',
+      ],
+      clinicalSignificance:
+        'Provides high sensitivity and specificity support for Borderline Personality Disorder (F60.3) and indicates referral to comprehensive DBT skills therapy.',
+    },
+    {
+      id: 'scr-c16-bsl23',
+      toolName: 'Borderline Symptom List-23',
+      abbreviation: 'BSL-23',
+      score: 'Mean 2.48 / 4.0 (Total 57 / 92)',
+      severity: 'High borderline symptom distress',
+      status: 'positive',
+      keyFindings: [
+        'Marked acute endorsement of abandonment panic, hollow emptiness, self-criticism, and affective dysregulation',
+        'Behavioral items reflect monthly-to-bimonthly superficial cutting for tension relief and one age-21 Benadryl gesture',
+        'Distress spikes rapidly around perceived rejection and attenuates with supportive interpersonal contact',
+      ],
+      clinicalSignificance:
+        'Quantifies affective dysregulation and NSSI-related distress, guiding collaborative safety planning (DBT TIPP skills, blade disposal) and longitudinal treatment tracking.',
+    },
+    {
+      id: 'scr-c16-mdq',
+      toolName: 'Mood Disorder Questionnaire',
+      abbreviation: 'MDQ',
+      score: '3 / 13 endorsed (No >= 4-day clustering)',
+      severity: 'Negative for Bipolar II hypomania (cutoff >= 7 with clustering)',
+      status: 'negative',
+      keyFindings: [
+        'Endorses irritability and impulsive spending, but mood shifts last hours rather than >= 4 consecutive autonomous days',
+        'Denies sustained decreased need for sleep (feels exhausted and groggy after late-night interpersonal conflicts)',
+        'Affective state remains mood-reactive and brightens quickly with positive social connection',
+      ],
+      clinicalSignificance:
+        'Rules out Bipolar II Disorder by distinguishing reactive hours-long affective instability from episodic >= 4-day hypomania, preventing inappropriate mood-stabilizer or benzodiazepine prescribing.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-bpd',
     keyRuleOutIds: ['dx-bipolar2', 'dx-ptsd', 'dx-mdd'],

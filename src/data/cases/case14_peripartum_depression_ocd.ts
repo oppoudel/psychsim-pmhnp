@@ -41,6 +41,53 @@ export const case14PeripartumDepressionOcd: ClinicalCase = {
         'Good; recognizes intrusive thoughts are distressing and irrational, actively seeking help',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c14-epds',
+      toolName: 'Edinburgh Postnatal Depression Scale',
+      abbreviation: 'EPDS',
+      score: '19 / 30',
+      severity: 'Positive screen for probable postpartum depression (cutoff >= 13)',
+      status: 'positive',
+      keyFindings: [
+        'Persistent tearfulness, anhedonia, overwhelming maternal guilt, and hypervigilant insomnia at 6 weeks postpartum',
+        'Item 10 (self-harm thought) = 1 (hardly ever; passive thoughts of disappearing without suicidal intent or plan)',
+        'Symptom progression across weeks 3-6 exceeds transient baby blues (which resolve by week 2)',
+      ],
+      clinicalSignificance:
+        'Confirms clinically significant Peripartum Major Depressive Episode beyond normal baby blues and flags Item 10 passive SI for structured maternal safety planning and 1-week follow-up.',
+    },
+    {
+      id: 'scr-c14-ybocs',
+      toolName: 'Yale-Brown Obsessive Compulsive Scale',
+      abbreviation: 'Y-BOCS',
+      score: '20 / 40',
+      severity: 'Moderate OCD-spectrum symptom severity (16-23 range)',
+      status: 'positive',
+      keyFindings: [
+        'Ego-dystonic intrusive images of accidentally dropping newborn on stairs or bumping head on counter',
+        'Avoidance of carrying infant on stairs alone, locking kitchen knives away, and 10x/night breathing checks',
+        'Intact insight (horrified by thoughts and recognizes them as irrational anxiety) with zero intent to harm infant',
+      ],
+      clinicalSignificance:
+        'Documents moderate ego-dystonic perinatal OCD features rather than Postpartum Psychosis, guiding lactation-compatible SSRI plus CBT/ERP rather than unwarranted CPS escalation.',
+    },
+    {
+      id: 'scr-c14-mdq',
+      toolName: 'Mood Disorder Questionnaire',
+      abbreviation: 'MDQ',
+      score: '1 / 13 endorsed',
+      severity: 'Negative bipolar spectrum screen (cutoff >= 7 with clustering)',
+      status: 'negative',
+      keyFindings: [
+        'Denies lifetime episodes of decreased need for sleep, euphoria, pressured speech, or grandiosity',
+        'Current insomnia causes severe exhaustion and dread rather than increased energy or goal-directed drive',
+        'Zero symptom clustering or hypomanic functional impairment before pregnancy or postpartum',
+      ],
+      clinicalSignificance:
+        'Rules out Bipolar II peripartum depression before initiating first-line sertraline monotherapy for peripartum MDD and obsessional symptoms.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-mdd-peripartum',
     keyRuleOutIds: ['dx-pp-psychosis', 'dx-pp-thyroid', 'dx-baby-blues'],

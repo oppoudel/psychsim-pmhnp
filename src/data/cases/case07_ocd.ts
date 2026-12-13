@@ -38,6 +38,53 @@ export const case07Ocd: ClinicalCase = {
       insightJudgment: 'Good; fully recognizes beliefs/rituals are excessive and irrational',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c07-ybocs',
+      toolName: 'Yale-Brown Obsessive Compulsive Scale',
+      abbreviation: 'Y-BOCS',
+      score: '26 / 40',
+      severity: 'Severe OCD (range 24-31)',
+      status: 'positive',
+      keyFindings: [
+        'Obsessions Subtotal 13/20: intrusive, ego-dystonic fire/harm imagery causing marked distress and work warnings',
+        'Compulsions Subtotal 13/20: 3-4 hours/day checking stove knobs in sets of four, photographing dials, and re-locking doors',
+        'Insight Item 11 = 0 (good insight): fully recognizes beliefs and rituals are irrational and unwanted',
+      ],
+      clinicalSignificance:
+        'Establishes severe OCD with good insight (>1 hr/day threshold) and differentiates ego-dystonic rituals from OCPD and psychosis, guiding ERP therapy and OCD-target-dose SSRI.',
+    },
+    {
+      id: 'scr-c07-ocir',
+      toolName: 'Obsessive-Compulsive Inventory-Revised',
+      abbreviation: 'OCI-R',
+      score: '31 / 72',
+      severity: 'Positive OCD screen (cutoff >= 21)',
+      status: 'positive',
+      keyFindings: [
+        'Markedly elevated Checking subscale (repeating stove, appliance, and deadbolt checks 10+ times)',
+        'Elevated Obsessing and Washing subscales (intrusive harm flashes and post-stove handwashing causing chapped knuckles)',
+        'Low Hoarding and Ordering scores, contrasting with ego-syntonic perfectionism seen in OCPD',
+      ],
+      clinicalSignificance:
+        'Corroborates checking, obsessing, and washing symptom clusters while excluding OCPD rigidity and providing a self-report metric to track ERP response.',
+    },
+    {
+      id: 'scr-c07-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '9 / 27',
+      severity: 'Mild secondary depressive distress (range 5-9)',
+      status: 'borderline',
+      keyFindings: [
+        'Endorses fatigue, shame, and frustration from losing 3-4 hours/day and receiving work tardiness warnings',
+        'Preserved mood reactivity and enjoyment at dinner or museums with friends once out of the apartment',
+        'Item 9 (suicidal ideation) = 0: denies self-harm; intrusive harm thoughts carry zero violent intent',
+      ],
+      clinicalSignificance:
+        'Identifies mild secondary demoralization without a primary Major Depressive Episode and confirms low suicide and violence risk prior to initiating OCD treatment.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-ocd-good-insight',
     keyRuleOutIds: ['dx-gad', 'dx-ocpd', 'dx-psychosis'],

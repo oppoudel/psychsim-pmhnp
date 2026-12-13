@@ -38,6 +38,53 @@ export const case24Delirium: ClinicalCase = {
       insightJudgment: 'Impaired acutely; unsafe impulsive attempts to get out of bed on fresh surgical hip',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c24-cam',
+      toolName: 'Confusion Assessment Method',
+      abbreviation: 'CAM',
+      score: 'Positive (Features 1, 2, 3, and 4 met)',
+      severity: 'Positive for acute delirium (medical emergency)',
+      status: 'positive',
+      keyFindings: [
+        'Feature 1 positive: abrupt 36-hour onset from sharp independent baseline with waxing/waning clarity and evening sundowning',
+        'Feature 2 positive: severe inattention (fails months backward after 3 items, loses thread mid-sentence)',
+        'Features 3 & 4 positive: disorganized thinking, vivid visual hallucinations of bugs, and fluctuating somnolent/startled consciousness',
+      ],
+      clinicalSignificance:
+        'Confirms acute Hyperactive/Mixed Delirium rather than Alzheimer\'s or Lewy Body Dementia, mandating immediate medical evaluation for post-op UTI (100.8°F) and iatrogenic toxicity.',
+    },
+    {
+      id: 'scr-c24-4at',
+      toolName: '4 A\'s Test (Rapid Clinical Test for Delirium)',
+      abbreviation: '4AT',
+      score: '10 / 12',
+      severity: 'Positive for delirium (cutoff >= 4)',
+      status: 'positive',
+      keyFindings: [
+        'Fluctuating alertness/somnolence (4/4) and disorientation to month and hospital floor on AMT4 (2/2)',
+        'Attention impairment (2/2): unable to complete months of the year backward due to distractibility',
+        'Acute change/fluctuating course (4/4): sudden 36-hour decline from independent library volunteer baseline',
+      ],
+      clinicalSignificance:
+        'High positive score (>=4) corroborates acute delirium and underscores urgent fall/line-pulling precautions for her POD #4 surgical hip while avoiding benzodiazepines.',
+    },
+    {
+      id: 'scr-c24-acb',
+      toolName: 'Anticholinergic Cognitive Burden Scale',
+      abbreviation: 'ACB Scale',
+      score: '3 (High anticholinergic burden)',
+      severity: 'Elevated high-risk exposure (score >= 3 clinically significant)',
+      status: 'elevated',
+      keyFindings: [
+        'Diphenhydramine (Benadryl) 50 mg HS administered on two consecutive nights contributes ACB = 3 (high-potency CNS anticholinergic)',
+        'Temporal link: confusion and visual hallucinations of bugs emerged within hours of the first nocturnal Benadryl dose',
+        'Peripheral anticholinergic signs present: dry mouth, 4-day constipation, and urinary straining alongside home losartan/vitamin D (ACB 0)',
+      ],
+      clinicalSignificance:
+        'Pinpoints diphenhydramine as a major reversible iatrogenic precipitant acting synergistically with post-Foley UTI, requiring immediate MAR discontinuation.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-delirium-multi',
     keyRuleOutIds: ['dx-dementia', 'dx-late-psychosis', 'dx-lewy-body'],

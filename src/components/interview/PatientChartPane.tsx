@@ -10,6 +10,7 @@ import {
   ClinicalClue,
   InterviewSessionState,
   QUESTION_CATEGORIES,
+  ScreeningStatus,
 } from '../../types/clinical';
 
 interface PatientChartPaneProps {
@@ -24,12 +25,21 @@ const RAPPORT_BAR_STYLES = {
   Trusting: { bar: 'bg-[var(--ok)]', text: 'text-[var(--ok)]' },
 };
 
+const SCREENING_STATUS_COLOR: Record<ScreeningStatus, string> = {
+  positive: 'text-[var(--danger)]',
+  elevated: 'text-[var(--warn)]',
+  borderline: 'text-[var(--exam)]',
+  negative: 'text-[var(--ok)]',
+};
+
 export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
   clinicalCase,
   session,
 }) => {
   const [mseExpanded, setMseExpanded] = useState(true);
+  const [screeningExpanded, setScreeningExpanded] = useState(true);
   const { patientProfile } = clinicalCase;
+  const screeningTools = clinicalCase.screeningTools ?? [];
   const rapportTier = getRapportTier(session.rapport);
   const rapportStyle = RAPPORT_BAR_STYLES[rapportTier];
 
@@ -122,6 +132,61 @@ export const PatientChartPane: React.FC<PatientChartPaneProps> = ({
           )}
         </dl>
       </section>
+
+      {/* Validated Screening Tools */}
+      {screeningTools.length > 0 && (
+        <section className="p-4">
+          <button
+            type="button"
+            onClick={() => setScreeningExpanded((v) => !v)}
+            className="flex w-full items-center justify-between text-left"
+          >
+            <span className="text-clinical-sm font-bold text-[var(--text-primary)]">
+              Screening tools ({screeningTools.length})
+            </span>
+            {screeningExpanded ? (
+              <ChevronUp className="h-4 w-4 text-[var(--text-muted)]" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" />
+            )}
+          </button>
+
+          {screeningExpanded && (
+            <div className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+              {screeningTools.map((tool) => (
+                <div key={tool.id} className="py-2.5 last:pb-0 space-y-1">
+                  <div className="flex items-baseline justify-between gap-2 text-clinical-sm">
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {tool.abbreviation}{' '}
+                      <span className="font-normal text-[var(--text-muted)]">
+                        ({tool.toolName})
+                      </span>
+                    </span>
+                    <span
+                      className={`font-bold tabular-nums-clinical shrink-0 ${SCREENING_STATUS_COLOR[tool.status]}`}
+                    >
+                      {tool.score}
+                    </span>
+                  </div>
+                  <div className="text-clinical-sm font-medium text-[var(--text-secondary)]">
+                    {tool.severity}
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5 text-clinical-sm text-[var(--text-secondary)]">
+                    {tool.keyFindings.map((finding, idx) => (
+                      <li key={idx}>{finding}</li>
+                    ))}
+                  </ul>
+                  {session.mode === 'coach' && (
+                    <p className="border-l-2 border-[var(--accent)] pl-2.5 pt-0.5 text-clinical-sm text-[var(--text-muted)]">
+                      {tool.clinicalSignificance}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Rapport & Simulated Time */}
       <section className="p-4 space-y-4">

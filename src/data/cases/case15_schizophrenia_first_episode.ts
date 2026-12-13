@@ -39,6 +39,53 @@ export const case15SchizophreniaFirstEpisode: ClinicalCase = {
       insightJudgment: 'Poor regarding psychotic nature of beliefs; fair willingness to accept help for stress/sleep',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c15-panss',
+      toolName: 'Positive and Negative Syndrome Scale',
+      abbreviation: 'PANSS',
+      score: '86 (Pos 24, Neg 23, Gen 39)',
+      severity: 'Moderately ill across positive and negative symptom domains',
+      status: 'positive',
+      keyFindings: [
+        'Elevated Positive scale (24/49): persecutory delusions (phone tapping, intercom codes), ideas of reference, thought broadcasting, and running-commentary auditory hallucinations',
+        'Elevated Negative scale (23/49): blunted affect, avolition, social withdrawal, and monotone speech',
+        'General Psychopathology (39/112) reflects guardedness, hypervigilant insomnia, and limited diagnostic insight',
+      ],
+      clinicalSignificance:
+        'Quantifies concurrent positive and negative psychosis severity for First-Episode Schizophrenia and establishes an objective baseline for low-dose SGA response tracking.',
+    },
+    {
+      id: 'scr-c15-pqb',
+      toolName: 'Prodromal Questionnaire-Brief',
+      abbreviation: 'PQ-B',
+      score: '15 / 21 items (Distress: 58 / 105)',
+      severity: 'Strongly positive psychosis spectrum screen with high distress',
+      status: 'positive',
+      keyFindings: [
+        'High distress across suspiciousness, ideas of reference, thought broadcasting, and perceptual abnormalities',
+        'Documents 8 months of continuous disturbance (6-month prodromal negative/functional decline plus 2-month active psychosis)',
+        'Marked academic and social drop from 3.7 computer science GPA and intramural soccer to college withdrawal',
+      ],
+      clinicalSignificance:
+        'Confirms >= 6 months of continuous disturbance (prodrome plus active phase), distinguishing Schizophrenia (F20.9) from Schizophreniform Disorder and supporting Coordinated Specialty Care.',
+    },
+    {
+      id: 'scr-c15-cdss',
+      toolName: 'Calgary Depression Scale for Schizophrenia',
+      abbreviation: 'CDSS',
+      score: '4 / 27',
+      severity: 'Negative for comorbid Major Depressive Episode (cutoff >= 6)',
+      status: 'negative',
+      keyFindings: [
+        'Low ratings for primary depressed mood, pathological guilt, and diurnal depressive variation; affect is blunted rather than tearful',
+        'Item 8 (suicide) = 1 (mild passive thought to shut off brain during 3 a.m. insomnia without active intent, plan, or command voices)',
+        'Absence of mood episodes prior to psychosis onset alongside negative UDS (>12 months sober)',
+      ],
+      clinicalSignificance:
+        'Differentiates negative symptoms and sleep-deprived exhaustion from primary MDD with Psychotic Features while flagging passive SI for collaborative safety planning.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-schizophrenia',
     keyRuleOutIds: ['dx-schizophreniform', 'dx-substance-psychosis', 'dx-mdd-psychotic'],

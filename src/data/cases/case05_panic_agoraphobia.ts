@@ -38,6 +38,53 @@ export const case05PanicAgoraphobia: ClinicalCase = {
       insightJudgment: 'Fair; recognizes ER cleared his heart yet still fears fainting or dying during surges',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c05-pdss',
+      toolName: 'Panic Disorder Severity Scale',
+      abbreviation: 'PDSS',
+      score: '19 / 28',
+      severity: 'Markedly ill panic severity (cutoff >= 8)',
+      status: 'positive',
+      keyFindings: [
+        '7-8 unexpected panic surges over 4 months (including 2 nocturnal attacks), peaking within 5-10 minutes',
+        'Severe anticipatory anxiety ("fear of fear") with daily pulse checking and dread of collapse',
+        'Marked work and travel impairment: shifted to remote work after bolting off subway trains',
+      ],
+      clinicalSignificance:
+        'Quantifies severe Panic Disorder with interoceptive fear and functional impairment after normal cardiac/thyroid clearance, guiding CBT-ERP and low-start SSRI therapy.',
+    },
+    {
+      id: 'scr-c05-mialone',
+      toolName: 'Mobility Inventory for Agoraphobia (Alone Subscale)',
+      abbreviation: 'MI-Alone',
+      score: '3.6 / 5.0 avg',
+      severity: 'Clinically significant agoraphobic avoidance (cutoff >= 1.6)',
+      status: 'positive',
+      keyFindings: [
+        'Severe avoidance (4-5/5) of subways, long suspension bridges, and crowded grocery store aisles when alone',
+        'Avoidance driven specifically by fear of feeling trapped with no escape or help if symptoms hit',
+        'Low avoidance of Zoom presentations or hosting friends at home, arguing against Social Anxiety Disorder',
+      ],
+      clinicalSignificance:
+        'Maps specific agoraphobic avoidance hierarchy (subways, bridges, crowded stores) to confirm comorbid Agoraphobia (F40.00) and structure graded in-vivo exposure targets.',
+    },
+    {
+      id: 'scr-c05-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '11 / 21',
+      severity: 'Moderate anticipatory anxiety (range 10-14)',
+      status: 'elevated',
+      keyFindings: [
+        'Elevated scores on feeling afraid something awful might happen and feeling restless between attacks',
+        'Worry is 100% circumscribed to panic recurrences and trapped settings rather than everyday life domains',
+        'Premorbid baseline 4 months ago was calm with no chronic multi-domain worry',
+      ],
+      clinicalSignificance:
+        'Reflects moderate inter-episode anticipatory anxiety secondary to Panic Disorder rather than primary Generalized Anxiety Disorder.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-panic-agoraphobia',
     keyRuleOutIds: ['dx-cardiac-thyroid', 'dx-social-anxiety', 'dx-ptsd'],

@@ -38,6 +38,53 @@ export const case25SerotoninSyndrome: ClinicalCase = {
       insightJudgment: 'Fair; recognizes acute reaction after medication changes and drove herself to walk-in clinic',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c25-hunter',
+      toolName: 'Hunter Serotonin Toxicity Criteria',
+      abbreviation: 'Hunter Criteria',
+      score: 'Positive (2 independent pathways met)',
+      severity: 'Positive medical emergency (84% sensitivity, 97% specificity)',
+      status: 'positive',
+      keyFindings: [
+        'Serotonergic exposure confirmed: fluoxetine doubled to 40 mg + OTC dextromethorphan + sumatriptan 100 mg (12 hours ago)',
+        'Inducible bilateral ankle clonus (6 sustained beats) PLUS agitation, shivering, and profuse diaphoresis',
+        'Spontaneous calf myoclonus, 4+ patellar hyperreflexia, mydriasis, and fever (101.2°F, HR 118, BP 156/94)',
+      ],
+      clinicalSignificance:
+        'Definitively diagnoses life-threatening Serotonin Syndrome and separates it from NMS (zero D2 blockers, clonus instead of lead-pipe rigidity), mandating immediate 911 EMS/ED transfer.',
+    },
+    {
+      id: 'scr-c25-sternbach',
+      toolName: 'Sternbach Serotonin Syndrome Criteria',
+      abbreviation: 'Sternbach Criteria',
+      score: '7 / 10 clinical features (cutoff >= 3)',
+      severity: 'Positive acute serotonin toxicity',
+      status: 'positive',
+      keyFindings: [
+        'Satisfies >=3 required features after serotonergic addition/escalation: agitation, diaphoresis, shivering, tremor, myoclonus, hyperreflexia, and fever (101.2°F) plus diarrhea',
+        'Alternative infectious/neuroleptic etiologies excluded (zero antipsychotic/metoclopramide exposure, supple passive ROM, no nuchal rigidity)',
+        'Profuse diaphoresis and hyperactive bowel sounds definitively exclude acute anticholinergic toxicity',
+      ],
+      clinicalSignificance:
+        'Reinforces emergency recognition of severe autonomic-neuromuscular toxicity, prompting immediate cessation of all serotonergic agents and ED cyproheptadine/benzodiazepine evaluation.',
+    },
+    {
+      id: 'scr-c25-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '16 / 21 (acute somatic-agitation mimic)',
+      severity: 'Elevated distress mimic (do NOT misattribute to primary anxiety)',
+      status: 'elevated',
+      keyFindings: [
+        'Elevated score driven by acute physiological restlessness, pacing, autonomic arousal, and fear over involuntary leg jerking',
+        'Baseline well-controlled GAD on Prozac 20 mg; patient explicitly distinguishes today\'s 12-hour febrile clonus from prior 15-minute panic attacks',
+        'Denies suicidal ideation or intentional overdose; drove herself seeking urgent help',
+      ],
+      clinicalSignificance:
+        'Highlights a critical triage pitfall: severe autonomic agitation can inflate anxiety screeners, but fever (101.2°F), tachycardia (118), and clonus must never be misattributed to panic or GAD.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-serotonin-syndrome',
     keyRuleOutIds: ['dx-nms', 'dx-panic', 'dx-anticholinergic'],

@@ -38,6 +38,53 @@ export const case12AdhdCombined: ClinicalCase = {
       insightJudgment: 'Good; recognizes lifelong pattern and seeks formal diagnostic evaluation',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c12-asrs',
+      toolName: 'Adult ADHD Self-Report Scale',
+      abbreviation: 'ASRS v1.1',
+      score: '6 / 6 Part A (15 / 18 total items)',
+      severity: 'Positive adult ADHD screen (Part A cutoff >= 4)',
+      status: 'positive',
+      keyFindings: [
+        'Endorses all 6 Part A screener items: careless charting omissions, misplacing stethoscope/keys, task avoidance, and motor restlessness',
+        'Part B confirms combined hyperactive-impulsive presentation: leg bouncing in post-conference, internal motor, blurting answers, and interrupting preceptors',
+        'Functional impairment across 3 settings: nursing clinicals, pharmacy technician work, and home bills/cooking',
+      ],
+      clinicalSignificance:
+        'Strongly supports Adult ADHD, Combined Presentation and guides collateral review of childhood records alongside pre-stimulant cardiovascular and substance screening.',
+    },
+    {
+      id: 'scr-c12-wurs25',
+      toolName: 'Wender Utah Rating Scale-25',
+      abbreviation: 'WURS-25',
+      score: '58 / 100',
+      severity: 'Positive childhood ADHD screen (cutoff >= 46)',
+      status: 'positive',
+      keyFindings: [
+        'Elevated retrospective elementary-school ratings for daydreaming, losing worksheets in a messy desk, and blurting out in class',
+        'Directly corroborated by saved second-grade report cards from age 7 and positive family ADHD history in brother and father',
+        'Confirms chronic neurodevelopmental onset prior to age 12 rather than adult-onset burnout or anxiety',
+      ],
+      clinicalSignificance:
+        'Verifies DSM-5-TR childhood onset before age 12 and differentiates lifelong ADHD from secondary academic stress, GAD, or MDD.',
+    },
+    {
+      id: 'scr-c12-mdq',
+      toolName: 'Mood Disorder Questionnaire',
+      abbreviation: 'MDQ',
+      score: '3 / 13 endorsed',
+      severity: 'Negative bipolar spectrum screen (cutoff >= 7)',
+      status: 'negative',
+      keyFindings: [
+        'Endorses only lifelong trait talkativeness, fast mental tempo, and distractibility rather than distinct episodic mood shifts',
+        'Denies decreased need for sleep (consistently sleeps 7 to 8 hours nightly), euphoria, grandiosity, or spending sprees',
+        'No co-occurring episodic clustering or hypomanic functional impairment',
+      ],
+      clinicalSignificance:
+        'Rules out Bipolar II hypomania as the cause of animated speech and restlessness, supporting safe initiation of extended-release stimulant therapy.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-adhd-combined',
     keyRuleOutIds: ['dx-bipolar2', 'dx-gad', 'dx-mdd'],

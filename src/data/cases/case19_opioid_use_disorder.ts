@@ -40,6 +40,53 @@ export const case19OpioidUseDisorder: ClinicalCase = {
         'Fair; recognizes pill escalation is out of control, initially hopes for short-term refill before learning MOUD options',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c19-cows',
+      toolName: 'Clinical Opiate Withdrawal Scale',
+      abbreviation: 'COWS',
+      score: '17 / 48',
+      severity: 'Moderate active opioid withdrawal (13-24 range)',
+      status: 'positive',
+      keyFindings: [
+        'Objective findings: HR 98 bpm, BP 144/88 mmHg, light facial diaphoresis, piloerection, frequent yawning, and restlessness',
+        'Subjective symptoms 18 hours post-last pill: rhinorrhea, deep calf myalgias, abdominal cramps, and two bouts of diarrhea',
+        'Denies hallucinations, seizures, or alcohol/benzodiazepine use (rules out sedative withdrawal)',
+      ],
+      clinicalSignificance:
+        'Confirms moderate physiologic opioid withdrawal (COWS >= 12), establishing safe clinical timing for same-day Buprenorphine/Naloxone induction while contraindicating same-day Naltrexone.',
+    },
+    {
+      id: 'scr-c19-dast10',
+      toolName: 'Drug Abuse Screening Test-10',
+      abbreviation: 'DAST-10',
+      score: '7 / 10',
+      severity: 'Substantial drug-related problem severity (6-8 range)',
+      status: 'positive',
+      keyFindings: [
+        'Escalating oxycodone and street counterfeit M30 use over 10 months with 3 failed quit attempts and intense craving',
+        'Functional impairment: 4 missed Monday shifts threatening union benefits and marital conflict over $400/week spent on pills',
+        'High-acuity medical risk: recent near-fatal overdose slump in truck after half an M30 without Naloxone access',
+      ],
+      clinicalSignificance:
+        'Substantial screen severity supports Moderate-to-Severe Opioid Use Disorder (F11.20) over uncomplicated post-surgical pain (knee pain is 2/10 on ibuprofen) and guides MOUD plus Narcan.',
+    },
+    {
+      id: 'scr-c19-ort',
+      toolName: 'Opioid Risk Tool',
+      abbreviation: 'ORT',
+      score: '12 / 26',
+      severity: 'High risk for aberrant opioid use and overdose (cutoff >= 8)',
+      status: 'positive',
+      keyFindings: [
+        'Risk factors present: age 39 (16-45 bracket), older brother with severe alcohol use disorder, and prescription-to-street opioid escalation',
+        'Oral and twice-intranasal counterfeit "blue M30" use creates extreme illicit fentanyl overdose risk despite no IVDU',
+        'No history of pre-injury MDD, childhood trauma/PTSD, or alcohol/benzodiazepine co-ingestion',
+      ],
+      clinicalSignificance:
+        'Demonstrates high risk prohibiting further oxycodone refills and supports PDMP/UDS verification, Hep C/HIV screening, Buprenorphine/Naloxone maintenance, and intranasal Naloxone rescue.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-oud',
     keyRuleOutIds: ['dx-chronic-pain', 'dx-mdd', 'dx-benzo-withdrawal'],

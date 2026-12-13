@@ -40,6 +40,53 @@ export const case18AnorexiaNervosa: ClinicalCase = {
         'Poor regarding medical danger of bradycardia/BMI 16.4; minimizes starvation severity',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c18-scoff',
+      toolName: 'SCOFF Eating Disorder Screener',
+      abbreviation: 'SCOFF',
+      score: '3 / 5',
+      severity: 'Positive eating disorder screen (cutoff >= 2)',
+      status: 'positive',
+      keyFindings: [
+        'Endorses severe body image distortion (perceives thighs and stomach as "flabby" at BMI 16.4)',
+        'Food weighing, calorie rules (~600 kcal/day), and compulsive mileage dominate daily life and social functioning',
+        'Significant weight loss (24 lbs over 8 months to 96 lbs) with denial of self-induced vomiting',
+      ],
+      clinicalSignificance:
+        'Flags probable eating disorder and triggers urgent medical evaluation given bradycardia (HR 46 bpm), hypotension (90/58 mmHg), hypothermia (97.1 F), and orthostatic presyncope.',
+    },
+    {
+      id: 'scr-c18-edeq',
+      toolName: 'Eating Disorder Examination Questionnaire',
+      abbreviation: 'EDE-Q',
+      score: '4.9 / 6.0 Global',
+      severity: 'Severe eating disorder psychopathology (Restricting profile)',
+      status: 'positive',
+      keyFindings: [
+        'Extreme Dietary Restraint (~600 kcal/day measured on kitchen scale) paired with 10-mile/2-hour compulsive daily running',
+        'Severe Weight and Shape Overvaluation with hourly collarbone/waist checking and panic over 0.5-lb shifts',
+        'Zero binge-eating, self-induced vomiting, laxative, or diuretic episodes (confirms Restricting Type)',
+      ],
+      clinicalSignificance:
+        'Confirms Severe Anorexia Nervosa, Restricting Type (F50.01; BMI 16.4, 7-month amenorrhea) and distinguishes it from Bulimia Nervosa and ARFID (avoidance is driven by calorie/fat fear, not sensory aversion).',
+    },
+    {
+      id: 'scr-c18-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '11 / 27',
+      severity: 'Moderate depressive and fatigue symptoms (10-14 range)',
+      status: 'elevated',
+      keyFindings: [
+        'Endorses physical weakness, afternoon mental slowing, fragmented sleep (waking cold/hungry at 4:30 a.m.), and mealtime irritability',
+        'Social withdrawal stems from avoiding campus food gatherings rather than primary anhedonia',
+        'Item 9 (suicidal ideation) = 0; explicitly denies suicidal thoughts, intent, or self-harm',
+      ],
+      clinicalSignificance:
+        'Documents starvation-induced neurovegetative fatigue rather than primary MDD and reinforces that patient-requested Bupropion is strictly contraindicated due to seizure risk in anorexia.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-anorexia-restricting',
     keyRuleOutIds: ['dx-bulimia', 'dx-arfid', 'dx-hyperthyroid-malignancy'],

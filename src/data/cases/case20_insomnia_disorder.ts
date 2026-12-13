@@ -38,6 +38,53 @@ export const case20InsomniaDisorder: ClinicalCase = {
       insightJudgment: 'Fair; recognizes daytime toll but expects hypnotic medication as the primary fix',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c20-isi',
+      toolName: 'Insomnia Severity Index',
+      abbreviation: 'ISI',
+      score: '20 / 28',
+      severity: 'Moderate-to-severe clinical insomnia (cutoff >= 15)',
+      status: 'positive',
+      keyFindings: [
+        'Severe difficulty falling asleep (90-120 min latency) and maintaining sleep (2:30/4:00 a.m. awakenings) 4-5 nights/week for 7 months',
+        'Marked dissatisfaction with sleep pattern, clock-watching, and conditioned bedroom arousal',
+        'Noticeable daytime fatigue, afternoon concentration slips, and reduced Thursday basketball participation',
+      ],
+      clinicalSignificance:
+        'Confirms clinically significant Persistent Insomnia Disorder (>=15 threshold) and establishes a baseline severity metric to track response to first-line CBT-I.',
+    },
+    {
+      id: 'scr-c20-stopbang',
+      toolName: 'STOP-BANG Sleep Apnea Questionnaire',
+      abbreviation: 'STOP-BANG',
+      score: '2 / 8',
+      severity: 'Low risk for Obstructive Sleep Apnea (negative; cutoff >= 3)',
+      status: 'negative',
+      keyFindings: [
+        'Positive items limited to daytime tiredness (T) and male gender (G); age 48 (<50) and BMI 24.8 (<35) negative',
+        'Denies loud snoring, observed apneas (corroborated by bed-partner collateral), gasping, or hypertension (BP 128/80)',
+        'Absence of morning headaches, dry mouth, or elevated neck circumference risk',
+      ],
+      clinicalSignificance:
+        'Low pretest probability rules against Obstructive Sleep Apnea and avoids unnecessary polysomnography while keeping focus on conditioned arousal and CBT-I.',
+    },
+    {
+      id: 'scr-c20-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '4 / 27',
+      severity: 'Minimal depressive symptoms (normal range 0-4)',
+      status: 'negative',
+      keyFindings: [
+        'Endorses sleep disturbance (3) and mild daytime fatigue (1) directly attributable to chronic sleep loss',
+        'Scores 0 on depressed mood, anhedonia (enjoys grilling with kids when rested), guilt, and psychomotor changes',
+        'Item 9 (suicidal ideation) = 0; denies active or passive SI or self-harm intent',
+      ],
+      clinicalSignificance:
+        'Rules out a primary Major Depressive Episode as the driver of insomnia, supporting Insomnia Disorder rather than initiating an antidepressant.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-insomnia',
     keyRuleOutIds: ['dx-osa', 'dx-mdd', 'dx-gad'],

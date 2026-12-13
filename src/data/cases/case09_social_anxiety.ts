@@ -38,6 +38,53 @@ export const case09SocialAnxiety: ClinicalCase = {
       insightJudgment: 'Good; recognizes fear is excessive compared to actual threat and actively seeks care',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c09-spin',
+      toolName: 'Social Phobia Inventory',
+      abbreviation: 'SPIN',
+      score: '46 / 68',
+      severity: 'Severe social anxiety (cutoff >= 19)',
+      status: 'positive',
+      keyFindings: [
+        'High fear and avoidance ratings for team presentations, speaking with supervisors, and eating in the office breakroom',
+        'Maximal autonomic distress endorsement: facial/neck blushing, trembling hands, sweating, and voice quivering when scrutinized',
+        'Occupational impairment directly evidenced by declining a recent promotion to avoid public briefings',
+      ],
+      clinicalSignificance:
+        'Quantifies severe Social Anxiety Disorder driven by fear of visible somatic anxiety and negative evaluation, guiding CBT exposure and SSRI or PRN propranolol consideration.',
+    },
+    {
+      id: 'scr-c09-lsas',
+      toolName: 'Liebowitz Social Anxiety Scale',
+      abbreviation: 'LSAS',
+      score: '84 / 144',
+      severity: 'Severe generalized social anxiety (Fear 44, Avoidance 40)',
+      status: 'positive',
+      keyFindings: [
+        'Marked fear and avoidance across performance domains (presentations, speaking in meetings, being observed typing)',
+        'Elevated avoidance of workplace social interactions (networking mixers, breakroom dining) paired with covert safety behaviors',
+        'Comfortable on crowded commuter trains when anonymous and warm with close friends, separating SAD from Agoraphobia and Avoidant PD',
+      ],
+      clinicalSignificance:
+        'Distinguishes generalized performance and interactional avoidance from Agoraphobia or GAD and establishes a detailed fear-and-avoidance hierarchy for CBT exposure.',
+    },
+    {
+      id: 'scr-c09-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '6 / 27',
+      severity: 'Mild secondary depressive symptoms',
+      status: 'borderline',
+      keyFindings: [
+        'Endorses mild situational frustration, tearfulness after turning down the promotion, and pre-presentation sleep disruption',
+        'Preserves hedonic capacity for weekend runs, baking, roommates, and partner with normal baseline sleep and appetite',
+        'Item 9 (suicidal ideation) = 0; denies lifetime self-harm or hopelessness',
+      ],
+      clinicalSignificance:
+        'Confirms mild situational demoralization below the Major Depressive Episode threshold, keeping primary diagnostic and therapeutic focus on Social Anxiety Disorder.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-sad',
     keyRuleOutIds: ['dx-panic-agora', 'dx-gad', 'dx-avpd'],

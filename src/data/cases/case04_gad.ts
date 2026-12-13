@@ -38,6 +38,53 @@ export const case04Gad: ClinicalCase = {
       insightJudgment: 'Good; recognizes worry is excessive and interferes with functioning',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c04-gad7',
+      toolName: 'Generalized Anxiety Disorder-7',
+      abbreviation: 'GAD-7',
+      score: '17 / 21',
+      severity: 'Severe generalized anxiety (cutoff >= 15)',
+      status: 'positive',
+      keyFindings: [
+        'Scores 3 (nearly every day) on uncontrollable worry, multi-domain worrying, and inability to relax',
+        'Endorses daily neck/jaw muscle tension (bruxism), irritability, and feeling braced for disaster',
+        'Symptoms persisted for 8 months (>= 6-month DSM-5-TR threshold) and continued during a 2-week caffeine washout',
+      ],
+      clinicalSignificance:
+        'Confirms severe Generalized Anxiety Disorder meeting duration and impairment thresholds, establishing a quantitative baseline to track CBT, first-line SSRI/SNRI, and caffeine-taper response.',
+    },
+    {
+      id: 'scr-c04-pswq',
+      toolName: 'Penn State Worry Questionnaire',
+      abbreviation: 'PSWQ',
+      score: '68 / 80',
+      severity: 'High pathological uncontrollable worry (GAD cutoff >= 62)',
+      status: 'positive',
+      keyFindings: [
+        'Strongly endorses pervasive, intrusive "what-if" worry ("30 browser tabs open 24/7") across school, loans, and family health',
+        'Reports inability to stop worrying even on rare homework-free Saturdays',
+        'Worry themes center on future everyday catastrophizing rather than trauma flashbacks or OCD rituals',
+      ],
+      clinicalSignificance:
+        'Specifically quantifies pathological worry uncontrollability characteristic of GAD, helping distinguish primary GAD from transient academic stress or Panic Disorder.',
+    },
+    {
+      id: 'scr-c04-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '7 / 27',
+      severity: 'Mild secondary symptom overlap (range 5-9)',
+      status: 'borderline',
+      keyFindings: [
+        'Endorses initial insomnia (90-minute sleep latency), afternoon fatigue, and difficulty focusing while reading',
+        'Items 1-2 (anhedonia and depressed mood) minimal; maintains intact enjoyment with friends and niece',
+        'Item 9 (suicidal ideation) = 0: explicitly denies death wishes or self-harm',
+      ],
+      clinicalSignificance:
+        'Demonstrates that mild PHQ-9 elevation reflects GAD-related sleep disruption and mental exhaustion rather than a primary Major Depressive Episode, while confirming low safety risk.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-gad',
     keyRuleOutIds: ['dx-caffeine-anxiety', 'dx-panic', 'dx-mdd'],

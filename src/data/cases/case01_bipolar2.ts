@@ -38,6 +38,53 @@ export const case01Bipolar2: ClinicalCase = {
       insightJudgment: 'Fair; actively seeking treatment but focused on starting an SSRI',
     },
   },
+  screeningTools: [
+    {
+      id: 'scr-c01-phq9',
+      toolName: 'Patient Health Questionnaire-9',
+      abbreviation: 'PHQ-9',
+      score: '17 / 27',
+      severity: 'Moderately severe depression',
+      status: 'positive',
+      keyFindings: [
+        'Daily depressed mood, anhedonia, fatigue, and disrupted sleep over 4 weeks',
+        'Item 9 (thoughts of being better off dead) = 1 (several days)',
+        'Significant functional difficulty in classroom teaching duties',
+      ],
+      clinicalSignificance:
+        'Quantifies current Major Depressive Episode severity and flags passive suicidal ideation, though PHQ-9 alone cannot distinguish unipolar MDD from Bipolar II depression.',
+    },
+    {
+      id: 'scr-c01-mdq',
+      toolName: 'Mood Disorder Questionnaire',
+      abbreviation: 'MDQ',
+      score: '8 / 13 endorsed',
+      severity: 'Positive bipolar spectrum screen (cutoff >= 7 with clustering)',
+      status: 'positive',
+      keyFindings: [
+        'Endorses prior period of decreased need for sleep, rapid speech, racing thoughts, and excessive spending',
+        'Multiple symptoms clustered during the same 5-day spring episode',
+        'Moderate functional impact noted (spending debt, family concern)',
+      ],
+      clinicalSignificance:
+        'Strongly supports Bipolar II Disorder and alerts the clinician to verify DIGFAST hypomania history before initiating SSRI monotherapy.',
+    },
+    {
+      id: 'scr-c01-cssrs',
+      toolName: 'Columbia-Suicide Severity Rating Scale (Screener)',
+      abbreviation: 'C-SSRS',
+      score: '1 / 6 (Low-Moderate)',
+      severity: 'Passive suicidal ideation without intent or plan',
+      status: 'elevated',
+      keyFindings: [
+        'Item 1 positive: intermittent wish to fall asleep and not wake up',
+        'Items 2-5 negative: no active suicidal thoughts, method, intent, or plan',
+        'Item 6 negative: zero lifetime suicide attempts or preparatory behavior',
+      ],
+      clinicalSignificance:
+        'Establishes moderate safety risk requiring structured Stanley-Brown safety planning and close 1-week follow-up rather than inpatient admission.',
+    },
+  ],
   hiddenDiagnosis: {
     primaryDiagnosisId: 'dx-bipolar2',
     keyRuleOutIds: ['dx-mdd', 'dx-hypothyroid', 'dx-gad'],
